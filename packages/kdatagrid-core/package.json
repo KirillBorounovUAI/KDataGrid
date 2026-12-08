@@ -1,6 +1,6 @@
 {
   "name": "kdatagrid-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Motor agnostico de framework para KDataGrid. Sin dependencia en tiempo de ejecucion de React ni de ningun otro framework de UI.",
   "type": "module",

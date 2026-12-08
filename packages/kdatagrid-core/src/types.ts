@@ -21,7 +21,7 @@ export type RendererLifetime = 'slot' | 'logicalCell';
 export interface Renderer<T> {
   render(contentHost: HTMLElement, displayValue: unknown, context: RendererContext<T>): (() => void) | void;
   lifetime?: RendererLifetime;
-  /** Ancho preferido en píxeles. Devolvé undefined si no hay medida disponible. */
+  /** Ancho total en píxeles, incluidos padding y bordes. Devolvé undefined si no hay medida disponible. */
   getPreferredWidth?(displayValue: unknown, context: RendererContext<T>): number | undefined;
   activate?(displayValue: unknown, context: RendererContext<T>): void;
 }

@@ -232,8 +232,8 @@ export function formatHeaderText<T>(column: ColumnRuntime<T>): string {
   return column.wrapMode === 'none' ? applyNoWrapSubstitution(column.header) : column.header;
 }
 
-export function formatHeaderTextForMeasurement<T>(column: ColumnRuntime<T>): string {
-  return applyNoWrapSubstitution(column.header);
+export function sortGlyph(direction: 'asc' | 'desc', priority?: number): string {
+  return (direction === 'asc' ? '▲' : '▼') + (priority ?? '');
 }
 
 export function wrapModeClassName(mode: WrapMode): string {

@@ -15,7 +15,7 @@ La entrada es [createGrid](../packages/kdatagrid-core/src/grid.ts). Allí se con
 | Estructura, sincronización de DOM y filas | `dom.ts`, `presentation.ts`, `rowPool.ts`, `builtinRenderers.ts` |
 | Ventana y medidas | `viewport.ts`, `verticalGeometry.ts`, `geometryQueries.ts`, `geometryScheduler.ts` |
 | Navegación pendiente y barra | `deferredNavigation.ts`, `scrollbar.ts` |
-| Columnas y medición de texto | `columns.ts`, `columnGeometry.ts`, `columnReorder.ts`, `columnAutosize.ts`, `textMeasure.ts`, `textMeasureCache.ts`, `textUtils.ts` |
+| Columnas y medición de texto | `columns.ts`, `columnGeometry.ts`, `columnReorder.ts`, `columnAutosize.ts`, `textMeasure.ts`, `textUtils.ts` |
 | Presentación visual | `style.ts`, `styling.ts`, `rootPresentation.ts`, `rowStyling.ts`, `visualState.ts` |
 | Extensiones | `columnExtensionServices.ts`, `selectionCheckboxColumn.ts`, `constants.ts` |
 | Entrada y foco | `pointerInput.ts`, `keyboardInput.ts`, `headerInteraction.ts`, `wheelInput.ts`, `touchInput.ts`, `currentCell.ts`, `focusInput.ts` |

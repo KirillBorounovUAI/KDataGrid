@@ -2,7 +2,7 @@
 
 import type { ImageDisplayValue, LinkDisplayValue, Renderer } from '../types';
 import { applyNoWrapSubstitution } from './textUtils';
-import { measureTextCellPreferredWidth } from './textMeasureCache';
+import { cellMetrics, measureTextCellPreferredWidth } from './textMeasure';
 
 function coerceToText(displayValue: unknown): string {
   if (displayValue === null || displayValue === undefined) return '';
@@ -19,7 +19,7 @@ export const textRenderer: Renderer<unknown> = {
   getPreferredWidth(displayValue, context) {
     let text = coerceToText(displayValue);
     if (context.wrapMode === 'none') text = applyNoWrapSubstitution(text);
-    return measureTextCellPreferredWidth(text, context.resolvedStyle);
+    return measureTextCellPreferredWidth(text, context);
   },
 };
 
@@ -41,10 +41,10 @@ export const imageRenderer: Renderer<unknown> = {
     if (typeof value.height === 'number') img.height = value.height;
     contentHost.appendChild(img);
   },
-  getPreferredWidth(displayValue) {
+  getPreferredWidth(displayValue, context) {
     const value = displayValue as ImageDisplayValue | null | undefined;
     if (!value || typeof value.width !== 'number') return undefined;
-    return value.width + 21;
+    return value.width + cellMetrics(context).inset;
   },
 };
 
@@ -68,7 +68,7 @@ export const linkRenderer: Renderer<unknown> = {
     if (!value) return undefined;
     let text = value.text;
     if (context.wrapMode === 'none') text = applyNoWrapSubstitution(text);
-    return measureTextCellPreferredWidth(text, context.resolvedStyle);
+    return measureTextCellPreferredWidth(text, context);
   },
   activate(displayValue) {
     const value = displayValue as LinkDisplayValue | null | undefined;

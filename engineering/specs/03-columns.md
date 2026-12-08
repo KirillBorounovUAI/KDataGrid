@@ -81,7 +81,9 @@ El modo de la columna indica cómo calcular el ancho al solicitarlo. Un override
 3. Ignorar contribuciones no disponibles. Si ninguna aporta medida utilizable, conservar el ancho conforme a los límites aplicables. Si sólo hay encabezado disponible, usarlo cuando el modo lo incluye.
 4. Aplicar el mayor ancho aportado, con límite superior adicional `min(maxWidth, maxAutoSizeWidth)` y respetando el mínimo. El tope de autosize no restringe el resize manual. Un cambio efectivo invalida la geometría necesaria y puede cambiar el número de filas que caben.
 
-Los modos globales admiten el coste de recorrer la vista y resolver estilos por registro. No montar todas las filas para medir. Ver [rendering](06-rendering.md) y [precedencia tipográfica](10-styling.md).
+Medir la caja del encabezado de cada columna incluso sin filas. Contar la separación del indicador y reservar espacio para la flecha y una prioridad en columnas ordenables. Para texto con saltos explícitos usar la línea más ancha, con la misma sustitución de saltos que la presentación cuando `wrapMode` es `none`.
+
+Los renderers incorporados toman la tipografía y el espacio horizontal del tema por columna en cada ajuste. Para texto aplican además peso y estilo controlados por registro. La muestra aproxima el CSS que varía entre filas. Ignorar medidas no finitas. Los modos globales admiten el coste de recorrer la vista y resolver estilos por registro. Evitar montar filas o leer estilos del DOM por registro. Ver [rendering](06-rendering.md) y [precedencia tipográfica](10-styling.md).
 
 ### Pruebas de borde
 

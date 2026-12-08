@@ -6,6 +6,7 @@ import {
   columnDisplayPositions,
   destroyExtensionInstances,
   formatHeaderText,
+  sortGlyph,
   visibleColumnsInColumnIndexOrder,
   wrapModeClassName,
 } from './columns';
@@ -88,9 +89,7 @@ export function updateHeaderSortGlyphs<T>(g: GridState<T>): void {
       return;
     }
     const descriptor = g.sortDescriptors[descriptorIndex];
-    const arrow = descriptor.direction === 'asc' ? '▲' : '▼';
-    const priority = g.sortDescriptors.length > 1 ? String(descriptorIndex + 1) : '';
-    glyphEl.textContent = arrow + priority;
+    glyphEl.textContent = sortGlyph(descriptor.direction, g.sortDescriptors.length > 1 ? descriptorIndex + 1 : undefined);
   });
 }
 

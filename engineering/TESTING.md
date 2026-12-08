@@ -26,6 +26,12 @@ Registrar fecha, revisión y cambios sin commit o huella del artefacto, navegado
 - Instrumentar `getRow` y los resolutores. Comparar sin suscripciones, con observadores vacíos y con consumidores que enumeran. En conjuntos grandes usar datos por índice. Separar montaje, asignación, ordenamiento, selección masiva y navegación.
 - Empaquetar desde el checkout, instalar archivos locales en un consumidor limpio, compilar los ejemplos del README y comprobar montaje, interacción y liberación. Para Vanilla verificar también una aplicación sin React. Para cambios de tipos comparar exports y miembros del paquete construido con la referencia.
 
+## Ajuste del ancho
+
+Después de compilar el motor, ejecutá `node docs/scripts/check-autosize.mjs` con Playwright y Chromium. Para usar Chrome instalado, definí `CHROME_CHANNEL=chrome`. La [regresión](../docs/scripts/check-autosize.mjs) mide títulos con la grilla vacía, orden múltiple, casillas, cambios de densidad, tipografía por registro y doble clic. También comprueba los anchos de los renderers y cuenta lecturas de estilo al ajustar una columna de 10.000 filas.
+
+El 8 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108, viewport de 1200 × 600 y DPR 1. Con el motor 0.1.1 (SHA-256 del paquete abreviado `735896b277e6`), el ajuste global de esa columna consultó dos veces los estilos de celda y mantuvo siete filas montadas. El contador mide llamadas a `getComputedStyle` sobre la celda y su host de contenido.
+
 ## Teclado, selección y extensiones
 
 Desde la raíz, después de compilar, ejecutá `node docs/scripts/check-interactions.mjs` con Playwright y Chromium en el entorno de prueba. Para usar Chrome instalado definí `CHROME_CHANNEL=chrome`. El [script](../docs/scripts/check-interactions.mjs) sirve en memoria la entrada ESM del core y las vistas del manual compilado.

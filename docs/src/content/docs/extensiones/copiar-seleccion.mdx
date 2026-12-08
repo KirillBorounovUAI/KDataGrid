@@ -1,0 +1,36 @@
+---
+title: Copiar la selección a una planilla
+description: Copiá filas como texto tabulado, con encabezados y en orden visual. Ejemplos para Vanilla y React.
+sidebar:
+  order: 8
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Marcá varias filas, ordená por nombre y mové una columna. Con el foco en la grilla, pulsá
+**Ctrl+C** o **Cmd+C** y pegá en una planilla. La primera línea contiene los títulos.
+También se copian las filas seleccionadas que quedaron fuera de pantalla.
+
+<Example id="copiar-vanilla" />
+
+## Agregar el copiado a tu grilla
+
+Copiá `enableCopy` y llamala con el contenedor y la API de tu instancia. Conservá la función
+que devuelve para desconectarla al desmontar. En **Ver código** podés elegir Vanilla o React.
+
+<Source file="extensions/copySelection.ts" title="Copiar las filas seleccionadas" />
+
+El evento `copy` del navegador cubre el atajo y el comando de menú. Si hay texto seleccionado
+o el usuario está editando un campo, se conserva el copiado habitual. La extensión recorre las
+columnas de datos visibles y omite las casillas. El trabajo de armar el texto se hace al copiar.
+
+## Elegir qué texto se pega
+
+Por defecto se usa el valor de presentación. Si una celda muestra un botón, una imagen o un
+componente React, pasá una función que obtenga el texto del registro. En el ejemplo, el precio
+se copia sin el símbolo de moneda para poder sumarlo. El índice de columna sigue siendo el de
+la definición aunque muevas el encabezado.
+
+Si los datos provienen de terceros, decidí cómo tratar los valores que la planilla pueda
+interpretar como fórmulas. Las comillas del formato tabulado sólo delimitan campos.

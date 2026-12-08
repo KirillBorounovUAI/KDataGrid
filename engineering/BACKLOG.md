@@ -56,10 +56,6 @@ Evaluar cómo mantener columnas visibles durante el desplazamiento horizontal. E
 
 Evaluar montar sólo las columnas necesarias en vistas muy anchas. Medir el coste actual antes de elegir una estrategia. Considerar cómo conservar la altura de cada fila cuando la celda más alta queda fuera de la ventana horizontal, además del foco, los renderers y las columnas congeladas.
 
-### Ejemplo de copiado al portapapeles
-
-Agregar al manual una extensión de ejemplo que copie las filas seleccionadas como texto tabulado para pegar en una planilla. Usar la API pública, respetar el orden de vista y las columnas visibles en su orden actual, y mostrar cómo obtener texto de celdas personalizadas sin depender del DOM montado. Contemplar encabezados, atajos de teclado y selección de texto dentro de controles.
-
 ### Otros posibles trabajos
 
 - Selección de celdas o columnas, edición y validación e interacciones de puntero adicionales necesitan un caso de uso y contrato propios. Mantener separadas unidad de selección y cardinalidad.

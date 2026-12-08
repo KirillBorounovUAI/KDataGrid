@@ -3,8 +3,12 @@
 import type { AutoSizeMode, GridVisualStyle } from '../types';
 import type { GridState } from './state';
 import type { ColumnRuntime } from './columns';
-import { formatHeaderTextForMeasurement, getDisplayValue } from './columns';
-import { measureTextWidth, readFontFromElement } from './textMeasure';
+import { formatHeaderText, getDisplayValue, sortGlyph } from './columns';
+import { linkRenderer } from './builtinRenderers';
+import { CELL_METRICS, horizontalInset, measureTextWidth, readFont } from './textMeasure';
+import type { CellMetrics, WidthContext } from './textMeasure';
+import { createRowNode } from './rowPool';
+import type { CellRuntimeSlot } from './rowPool';
 import { isStyleResolver, mergeVisualStyles } from './styling';
 import { sourceIndexAt } from './sortEngine';
 import { isRowNodeVisible } from './geometryQueries';
@@ -12,24 +16,69 @@ import { measureViewport } from './verticalGeometry';
 import { trackColumnWidth } from './transaction';
 import { requestPresentation } from './pending';
 
-interface CellChrome {
-  horizontalPadding: number;
-  borderWidth: number;
+function headerWidth<T>(g: GridState<T>, column: ColumnRuntime<T>): number | undefined {
+  const cell = g.headerContentEl.querySelector(`.kdg-header-cell[data-column-index="${column.columnIndex}"]`);
+  const label = cell?.querySelector('.kdg-header-label');
+  if (!cell || !label) return undefined;
+
+  const style = getComputedStyle(cell);
+  let width = horizontalInset(style) + measureTextWidth(formatHeaderText(column), readFont(getComputedStyle(label)));
+  const glyph = cell.querySelector('.kdg-sort-glyph');
+  const glyphStyle = glyph && getComputedStyle(glyph);
+  if (glyphStyle && glyphStyle.display !== 'none') {
+    // El gap de flex también ocupa espacio cuando el indicador está vacío.
+    width += parseFloat(style.columnGap) || 0;
+    const index = g.sortDescriptors.findIndex(d => d.columnIndex === column.columnIndex);
+    if (column.sortable || index >= 0) {
+      // Dejar lugar para ordenar después del ajuste, incluso con prioridad.
+      const priority = Math.max(1, index + 1);
+      const font = readFont(glyphStyle);
+      width += Math.max(measureTextWidth(sortGlyph('asc', priority), font), measureTextWidth(sortGlyph('desc', priority), font));
+    }
+  }
+  return Math.ceil(width);
 }
 
-function getCellChrome<T>(g: GridState<T>): CellChrome {
-  const sample = g.rowsHostEl.querySelector('.kdg-cell');
-  if (!sample) return { horizontalPadding: 20, borderWidth: 1 };
-  const style = getComputedStyle(sample);
-  const paddingLeft = parseFloat(style.paddingLeft) || 0;
-  const paddingRight = parseFloat(style.paddingRight) || 0;
-  const borderRight = parseFloat(style.borderRightWidth) || 0;
-  return { horizontalPadding: paddingLeft + paddingRight, borderWidth: borderRight };
+function readCell(slot: CellRuntimeSlot): CellMetrics {
+  return {
+    inset: horizontalInset(getComputedStyle(slot.cellNode)),
+    font: readFont(getComputedStyle(slot.contentHost.querySelector('a') ?? slot.contentHost)),
+  };
 }
 
-function getHeaderFont<T>(g: GridState<T>, columnIndex: number): string {
-  const sample = g.headerContentEl.querySelector(`.kdg-header-cell[data-column-index="${columnIndex}"]`);
-  return sample ? readFontFromElement(sample) : '600 13px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+function hasFontOverride(el: HTMLElement, layer: 'row' | 'cell'): boolean {
+  return !!(el.style.getPropertyValue(`--kdg-${layer}-font-weight`) || el.style.getPropertyValue(`--kdg-${layer}-font-style`));
+}
+
+function sampleColumn<T>(g: GridState<T>, column: ColumnRuntime<T>): CellMetrics {
+  const position = g.mountedColumns.findIndex(c => c.columnIndex === column.columnIndex);
+  const link = column.renderer === linkRenderer;
+  for (const row of g.activeRows) {
+    const slot = row.cellSlots[position];
+    if (!slot || (link && !slot.contentHost.firstElementChild)) continue;
+    if (typeof g.rowStyle === 'function' && hasFontOverride(row.el, 'row')) continue;
+    if (isStyleResolver(column.cellStyle) && hasFontOverride(slot.cellNode, 'cell')) continue;
+    return readCell(slot);
+  }
+
+  // Sin una fila montada con la tipografía base de la columna, tomar la medida
+  // del tema en una caja vacía. No vincular datos ni ejecutar renderers.
+  const sample = createRowNode(g.doc, [column], new Map());
+  const cell = sample.cellSlots[0];
+  if (typeof g.rowClassName === 'string') sample.el.className += ' ' + g.rowClassName;
+  if (typeof column.cellClassName === 'string') cell.cellNode.className += ' ' + column.cellClassName;
+  if (link) {
+    const anchor = g.doc.createElement('a');
+    anchor.href = '#';
+    cell.contentHost.appendChild(anchor);
+  }
+  sample.el.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+  g.rowsHostEl.appendChild(sample.el);
+  try {
+    return readCell(cell);
+  } finally {
+    sample.el.remove();
+  }
 }
 
 // Para filas sin DOM sólo se pueden resolver reglas controladas.
@@ -50,52 +99,38 @@ export function computePreferredWidth<T>(g: GridState<T>, column: ColumnRuntime<
 
   let preferred: number | null = null;
   const consider = (candidate: number | undefined): void => {
-    if (typeof candidate !== 'number') return;
+    if (typeof candidate !== 'number' || !Number.isFinite(candidate)) return;
     preferred = preferred === null ? candidate : Math.max(preferred, candidate);
   };
 
-  if (includeHeader) {
-    const chrome = getCellChrome(g);
-    const headerFont = getHeaderFont(g, column.columnIndex);
-    const headerTextWidth = measureTextWidth(formatHeaderTextForMeasurement(column), headerFont);
-    consider(Math.ceil(headerTextWidth) + chrome.horizontalPadding + chrome.borderWidth);
-  }
+  if (includeHeader) consider(headerWidth(g, column));
 
-  if (includeCells) {
-    const getPreferredWidth = column.renderer.getPreferredWidth;
-    if (getPreferredWidth) {
-      if (displayedOnly) {
-        const viewport = measureViewport(g);
-        for (const node of g.activeRows) {
-          if (node.boundSourceIndex === null || !isRowNodeVisible(g, node, viewport)) continue;
-          const row = g.dataset.getRow(node.boundSourceIndex);
-          const displayValue = getDisplayValue(column, row);
-          consider(
-            getPreferredWidth(displayValue, {
-              row,
-              sourceIndex: node.boundSourceIndex,
-              columnIndex: column.columnIndex,
-              wrapMode: column.wrapMode,
-              resolvedStyle: resolveAutosizeVisualStyle(column, g.rowStyle, row),
-            }),
-          );
-        }
-      } else {
-        for (let viewIndex = 0; viewIndex < g.viewCount; viewIndex++) {
-          const sourceIndex = sourceIndexAt(g, viewIndex);
-          const row = g.dataset.getRow(sourceIndex);
-          const displayValue = getDisplayValue(column, row);
-          consider(
-            getPreferredWidth(displayValue, {
-              row,
-              sourceIndex,
-              columnIndex: column.columnIndex,
-              wrapMode: column.wrapMode,
-              resolvedStyle: resolveAutosizeVisualStyle(column, g.rowStyle, row),
-            }),
-          );
-        }
+  const getPreferredWidth = column.renderer.getPreferredWidth;
+  if (includeCells && getPreferredWidth) {
+    // Sólo los renderers que necesitan la caja de la columna piden esta lectura.
+    let metrics: CellMetrics | undefined;
+    const getMetrics = () => (metrics ??= sampleColumn(g, column));
+    const measureRow = (sourceIndex: number): void => {
+      const row = g.dataset.getRow(sourceIndex);
+      const displayValue = getDisplayValue(column, row);
+      const context: WidthContext<T> = {
+        row,
+        sourceIndex,
+        columnIndex: column.columnIndex,
+        wrapMode: column.wrapMode,
+        resolvedStyle: resolveAutosizeVisualStyle(column, g.rowStyle, row),
+        [CELL_METRICS]: getMetrics,
+      };
+      consider(getPreferredWidth(displayValue, context));
+    };
+
+    if (displayedOnly) {
+      const viewport = measureViewport(g);
+      for (const node of g.activeRows) {
+        if (node.boundSourceIndex !== null && isRowNodeVisible(g, node, viewport)) measureRow(node.boundSourceIndex);
       }
+    } else {
+      for (let viewIndex = 0; viewIndex < g.viewCount; viewIndex++) measureRow(sourceIndexAt(g, viewIndex));
     }
   }
 

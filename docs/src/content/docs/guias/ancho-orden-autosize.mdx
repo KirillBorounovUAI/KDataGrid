@@ -72,6 +72,15 @@ El resultado no pasa del menor entre `maxWidth` y `maxAutoSizeWidth`. Las column
 y las funcionales no se ajustan. Un renderer propio participa si implementa
 [`getPreferredWidth`](../referencia/renderers.mdx#getpreferredwidth); si no, sus celdas no cuentan.
 
+Cuando incluís el encabezado, el ajuste lo mide incluso si la grilla está vacía y reserva lugar
+para el indicador de orden en las columnas ordenables. En texto con saltos de línea cuenta la
+línea más ancha.
+
+La grilla toma la fuente, el relleno y los bordes del tema por columna. Si cambiás la densidad
+o terminás de cargar una fuente web, volvé a llamar a `autoSize` en las columnas que quieras
+ajustar. Si usás CSS distinto en cada fila, la medida es aproximada. Para negrita y cursiva por
+registro podés usar `rowStyle` o `cellStyle`, que sí se evalúan al medir cada fila.
+
 ## Aplicar varios cambios juntos
 
 Para restaurar una disposición guardada, aplicá todo dentro de `api.batch`: la grilla se redibuja una

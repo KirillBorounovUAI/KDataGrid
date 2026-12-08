@@ -1,7 +1,7 @@
 {
   "name": "kdatagrid",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Monorepo de KDataGrid: motor agnostico de framework (kdatagrid-core), su adaptador para React (kdatagrid-react) y el manual con ejemplos (docs).",
   "workspaces": [
     "packages/kdatagrid-core",

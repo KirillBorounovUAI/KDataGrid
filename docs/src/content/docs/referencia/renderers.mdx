@@ -53,10 +53,10 @@ perderse al desplazar un poco, como un control.
 
 <Signature of="Renderer.getPreferredWidth" />
 
-Devuelve el ancho, en píxeles, que necesita el contenido para un valor. La grilla la usa al ajustar
-el ancho de la columna al contenido, sin llamar a `render`. Devolver `undefined` quiere decir que
-todavía no se sabe, como con una imagen sin cargar. Si el renderer no la tiene, sus celdas no cuentan
-para el ajuste.
+Devolvé el ancho total en píxeles, incluidos el relleno y los bordes de la celda. Si todavía
+no conocés la medida, devolvé `undefined`. La grilla ignora también los valores no finitos.
+Al [ajustar la columna](../guias/ancho-orden-autosize.mdx) consulta esta función sin llamar a
+`render`. Si la omitís, tus celdas no aportan una medida.
 
 ### `activate`
 
