@@ -131,7 +131,9 @@ export function attachKeyboardBehavior<T>(g: GridState<T>, focus: FocusBehavior)
 
       case 'a':
       case 'A':
-        if (event.ctrlKey && !event.shiftKey && !event.altKey) {
+        if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
+          const target = event.target as HTMLElement | null;
+          if (target?.isContentEditable || target?.closest?.('textarea, select, input:not([type=checkbox]):not([type=radio])')) return;
           event.preventDefault();
           selectAll(g.selection, g.multiSelect);
           notifySelectionChanged(g);

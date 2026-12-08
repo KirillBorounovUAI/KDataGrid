@@ -21,8 +21,9 @@
   --kdg-border-color-soft: light-dark(#d5dadf, #2f353b);
   --kdg-row-alternate-bg: light-dark(#f3f5f7, #1c1f23);
   --kdg-row-hover-bg: light-dark(#e8eef5, #252b32);
-  --kdg-row-selected-bg: light-dark(#c7ddf5, #1c436b);
-  --kdg-current-accent-color: light-dark(#0f62ae, #5aa9f0);
+  --tema-seleccion: color-mix(in srgb, var(--kdg-accent-color) 16%, var(--kdg-bg-color));
+  --kdg-row-selected-bg: var(--tema-seleccion, light-dark(#c7ddf5, #1c436b));
+  --kdg-current-accent-color: var(--kdg-accent-color, light-dark(#0f62ae, #5aa9f0));
   --kdg-scrollbar-track-color: light-dark(#e3e6ea, #24282d);
   --kdg-scrollbar-thumb-color: light-dark(#9099a3, #555d66);
   --kdg-scrollbar-thumb-hover-color: light-dark(#6c757f, #7a838d);

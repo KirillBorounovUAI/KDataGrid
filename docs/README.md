@@ -78,7 +78,7 @@ El [generador de comandos](../scripts/installation.mjs) define el repositorio y 
   se escriben con `light-dark(claro, oscuro)`; los de una regla `rowStyle` o `cellStyle`, con una
   variable CSS. Una clase que cambia una propiedad que la grilla ya define en esa parte nombra
   también la parte (`.kdg-cell.mi-clase`), para pesar más que la hoja de la grilla.
-- **Un tema de ejemplo** es una hoja en `examples/themes/` con las doce variables escritas con
+- **Un tema de ejemplo** es una hoja en `examples/themes/` con las variables de paleta escritas con
   `light-dark()` y una entrada en `themes/index.ts`. La lista alimenta la galería de temas y «Probar
   la grilla»; la hoja se suma además a `THEME_FILES` en `catalog.ts` y a los `import` de
   `styles/theme-gallery-vanilla.ts`, `styles/ThemeGalleryReact.tsx` y

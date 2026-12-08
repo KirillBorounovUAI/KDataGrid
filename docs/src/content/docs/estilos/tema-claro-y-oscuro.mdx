@@ -1,6 +1,6 @@
 ---
 title: Tema claro y tema oscuro
-description: Hacer que KDataGrid acompañe el tema claro u oscuro de tu aplicación, tenga un selector propio, siga al sistema operativo o use un solo tema, declarando color-scheme en la página, y darle otros colores con las doce variables, los colores de la aplicación, reglas y temas con sus dos versiones.
+description: Hacer que KDataGrid acompañe el tema claro u oscuro de tu aplicación, tenga un selector propio, siga al sistema operativo o use un solo tema, declarando color-scheme en la página, y darle otros colores con las variables, los colores de la aplicación, reglas y temas con sus dos versiones.
 sidebar:
   label: 6. Tema claro y tema oscuro
   order: 6
@@ -77,8 +77,8 @@ mencione.
 
 ## Otros colores
 
-Los colores de la grilla son [doce variables CSS](index.mdx#el-css-del-tema). La grilla no las
-declara: las lee, y si no están usa sus colores predeterminados. Por eso podés declararlas donde te
+La grilla lee los colores de [variables CSS](index.mdx#el-css-del-tema).
+Si faltan, usa sus colores predeterminados. Podés declararlas donde te
 quede cómodo, y valen para todas las grillas que estén adentro:
 
 ```css
@@ -242,7 +242,7 @@ oscuros (`html[data-theme='dark'] .mi-tema`).
 
 | Parte de la grilla | Qué la cambia |
 |---|---|
-| Fondo, texto, encabezados, bordes, filas alternadas, puntero, selección, celda actual, foco y barra vertical | `color-scheme`, entre el valor claro y el oscuro. Las [doce variables](index.mdx#el-css-del-tema), para otros colores |
+| Fondo, texto, encabezados, bordes, filas alternadas, puntero, selección, celda actual, foco y barra vertical | `color-scheme`, entre el valor claro y el oscuro. Las [variables](index.mdx#el-css-del-tema), para otros colores |
 | Casillas de la columna de checkbox y barra de desplazamiento horizontal | `color-scheme`. El color de las casillas marcadas, además, con `accent-color` sobre `.kdg-selection-checkbox` |
 | Colores de `rowStyle`, `cellStyle` y `headerStyle` | Lo que devuelve tu regla: una variable o `light-dark()` |
 | Clases de tus reglas y contenido de tus renderers | Tu CSS |

@@ -33,7 +33,7 @@ export function SelectionReact(): JSX.Element {
       <div className="kdg-demos-page-header">
         <h2>Selección y columna de checkbox</h2>
         <p>
-          Seleccioná con clic, Ctrl+clic y Shift+clic, o con las casillas. Con la celda actual en la columna de casillas,
+          Seleccioná con clic, Ctrl+clic (Command+clic en Mac) y Shift+clic, o con las casillas. Con la celda actual en la columna de casillas,
           Space marca la fila y Shift+Space extiende hasta ella. La casilla del encabezado selecciona todo o limpia. La
           columna «#» numera las filas por su posición.
         </p>

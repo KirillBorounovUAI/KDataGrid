@@ -79,10 +79,10 @@ export function Audit({ p, change, go }: { p: Project; change: Change; go: (key:
     </details>
   );
 }
-export function Export({ p, change }: { p: Project; change: Change }) {
+export function Export({ p, base, change }: { p: Project; base: Project; change: Change }) {
   const [tab, set] = useState(0),
     [notice, say] = useState('');
-  const all = files(p),
+  const all = files(p, base),
     file = all[tab];
   const code = useRef<HTMLTextAreaElement>(null);
   async function copy() {
@@ -99,6 +99,8 @@ export function Export({ p, change }: { p: Project; change: Change }) {
       <p>
         Importá la hoja en tu aplicación y pasá <code>{slug(p.name)}</code> en <code>className</code>. Los ejemplos
         incluyen datos de muestra. El JSON sirve para volver a editar.
+        Para usar el color de marca, definí <code>--kdg-accent-color</code> en el contenedor.
+        Si elegiste un fondo de selección propio, se conserva.
       </p>
       <div className="tb-row">
         <label>

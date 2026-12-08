@@ -37,7 +37,7 @@ const CSS = `
 }
 
 .kdg-root:focus {
-  outline: 2px solid var(--kdg-current-accent-color, var(--_kdg-current-accent-color));
+  outline: 2px solid var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
   outline-offset: -2px;
 }
 
@@ -46,7 +46,7 @@ const CSS = `
   content: '';
   position: absolute;
   inset: 0;
-  border: 1px solid var(--kdg-current-accent-color, var(--_kdg-current-accent-color));
+  border: 1px solid var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
   pointer-events: none;
 }
 
@@ -121,11 +121,12 @@ const CSS = `
 }
 
 .kdg-header-cell-drop-target {
-  outline: 2px dashed var(--kdg-current-accent-color, var(--_kdg-current-accent-color));
+  outline: 2px dashed var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
   outline-offset: -2px;
 }
 
 .kdg-sort-glyph {
+  color: var(--kdg-accent-color, inherit);
   flex: 0 0 auto;
   font-size: 11px;
   opacity: 0.8;
@@ -152,7 +153,7 @@ const CSS = `
   right: 0;
   width: 3px;
   margin: 0 auto;
-  background: var(--kdg-current-accent-color, var(--_kdg-current-accent-color));
+  background: var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
 }
 
 .kdg-resize-handle-last {
@@ -204,7 +205,7 @@ const CSS = `
   bottom: 0;
   left: 0;
   width: 3px;
-  background: var(--kdg-current-accent-color, var(--_kdg-current-accent-color));
+  background: var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
   pointer-events: none;
 }
 
@@ -240,7 +241,14 @@ const CSS = `
 
 .kdg-row-selected .kdg-cell,
 .kdg-row-selected:hover .kdg-cell {
-  background-color: var(--kdg-row-selected-bg, var(--_kdg-row-selected-bg));
+  background-color: var(--kdg-row-selected-bg, var(--_kdg-selection-tint, var(--_kdg-row-selected-bg)));
+}
+
+/* Sin acento, la mezcla queda indefinida y var() conserva el fondo original del esquema. */
+@supports (color: color-mix(in srgb, red, white)) {
+  .kdg-row-selected .kdg-cell {
+    --_kdg-selection-tint: color-mix(in srgb, var(--kdg-accent-color) 16%, var(--kdg-bg-color, var(--_kdg-bg-color)));
+  }
 }
 
 .kdg-cell-content-host {
@@ -250,7 +258,7 @@ const CSS = `
 }
 
 .kdg-cell-current {
-  outline: 2px solid var(--kdg-current-accent-color, var(--_kdg-current-accent-color));
+  outline: 2px solid var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
   outline-offset: -2px;
 }
 
@@ -306,6 +314,7 @@ const CSS = `
 }
 
 .kdg-selection-checkbox {
+  accent-color: var(--kdg-accent-color, inherit);
   display: block;
   margin: 0 auto;
   cursor: pointer;

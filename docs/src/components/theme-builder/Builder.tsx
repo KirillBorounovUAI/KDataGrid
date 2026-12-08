@@ -208,6 +208,7 @@ export default function Builder({ sheets }: { sheets: Record<string, string> }) 
                 {view === 'both' && <strong>{i ? 'Oscuro' : 'Claro'}</strong>}
                 <Preview
                   project={shown}
+                  base={base}
                   scheme={scheme}
                   scenario={scenario}
                   states={states}
@@ -236,7 +237,7 @@ export default function Builder({ sheets }: { sheets: Record<string, string> }) 
           <Audit p={p} change={change} go={go} />
           <details>
             <summary>CSS generado · {slug(p.name)}.css</summary>
-            <pre>{generate(p)}</pre>
+            <pre>{generate(p, base)}</pre>
             <button onClick={() => show('export')}>Copiar o descargar</button>
           </details>
           <small>
@@ -258,6 +259,7 @@ export default function Builder({ sheets }: { sheets: Record<string, string> }) 
                 >
                   <Preview
                     project={bases[t.id]}
+                    base={bases[t.id]}
                     scheme={mode}
                     scenario={0}
                     states={[]}
@@ -274,7 +276,7 @@ export default function Builder({ sheets }: { sheets: Record<string, string> }) 
       )}
       {dialog === 'export' && (
         <Dialog title="Exportar tema" close={() => show('')}>
-          <Export p={p} change={change} />
+          <Export p={p} base={base} change={change} />
         </Dialog>
       )}
     </div>

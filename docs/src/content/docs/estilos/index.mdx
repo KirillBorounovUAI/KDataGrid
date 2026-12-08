@@ -43,6 +43,7 @@ a la derecha. Cómo lograrlo en tu aplicación está en
 
 | Variable | Qué cambia |
 |---|---|
+| `--kdg-accent-color` | Color de marca para selección, foco, orden, arrastre y casillas nativas |
 | `--kdg-bg-color`, `--kdg-fg-color` | Fondo y texto de la grilla |
 | `--kdg-header-bg-color` | Fondo de los encabezados |
 | `--kdg-border-color`, `--kdg-border-color-soft` | Borde exterior y de encabezados; líneas entre filas y celdas |
@@ -54,11 +55,30 @@ a la derecha. Cómo lograrlo en tu aplicación está en
 
 La grilla no declara estas variables: las lee, y si una no está usa su color predeterminado. Por eso
 valen declaradas en la clase del tema, en un contenedor o en `:root`, y un tema puede definir sólo
-algunas. Los doce nombres se mantienen entre versiones compatibles.
+algunas. Los nombres se mantienen entre versiones compatibles.
 
 Cada color predeterminado tiene un valor claro y uno oscuro. La grilla usa uno u otro según el
 esquema de color de la página, que se declara con la propiedad `color-scheme`: ver
 [Tema claro y tema oscuro](tema-claro-y-oscuro.mdx).
+
+## Usar el color de tu aplicación
+
+Podés conservar el tema y cambiar sólo el acento. Declaralo sobre la grilla o en su contenedor.
+
+```css
+.pedidos {
+  --kdg-accent-color: light-dark(#8a1c2e, #ef92a2);
+}
+```
+
+El acento colorea el indicador de orden, las casillas y las señales de foco, celda actual y arrastre.
+Para la selección, la grilla mezcla un 16 % de acento con el fondo. Si querés otro resultado,
+definí `--kdg-row-selected-bg`. También podés cambiar sólo las señales de foco, celda y arrastre
+con `--kdg-current-accent-color`. Si omitís el acento se conservan los colores del tema.
+
+Los temas de ejemplo y el CSS que exporta el configurador admiten este cambio. Si ya tenés
+una hoja propia que fija colores, usá `var(--kdg-accent-color, #4f46e5)` en las reglas que
+quieras vincular a la marca. Revisá el contraste en ambos esquemas.
 
 ## Dónde va la clase
 

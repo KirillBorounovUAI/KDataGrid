@@ -1,5 +1,9 @@
 # Verificación
 
+El 8 de diciembre de 2026 se verificó `0.2.0` (core `ff01a128a6f9`, React `abc9a0b2a79b`, SHA-256 abreviado) en Windows con Chromium 158.0.8127.108. Pasaron las pruebas de interacción y ancho. Ctrl y Meta cubren selección completa, cancelación, edición en el encabezado y el ciclo de orden múltiple. Meta se simuló con Playwright.
+
+El [control del configurador](../docs/scripts/check-theme-builder.mjs) comparó los temas del catálogo con su CSS exportado en claro y oscuro. Se comprobó el cambio de acento heredado, la prioridad del fondo explícito de selección y la recuperación de la paleta al retirar el acento.
+
 **TL;DR** — Elegí el recorrido según el cambio. Los comandos del repositorio comprueban tipos, compilación y manual. Los escenarios de navegador requieren una ejecución adicional. Abajo se distingue la evidencia disponible de las instrucciones para repetirla.
 
 ## Base reproducible

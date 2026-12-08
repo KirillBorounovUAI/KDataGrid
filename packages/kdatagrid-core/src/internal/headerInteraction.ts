@@ -373,7 +373,7 @@ export function attachHeaderInteractionBehavior<T>(g: GridState<T>): HeaderInter
 
     handleClick(columnIndex: number, event: MouseEvent): void {
       if (excludedClicks.has(event)) return;
-      runTransaction(g, 'pointer', () => cycleColumnSort(g, columnIndex, event.ctrlKey));
+      runTransaction(g, 'pointer', () => cycleColumnSort(g, columnIndex, event.ctrlKey || event.metaKey));
     },
 
     handleSeparatorDoubleClick(columnIndex: number): void {

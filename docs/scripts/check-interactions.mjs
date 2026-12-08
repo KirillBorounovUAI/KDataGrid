@@ -34,6 +34,7 @@ try {
           { header: 'Nombre', valueAccessor: row => row },
           { header: 'Fija', valueAccessor: row => row, sortable: false },
           createSelectionCheckboxColumn(),
+          { header: 'Grupo', valueAccessor: () => 'Grupo' },
         ],
       });
       window.sorts = [];
@@ -80,6 +81,34 @@ try {
   assert.deepEqual(await page.evaluate(() => window.sorts.at(-1)), 'pointer');
 
   for (const modifier of ['Control', 'Meta']) {
+    await mount();
+    await cell('C').click();
+    await page.evaluate(() => { window.cancelGrid = true; });
+    await press(modifier + '+a', false);
+    assert.deepEqual(await selected(), [0]);
+    await page.evaluate(() => { window.cancelGrid = false; window.getSelection().removeAllRanges(); });
+    await press(modifier + '+a', true);
+    assert.deepEqual(await selected(), [0, 1, 2, 3]);
+    await cell('C').click();
+    // Un control de encabezado puede conservar el foco. En el body se devuelve a la raíz.
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.value = 'Editar';
+      document.querySelector('.kdg-extension-header-host').append(input);
+      input.focus();
+    });
+    await press(modifier + '+a', false);
+    assert.deepEqual(await selected(), [0]);
+    const group = page.locator('.kdg-header-cell').last();
+    await group.click();
+    const first = page.locator('.kdg-header-cell').first();
+    for (const direction of ['asc', 'desc', null]) {
+      await first.click({ modifiers: [modifier] });
+      const expected = [{ columnIndex: 3, direction: 'asc' }];
+      if (direction) expected.push({ columnIndex: 0, direction });
+      assert.deepEqual(await page.evaluate(() => window.grid.sorting.get()), expected);
+    }
+
     await mount();
     await cell('A').click({ modifiers: [modifier, 'Shift'] });
     await cell('B').click({ modifiers: ['Shift'] });

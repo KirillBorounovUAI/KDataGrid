@@ -19,7 +19,7 @@ export function mountSelection(container: HTMLElement): () => void {
     const page = demoPage(
       container,
       'Selección y columna de checkbox',
-      'Seleccioná con clic, Ctrl+clic y Shift+clic, o con las casillas. Con la celda actual en la columna de casillas, Space marca la fila y Shift+Space extiende hasta ella. La casilla del encabezado selecciona todo o limpia. La columna «#» numera las filas por su posición.',
+      'Seleccioná con clic, Ctrl+clic (Command+clic en Mac) y Shift+clic, o con las casillas. Con la celda actual en la columna de casillas, Space marca la fila y Shift+Space extiende hasta ella. La casilla del encabezado selecciona todo o limpia. La columna «#» numera las filas por su posición.',
     );
     const products = generateProductDataset(60);
     let multiSelect = true;

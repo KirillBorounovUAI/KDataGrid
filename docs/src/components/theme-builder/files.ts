@@ -1,7 +1,7 @@
 import { slug, type Project } from './model';
 import { generate } from './css';
 
-export function files(p: Project) {
+export function files(p: Project, base: Project) {
   const name = slug(p.name);
   const data = `const dataset = [{ producto: 'Monitor', precio: 320 }, { producto: 'Teclado', precio: 85 }];
 const columns = [
@@ -9,7 +9,7 @@ const columns = [
   { header: 'Precio', width: 120, valueAccessor: (fila: typeof dataset[number]) => fila.precio },
 ];`;
   return [
-    { name: name + '.css', text: generate(p) },
+    { name: name + '.css', text: generate(p, base) },
     {
       name: 'main.ts',
       text: `import { createGrid } from 'kdatagrid-core';

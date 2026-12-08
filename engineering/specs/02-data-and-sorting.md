@@ -45,7 +45,7 @@ Si el comparador lanza, propagar el error. Conservar el modelo y ambas traduccio
 
 ### Gesto y aceptación
 
-Clic simple sobre encabezado ordenable elige criterio único. Al repetir sobre el único criterio se alterna ascendente, descendente y sin criterio. Ctrl+clic agrega al final, invierte o retira ese descriptor y mantiene las demás prioridades. Reordenar, redimensionar y actuar sobre un control de extensión no deben iniciar sorting accidental. Ver [interacciones](09-interactions.md).
+Clic simple sobre encabezado ordenable elige criterio único. Al repetir sobre el único criterio se alterna ascendente, descendente y sin criterio. Ctrl+clic o Command+clic agrega al final, invierte o retira ese descriptor y mantiene las demás prioridades. Reordenar, redimensionar y actuar sobre un control de extensión no deben iniciar sorting accidental. Ver [interacciones](09-interactions.md).
 
 Comprobar con claves repetidas, varios criterios y una columna oculta. Traducir cada índice en ambos sentidos. Seleccionar un registro y ordenar de modo que salga de la ventana. Debe seguir seleccionado. Forzar excepción al ordenar dos valores invertidos, comprobar que modelo y filas coinciden con el estado anterior, corregir el comparador y reintentar el mismo pedido. Reasignar el dataset y comprobar el reinicio aun en batch.
 

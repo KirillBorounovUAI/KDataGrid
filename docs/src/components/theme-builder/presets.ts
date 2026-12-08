@@ -23,6 +23,9 @@ export function preset(id: string, css: string): Project {
     const v = p[m];
     const aliases = new Map<string, string>();
     function read(key: string, expr: string): string {
+      // El editor parte de los colores del tema cuando la aplicación no aporta una marca.
+      const inherited = expr.match(/^var\(--(?:kdg-accent-color|tema-seleccion),\s*(.*)\)$/);
+      if (inherited) return read(key, inherited[1]);
       const ref = expr.match(/^var\((--[\w-]+)\)$/)?.[1];
       if (ref) {
         if (aliases.has(ref)) return '@' + aliases.get(ref);

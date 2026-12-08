@@ -17,8 +17,9 @@
   --kdg-border-color-soft: light-dark(#595959, #a6a6a6);
   --kdg-row-alternate-bg: light-dark(#ffffff, #000000); /* sin filas alternadas */
   --kdg-row-hover-bg: light-dark(#e6e6e6, #333333);
-  --kdg-row-selected-bg: light-dark(#ffe58a, #00458a);
-  --kdg-current-accent-color: light-dark(#0033cc, #ffd400);
+  --tema-seleccion: color-mix(in srgb, var(--kdg-accent-color) 16%, var(--kdg-bg-color));
+  --kdg-row-selected-bg: var(--tema-seleccion, light-dark(#ffe58a, #00458a));
+  --kdg-current-accent-color: var(--kdg-accent-color, light-dark(#0033cc, #ffd400));
   --kdg-scrollbar-track-color: light-dark(#ffffff, #000000);
   --kdg-scrollbar-thumb-color: light-dark(#000000, #ffffff);
   --kdg-scrollbar-thumb-hover-color: light-dark(#404040, #bfbfbf);

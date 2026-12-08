@@ -11,7 +11,7 @@
 /* #region surface */
 .kdg-root.tema-material {
   /* Paleta del tema: light-dark(claro, oscuro) */
-  --md-primary: light-dark(#6750a4, #d0bcff);
+  --md-primary: var(--kdg-accent-color, light-dark(#6750a4, #d0bcff));
   --md-on-surface: light-dark(#1d1b20, #e6e0e9);
   --md-on-surface-variant: light-dark(#49454f, #cac4d0);
   --md-surface: light-dark(#fffbfe, #141218);
@@ -28,7 +28,8 @@
   --kdg-border-color-soft: light-dark(#e7e0ec, #36343b);
   --kdg-row-alternate-bg: var(--md-surface); /* sin filas alternadas */
   --kdg-row-hover-bg: var(--md-hover);
-  --kdg-row-selected-bg: var(--md-selected);
+  --tema-seleccion: color-mix(in srgb, var(--kdg-accent-color) 16%, var(--kdg-bg-color));
+  --kdg-row-selected-bg: var(--tema-seleccion, var(--md-selected));
   --kdg-current-accent-color: var(--md-primary);
   --kdg-scrollbar-track-color: var(--md-surface);
   --kdg-scrollbar-thumb-color: light-dark(#c4bcd0, #4f4a59);
@@ -102,7 +103,7 @@
 /* El puntero y la selección usan las variables de arriba. La fila actual
    lleva una barra del color primario y la celda actual, un borde redondeado. */
 .tema-material .kdg-cell-current {
-  outline: 2px solid var(--md-primary);
+  outline: 2px solid var(--kdg-current-accent-color);
   outline-offset: -3px;
   border-radius: 6px;
 }
@@ -127,9 +128,9 @@
 /* ...y, al llegar con el teclado, el borde de la superficie pasa al color
    primario con un halo. */
 .kdg-root.tema-material:focus-visible {
-  border-color: var(--md-primary);
+  border-color: var(--kdg-current-accent-color);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--md-primary) 35%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--kdg-current-accent-color) 35%, transparent),
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 1px 3px 1px rgba(0, 0, 0, 0.15);
 }

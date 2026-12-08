@@ -52,13 +52,13 @@ Desde la raíz de tu aplicación, ejecutá el comando que corresponda. npm desca
 **Vanilla** usa sólo el motor.
 
 ```sh
-npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.1.1/dist/kdatagrid-core-0.1.1.tgz
+npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.2.0/dist/kdatagrid-core-0.2.0.tgz
 ```
 
 **React** requiere React y React DOM 18 o posteriores. Instalá el motor y el adaptador juntos porque el adaptador necesita esa versión exacta del motor.
 
 ```sh
-npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.1.1/dist/kdatagrid-core-0.1.1.tgz https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.1.1/dist/kdatagrid-react-0.1.1.tgz
+npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.2.0/dist/kdatagrid-core-0.2.0.tgz https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.2.0/dist/kdatagrid-react-0.2.0.tgz
 ```
 
 ### Actualizar
@@ -73,21 +73,21 @@ Si preferís instalar desde archivos locales o la etiqueta todavía no está pub
 
 | Descarga | Cuándo instalarla |
 |---|---|
-| [kdatagrid-core-0.1.1.tgz](dist/kdatagrid-core-0.1.1.tgz?raw=1) | Siempre |
-| [kdatagrid-react-0.1.1.tgz](dist/kdatagrid-react-0.1.1.tgz?raw=1) | Si usás React, junto con el motor de la misma versión |
+| [kdatagrid-core-0.2.0.tgz](dist/kdatagrid-core-0.2.0.tgz?raw=1) | Siempre |
+| [kdatagrid-react-0.2.0.tgz](dist/kdatagrid-react-0.2.0.tgz?raw=1) | Si usás React, junto con el motor de la misma versión |
 
 Guardá los archivos sin descomprimir junto al `package.json` de tu aplicación. Si usás otra carpeta, ajustá las rutas. Conservá los archivos en el proyecto para que `npm ci` pueda resolver las referencias locales.
 
 Para Vanilla ejecutá
 
 ```sh
-npm install ./kdatagrid-core-0.1.1.tgz
+npm install ./kdatagrid-core-0.2.0.tgz
 ```
 
 Para React ejecutá
 
 ```sh
-npm install ./kdatagrid-core-0.1.1.tgz ./kdatagrid-react-0.1.1.tgz
+npm install ./kdatagrid-core-0.2.0.tgz ./kdatagrid-react-0.2.0.tgz
 ```
 
 ## Primeros ejemplos

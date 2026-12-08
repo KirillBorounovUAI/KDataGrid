@@ -14,7 +14,7 @@
   --mod-text: light-dark(#18181b, #fafafa);
   --mod-muted: light-dark(#6b6b76, #a1a1aa);
   --mod-line: light-dark(#e4e4e7, #2e2e33);
-  --mod-accent: light-dark(#4f46e5, #818cf8);
+  --mod-accent: var(--kdg-accent-color, light-dark(#4f46e5, #818cf8));
 
   /* Variables de la grilla */
   --kdg-bg-color: var(--mod-surface);

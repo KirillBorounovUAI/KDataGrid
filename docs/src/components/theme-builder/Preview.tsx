@@ -22,13 +22,14 @@ const parts: [string, string][] = [
 
 interface Props {
   project: Project;
+  base: Project;
   scheme: string;
   scenario: number;
   states: string[];
   inspect?: (key: string) => void;
   mini?: string;
 }
-export function Preview({ project, scheme, scenario, states, inspect, mini }: Props) {
+export function Preview({ project, base, scheme, scenario, states, inspect, mini }: Props) {
   const name = mini || slug(project.name);
   const columns = useMemo(() => {
     const data = productColumns();
@@ -75,7 +76,7 @@ export function Preview({ project, scheme, scenario, states, inspect, mini }: Pr
         inspect(parts.find(([selector]) => target.closest(selector))?.[1] ?? 'bg');
       }}
     >
-      <style>{generate(project, name) + (mini ? '' : simulation(project, states))}</style>
+      <style>{generate(project, base, name) + (mini ? '' : simulation(project, states))}</style>
       <KDataGrid
         key={scenario}
         dataset={scenario === 4 ? empty : rows}

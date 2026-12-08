@@ -8,7 +8,8 @@ export function paint(p: Project, k: string) {
   const source = p.light[k];
   const ref = (key: string) => {
     const fallback = pair(resolve(p.light, key), resolve(p.dark, key));
-    return 'var(--kdg-' + variables[key] + (p.minimal ? ', ' + fallback : '') + ')';
+    const value = key === 'accent' ? 'var(--kdg-accent-color, ' + fallback + ')' : fallback;
+    return 'var(--kdg-' + variables[key] + (p.minimal ? ', ' + value : '') + ')';
   };
   if (k !== 'drag' && k !== 'grip' && source === p.dark[k] && source.startsWith('@')) {
     if (source in mixes) {
@@ -26,7 +27,8 @@ export function paint(p: Project, k: string) {
     const key = source.slice(1);
     if (variables[key]) return ref(key);
   }
-  return pair(resolve(p.light, k), resolve(p.dark, k));
+  const value = pair(resolve(p.light, k), resolve(p.dark, k));
+  return k === 'accent' ? 'var(--kdg-accent-color, ' + value + ')' : value;
 }
 export function shadow(p: Project) {
   const v = p.light;
@@ -56,7 +58,7 @@ function focusShadow(p: Project) {
     (shadow(p) === 'none' ? '' : ', ' + shadow(p))
   );
 }
-export function generate(p: Project, name = slug(p.name)) {
+export function generate(p: Project, base: Project, name = slug(p.name)) {
   const root = '.kdg-root.' + name,
     v = p.light;
   const changed = (k: string) => v[k] !== defaults.light[k] || p.dark[k] !== defaults.dark[k];
@@ -75,9 +77,17 @@ export function generate(p: Project, name = slug(p.name)) {
       );
   };
   const palette: Record<string, string> = {};
+  const fromBase = (key: string) => p.light[key] === base.light[key] && p.dark[key] === base.dark[key];
   for (const [k, variable] of Object.entries(variables)) {
     const value = paint(p, k);
-    if (!p.minimal || value !== paint(defaults, k)) palette['--kdg-' + variable] = value;
+    if (p.minimal && value === paint(defaults, k) && (k !== 'selected' || fromBase(k))) continue;
+    if (k === 'selected' && fromBase(k) && v.selected !== '@tint') {
+      const bg = 'var(--kdg-bg-color, ' + paint(p, 'bg') + ')';
+      palette['--tema-seleccion'] = 'color-mix(in srgb, var(--kdg-accent-color) 16%, ' + bg + ')';
+      palette['--kdg-row-selected-bg'] = 'var(--tema-seleccion, ' + value + ')';
+    } else {
+      palette['--kdg-' + variable] = value;
+    }
   }
   const size = (k: string) => changed(k) && v[k] + 'px';
   rule(

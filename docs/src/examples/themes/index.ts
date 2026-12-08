@@ -14,7 +14,7 @@ export interface ExampleTheme {
 }
 
 export const EXAMPLE_THEMES: readonly ExampleTheme[] = [
-  { id: 'basico', label: 'Básico', className: 'tema-basico', file: 'tema-basico.css', summary: 'Sólo colores: las doce variables. El punto de partida para un tema propio.' },
+  { id: 'basico', label: 'Básico', className: 'tema-basico', file: 'tema-basico.css', summary: 'Sólo los colores de ambos esquemas. El punto de partida para un tema propio.' },
   { id: 'material', label: 'Material', className: 'tema-material', file: 'tema-material.css', summary: 'Superficie elevada, encabezados chicos, filas aireadas y foco propio.' },
   { id: 'moderno', label: 'Moderno', className: 'tema-moderno', file: 'tema-moderno.css', summary: 'Esquinas redondeadas, sólo líneas horizontales y un color de acento.' },
   { id: 'compacto', label: 'Compacto', className: 'tema-compacto', file: 'tema-compacto.css', summary: 'Letra chica y relleno mínimo, para ver muchas filas.' },

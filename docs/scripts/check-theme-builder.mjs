@@ -108,6 +108,32 @@ try {
             }
             differences.push([grid.style.colorScheme, key, value, actual[key]]);
           }
+          // La clase exportada y la hoja del catálogo deben admitir la misma marca heredada.
+          for (const root of [grid, original]) {
+            const container = root.parentElement;
+            const selected = root.querySelector('.kdg-row-selected .kdg-cell');
+            const previous = getComputedStyle(selected).backgroundColor;
+            const accent = 'rgb(172, 18, 71)';
+            const custom = 'rgb(32, 99, 155)';
+            container.style.setProperty('--kdg-accent-color', accent);
+            const color = (selector, key) => getComputedStyle(root.querySelector(selector))[key];
+            for (const [selector, key] of [
+              ['.kdg-cell-current', 'outlineColor'],
+              ['.kdg-sort-glyph', 'color'],
+              ['.kdg-selection-checkbox', 'accentColor'],
+            ]) {
+              if (color(selector, key) !== accent) differences.push([root.className, key, color(selector, key)]);
+            }
+            if (getComputedStyle(selected).backgroundColor === previous) differences.push([root.className, 'selección sin acento']);
+            root.style.setProperty('--kdg-row-selected-bg', custom);
+            root.style.setProperty('--kdg-current-accent-color', custom);
+            if (getComputedStyle(selected).backgroundColor !== custom || color('.kdg-cell-current', 'outlineColor') !== custom)
+              differences.push([root.className, 'prioridad del color específico']);
+            root.style.removeProperty('--kdg-row-selected-bg');
+            root.style.removeProperty('--kdg-current-accent-color');
+            container.style.removeProperty('--kdg-accent-color');
+            if (getComputedStyle(selected).backgroundColor !== previous) differences.push([root.className, 'restauración del tema']);
+          }
           original.remove();
         }
         style.remove();

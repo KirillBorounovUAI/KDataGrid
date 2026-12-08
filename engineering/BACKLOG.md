@@ -8,7 +8,7 @@ No hay enmiendas activas ni acuerdos de producto a la espera de especificación.
 
 ## Otros límites y cuestiones abiertas
 
-- **Command en macOS.** Contrastar la selección por clic, el rango con Shift y las casillas con teclado nativo. La [regresión de interacción](TESTING.md#teclado-selección-y-extensiones) probó Meta en Windows.
+- **Command en macOS.** Contrastar Command+A, el orden múltiple con Command+clic, la selección por clic, el rango con Shift y las casillas con teclado nativo. La [regresión de interacción](TESTING.md#teclado-selección-y-extensiones) probó Meta en Windows.
 - **Geometría dependiente de la posición (P40, P41).** La regla usa alturas efectivas de cada disposición. Las pruebas comunes y los dos barridos de posiciones cercanas están definidos en [geometría](checks/geometry.md). Una fila profunda que sólo se achica en otra posición o varias variaciones simultáneas pueden invalidar una cota y hacer depender el límite del origen. Comparar dos orígenes con la misma geometría y una referencia exhaustiva pequeña. Queda diferido el tratamiento general de selectores arbitrarios. Mantener trabajo local.
 - **Animaciones condicionadas por CSS.** Se conserva el pulso común. La detección de si seguirá aplicándose en otra posición tiene límites con hojas inaccesibles, pseudoelementos, orden de capas y `@scope`. Separar un reinicio causado por medición del cese legítimo de un selector. Ver [animación](checks/animation.md).
 - **Vistas propias de checkbox (P44).** El manual documenta `data-kdg-extension-interactive` para evitar que además se procese el clic de fila. Decidir si formalizar el marcador, reconocer el host automáticamente o mantener la dependencia documentada. Probar vistas de frameworks, Shift, cancelación y clic fuera del control.

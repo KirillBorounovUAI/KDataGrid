@@ -32,6 +32,7 @@ Sin soporte para `light-dark()`, los colores predeterminados de la grilla usan l
 
 | Variable | Uso predeterminado |
 |---|---|
+| `--kdg-accent-color` | Color opcional de interacción para orden, casillas nativas, foco, celda actual, arrastre y fondo de selección. |
 | `--kdg-bg-color` | Fondo de la grilla y de la fila normal. |
 | `--kdg-fg-color` | Texto de las filas y de los encabezados. |
 | `--kdg-header-bg-color` | Fondo de los encabezados. |
@@ -45,7 +46,9 @@ Sin soporte para `light-dark()`, los colores predeterminados de la grilla usan l
 | `--kdg-scrollbar-thumb-color` | Pulgar de la barra vertical en reposo. |
 | `--kdg-scrollbar-thumb-hover-color` | Pulgar de la barra vertical bajo el puntero. |
 
-Los doce nombres son estables entre versiones compatibles. El paquete consume sus valores como colores CSS y **no declara esas variables públicas** sobre la raíz ni sus descendientes. Para cada variable ausente usa su propio color de reserva del esquema vigente. Esto permite que una declaración en un ancestro llegue por herencia, sin obligar a aumentar la especificidad ni a cargar el CSS después del paquete. Las declaraciones de la propia aplicación compiten entre sí según las reglas habituales de CSS.
+Los nombres son estables entre versiones compatibles. El paquete consume sus valores como colores CSS y **no declara esas variables públicas** sobre la raíz ni sus descendientes. Para cada variable ausente usa su propio color de reserva del esquema vigente. Esto permite que una declaración en un ancestro llegue por herencia, sin obligar a aumentar la especificidad ni a cargar el CSS después del paquete. Las declaraciones de la propia aplicación compiten entre sí según las reglas habituales de CSS.
+
+Sin acento, conservar la paleta anterior de cada esquema. Con acento, mezclar un 16 % del color con el fondo de la grilla para la selección cuando el navegador admite `color-mix()`. Una declaración de `--kdg-row-selected-bg` o `--kdg-current-accent-color` prevalece en su ámbito. El acento puede heredarse y cambiar durante el uso. Las vistas propias de las casillas controlan su presentación.
 
 Un tema puede reemplazar sólo el fondo de selección o dar a una misma variable un par claro y oscuro con `light-dark()`. Si usa `var(--kdg-bg-color)` en una decoración propia y nadie declaró esa variable, debe aportar su propio valor de reserva. El default interno pinta la grilla, pero no asigna un valor a la variable pública. Las variables que use internamente el paquete para organizar su paleta son privadas.
 
@@ -94,8 +97,8 @@ Usar una grilla con filas normales, alternadas y seleccionadas, celda actual, co
 
 | Caso | Acción y resultado observable |
 |---|---|
-| A. Esquema de la aplicación | Con el sistema en claro y luego en oscuro, probar la página sin declaración, con `light dark` y con `light` o `dark` explícito. Los doce colores corresponden respectivamente a claro, al esquema elegido por el navegador y al esquema explícito. Probar además una grilla en una región de esquema opuesto, en ambos sentidos. Las partes nativas reciben el esquema de la región. |
-| B. Herencia y sustituciones parciales | Declarar una variable en `:root`, un contenedor, una clase de la raíz y su estilo directo. Probar CSS del consumidor cargado antes y después del paquete. En cada caso se aplica el valor elegido y los colores omitidos siguen al esquema. Quitar el valor local recupera el heredado. Declarar después las doce variables en el contenedor y comprobar cada uso de la tabla del esquema, incluido el pulgar bajo el puntero. Un par `light-dark()` en el tema sigue el esquema local. |
+| A. Esquema de la aplicación | Con el sistema en claro y luego en oscuro, probar la página sin declaración, con `light dark` y con `light` o `dark` explícito. Los colores de reserva corresponden respectivamente a claro, al esquema elegido por el navegador y al esquema explícito. Probar además una grilla en una región de esquema opuesto, en ambos sentidos. Las partes nativas reciben el esquema de la región. |
+| B. Herencia y sustituciones parciales | Declarar una variable en `:root`, un contenedor, una clase de la raíz y su estilo directo. Probar CSS del consumidor cargado antes y después del paquete. En cada caso se aplica el valor elegido y los colores omitidos siguen al esquema. Quitar el valor local recupera el heredado. Declarar después todas las variables en el contenedor y comprobar cada uso de la tabla del esquema, incluido el pulgar bajo el puntero. Un par `light-dark()` en el tema sigue el esquema local. |
 | C. Cambio con la grilla montada | Cambiar sólo el esquema de la región. Comprobar los colores, identidad de filas y contenido, selección, celda actual y posición. Los contadores de resolvers y del lifecycle del renderer no aumentan por el cambio de color. |
 | D. Reserva clara | En un motor sin `light-dark()` o desactivando esa rama, usar una región oscura. Comprobar los colores claros del paquete y reemplazar uno con un color admitido declarado en un ancestro. Registrar si se probó la rama simulada o un navegador que carece de la función. |
 | E. Contraste | Con la paleta predeterminada, medir las cinco combinaciones del esquema en claro y oscuro. Cada una debe alcanzar 4,5:1 antes de redondear. |

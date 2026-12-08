@@ -24,7 +24,7 @@ Se ofrece primero el evento público cancelable. Usar posiciones de vista y orde
 | Tab / Shift+Tab | Siguiente o anterior en orden por filas, cruzando columnas y filas. En los extremos permitir salir. |
 | Enter | La activación del renderer tiene prioridad. Si falta, avanzar una fila en la columna, con selección normal. En la última, permanecer. |
 | Space | Ofrecer la acción a la extensión actual con el modificador Shift. |
-| Ctrl+A | Seleccionar todo si el modo lo permite. |
+| Ctrl+A o Command+A | Seleccionar todo si el modo lo permite. En campos de texto se conserva la selección del editor. |
 
 Sin celda actual, la implementación inicia con una tecla de navegación en la primera fila de la ventana y la primera columna visible cuando existen. Ver [API de navegación](../../docs/src/content/docs/referencia/navigation.mdx) y [selección](07-selection.md).
 
