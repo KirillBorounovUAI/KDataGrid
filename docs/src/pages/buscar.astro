@@ -1,0 +1,119 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage frontmatter={{ title: 'Buscar en el manual', pagefind: false, tableOfContents: false }}>
+  {import.meta.env.DEV ? (
+    <p>
+      La búsqueda está disponible en el manual completo. Acá podés consultar el
+      <a href="/">índice del manual</a>, la <a href="/referencia/">referencia de API</a>
+      o la <a href="/galeria/">galería de ejemplos</a>.
+    </p>
+  ) : (
+    <>
+      <form class="kdg-search-form" role="search" action="/buscar/" method="get">
+        <label for="kdg-search-q">Consulta</label>
+        <div class="kdg-search-row">
+          <input id="kdg-search-q" name="q" type="search" autocomplete="off" />
+          <button type="submit">Buscar</button>
+        </div>
+      </form>
+      <p id="kdg-search-status" class="kdg-search-status" role="status" aria-live="polite"></p>
+      <div id="kdg-search-empty" class="kdg-search-empty" hidden>
+        <p>
+          La consulta sigue en el campo de arriba para que la modifiques. También podés volver al
+          <a href="/">índice del manual</a>, abrir la <a href="/referencia/">referencia</a> o la
+          <a href="/galeria/">galería de ejemplos</a>.
+        </p>
+      </div>
+      <ol id="kdg-search-results" class="kdg-search-results"></ol>
+    </>
+  )}
+</StarlightPage>
+
+<script>
+  interface PagefindSubResult {
+    title: string;
+    url: string;
+    excerpt: string;
+  }
+  interface PagefindData {
+    url: string;
+    excerpt: string;
+    meta: Record<string, string>;
+    sub_results: PagefindSubResult[];
+  }
+  interface Pagefind {
+    search(query: string): Promise<{ results: { data(): Promise<PagefindData> }[] }>;
+  }
+
+  const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  async function run(): Promise<void> {
+    const input = document.querySelector<HTMLInputElement>('#kdg-search-q');
+    if (!input) return;
+    const status = document.getElementById('kdg-search-status')!;
+    const list = document.getElementById('kdg-search-results')!;
+    const empty = document.getElementById('kdg-search-empty')!;
+    const query = (new URLSearchParams(location.search).get('q') ?? '').trim();
+    input.value = query;
+    if (query === '') {
+      status.textContent = 'Escribí una tarea («ocultar columna») o un nombre exacto de la API (setVisible, selectionChange, multiSelect).';
+      input.focus();
+      return;
+    }
+    status.textContent = `Buscando «${query}»…`;
+    let pagefind: Pagefind;
+    try {
+      const url = new URL('/pagefind/pagefind.js', location.href).href;
+      pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+    } catch (error) {
+      console.error('[KDataGrid docs] No se pudo cargar el índice de búsqueda.', error);
+      status.textContent = 'No se pudo cargar el índice de búsqueda de este sitio.';
+      return;
+    }
+    const search = await pagefind.search(query);
+    const results = await Promise.all(search.results.slice(0, 30).map((result) => result.data()));
+    if (results.length === 0) {
+      status.textContent = `No hay resultados para «${query}».`;
+      empty.hidden = false;
+      input.select();
+      return;
+    }
+    status.textContent = results.length === 1 ? `1 resultado para «${query}».` : `${results.length} resultados para «${query}».`;
+    for (const result of results) {
+      const item = element('li', 'kdg-search-result');
+      const kind = result.meta.tipo ?? 'Manual';
+      item.append(element('span', `kdg-search-kind kdg-search-kind-${kind.toLowerCase().replace(/[^a-z]+/g, '-')}`, kind));
+      const link = element('a', 'kdg-search-title', result.meta.title ?? result.url);
+      link.href = result.url;
+      item.append(link);
+      const excerpt = element('p', 'kdg-search-excerpt');
+      excerpt.innerHTML = result.excerpt;
+      item.append(excerpt);
+      const subs = result.sub_results.filter((sub) => sub.url !== result.url).slice(0, 3);
+      if (subs.length > 0) {
+        const sublist = element('ul', 'kdg-search-subresults');
+        for (const sub of subs) {
+          const subItem = element('li');
+          const subLink = element('a', undefined, sub.title);
+          subLink.href = sub.url;
+          subItem.append(subLink);
+          const subExcerpt = element('span');
+          subExcerpt.innerHTML = ` — ${sub.excerpt}`;
+          subItem.append(subExcerpt);
+          sublist.append(subItem);
+        }
+        item.append(sublist);
+      }
+      list.append(item);
+    }
+  }
+
+  void run();
+</script>

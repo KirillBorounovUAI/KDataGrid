@@ -1,0 +1,127 @@
+---
+title: Usar la grilla en React
+description: Qué props de KDataGrid cambian la grilla sin montarla de nuevo y cuáles se leen al montar, cómo reemplazar datos, usar la API con apiRef, recibir eventos con el estado actual, aplicar estilos y mostrar componentes en las celdas.
+sidebar:
+  order: 11
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+`<KDataGrid>` crea una grilla cuando se monta y la libera cuando se desmonta. Entre esos dos momentos,
+cada render le pasa sólo lo que cambió. Esta guía explica qué cambia con un prop y qué necesita montar
+otra grilla. Si todavía no lo instalaste, empezá por [Empezar con React](../inicio/react.mdx).
+
+```tsx
+<div style={{ height: 400 }}>
+  <KDataGrid dataset={productos} columns={columnas} onSelectionChange={(event) => setCantidad(event.current.count)} />
+</div>
+```
+
+El componente ocupa todo el alto de su contenedor, así que el contenedor necesita una altura.
+
+## Qué sobrevive a un render
+
+Un render del componente padre conserva la grilla: los anchos, el orden y las columnas ocultas que
+eligió el usuario, el orden de las filas, la selección y el estado de los componentes que hay en las
+celdas.
+
+| Prop | Cuándo se lee |
+|---|---|
+| `dataset` | En cada render. Otro arreglo reemplaza los datos. |
+| `className`, `style` | En cada render. |
+| `rowClassName`, `rowStyle` | En cada render, para las filas que aparezcan después. Las que ya están en pantalla cambian al llamar a `api.styles.refresh()`. |
+| Props `on<Evento>` y `apiRef` | En cada render. |
+| `columns`, `defaultColumn`, `multiSelect`, `minRowHeight`, `wheelRows`, `wheelAcceleration`, `touch` | Una vez, al montar. |
+
+## Otras columnas, otra `key`
+
+`columns` se lee al montar. Otro arreglo en un render posterior no tiene efecto, así que podés
+escribirlo dentro del JSX sin `useMemo`. Para mostrar **otro juego de columnas**, o para cambiar
+cualquier otro prop de los que se leen al montar, montá otra grilla cambiando la `key`:
+
+```tsx
+<KDataGrid key={tipo} dataset={tipo === 'productos' ? productos : eventos} columns={columnasDe(tipo)} />
+```
+
+La grilla nueva empieza de cero, con su propio evento `ready`.
+
+<Example id="react-base" only />
+
+## Reemplazar los datos
+
+Pasar **otro arreglo** en `dataset` reemplaza los datos, aunque las filas sean iguales: la selección
+queda vacía y la grilla vuelve al principio; las columnas conservan su ancho, su orden y su
+visibilidad. Pasar el mismo arreglo no hace nada. Mantené la referencia estable, en un estado, en un
+store o con `useMemo`, para no reemplazar los datos en cada render.
+
+<Source file="demos/catalog/CatalogReact.tsx" region="data" title="CatalogReact.tsx · datos" />
+
+## Usar la API con `apiRef`
+
+[`apiRef`](../referencia/react.mdx#apiref) te da la [`GridApi`](../referencia/gridapi.mdx) de la
+grilla. Acepta un `useRef`, para usar la API desde un handler, o una función. Si los controles tienen
+que habilitarse cuando la grilla ya existe, pasale el setter de un estado:
+
+```tsx
+const [api, setApi] = useState<GridApi<Producto> | null>(null);
+
+<KDataGrid dataset={productos} columns={columnas} apiRef={setApi} />
+<button disabled={!api} onClick={() => api?.selection.clear()}>Limpiar la selección</button>
+```
+
+La API llega antes de `onReady` y vuelve a `null` al desmontar.
+
+## Eventos con el estado actual
+
+Cada evento de la grilla es un prop `on<Evento>`: `onSelectionChange`, `onSortChange`,
+`onContextMenu`. La grilla usa siempre la función del último render, así que un handler que lee un
+estado de React ve su valor actual sin volver a suscribirse.
+
+<Source file="demos/api/ToolbarReact.tsx" region="events" title="ToolbarReact.tsx · eventos" />
+
+En desarrollo, Strict Mode monta, desmonta y vuelve a montar cada componente: vas a ver dos grillas
+creadas y una liberada, con sus eventos `ready` y `destroy`. Es lo esperado.
+
+## Estilos que cambian
+
+`className` y `style` se actualizan con el prop. `rowClassName` y `rowStyle` valen para las filas que
+aparezcan después del render; para que cambien también las que ya están en pantalla, llamá a
+`api.styles.refresh()` en un efecto:
+
+<Source file="demos/styling/StylingReact.tsx" region="rules" title="StylingReact.tsx · reglas y refresh" />
+
+Más en [Reglas por fila y por celda](../estilos/reglas-condicionales.mdx).
+
+## Componentes en las celdas
+
+[`reactRenderer`](../referencia/react.mdx#reactrenderer) muestra un componente de React en una celda.
+Escrito dentro de `columns`, TypeScript conoce el tipo de la fila:
+
+```tsx
+<KDataGrid
+  dataset={productos}
+  columns={[
+    {
+      header: 'Precio',
+      valueAccessor: (producto) => producto.precio,
+      renderer: reactRenderer((_valor, { row }) => <strong>{row.precio.toFixed(2)}</strong>),
+    },
+  ]}
+/>
+```
+
+`reactRenderer` funciona sólo dentro de `<KDataGrid>`. Ver
+[Mostrar contenido propio en una celda](renderers.mdx#componentes-de-react-en-una-celda).
+
+## Sólo en el navegador
+
+`<KDataGrid>` necesita el DOM: se monta en el navegador. En un framework que genera HTML en el
+servidor, cargá el componente sólo del lado del cliente.
+
+## Ejemplos
+
+- [Barra de herramientas y eventos](/sandbox/react-api/).
+- [Tema, clases y reglas condicionales](/sandbox/react-styling/).
+- [Imágenes, enlaces y controles en las celdas](/sandbox/react-showcase/).
+- [Contenido que cambia de altura](/sandbox/react-dynamic-content/).

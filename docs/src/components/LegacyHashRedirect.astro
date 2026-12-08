@@ -1,0 +1,22 @@
+---
+/**
+ * Compatibilidad con las demos anteriores, que se abrían desde la raíz con un
+ * hash (`/#react-dynamic-content`). Sólo los hashes del catálogo redirigen, con
+ * `location.replace` para no dejar la portada en el historial; cualquier otro
+ * ancla de la portada sigue apuntando a su sección.
+ */
+import { LEGACY_HASHES } from '../examples/catalog';
+const hashes = JSON.stringify(LEGACY_HASHES);
+---
+
+<script is:inline define:vars={{ hashes }}>
+  (function () {
+    var known = JSON.parse(hashes);
+    function follow() {
+      var id = decodeURIComponent(location.hash.slice(1));
+      if (known.indexOf(id) !== -1) location.replace(new URL('sandbox/' + id + '/', document.baseURI).href);
+    }
+    follow();
+    window.addEventListener('hashchange', follow);
+  })();
+</script>

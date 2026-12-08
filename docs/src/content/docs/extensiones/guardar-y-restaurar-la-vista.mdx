@@ -1,0 +1,96 @@
+---
+title: Guardar y restaurar la vista
+description: Guardar en el navegador el ancho, el orden y la visibilidad de las columnas de KDataGrid, el orden de las filas y la fila de arriba, y restaurarlos validando antes lo guardado, con manejo de contenido inválido y almacenamiento no disponible.
+sidebar:
+  label: Receta · vista guardada
+  order: 6
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que el usuario encuentre la grilla como la dejó, guardá su vista cuando lo pida y restaurala
+cuando vuelva: el ancho, el orden y la visibilidad de las columnas, el orden de las filas y la fila
+que tenía arriba. La grilla empieza siempre en su estado inicial; el usuario decide cuándo aplicar lo
+guardado.
+
+<Example id="vista-guardada-vanilla" />
+
+## Qué se guarda
+
+| Parte | Cómo se lee | Cómo se restaura |
+|---|---|---|
+| Columnas | El orden completo, con las ocultas (`columns.getOrder`), y el ancho (`getWidth`) y la visibilidad (`isVisible`) de cada una | `setOrder`, `setWidth` y `setVisible` |
+| Orden de las filas | `sorting.get()`, también cuando no hay orden | `sorting.set()` |
+| Posición | El código de la fila que devuelve `viewport.getFirstVisibleRow()` | Buscar ese código en los datos y llamar a `viewport.setFirstVisibleRow` |
+
+Las columnas se guardan con un **nombre** que les da tu aplicación, no con su número: así lo guardado
+sigue sirviendo si mañana agregás una columna.
+
+<Source file="recipes/view-state-demo.ts" region="schema" title="view-state-demo.ts · nombres de las columnas" />
+
+<Source file="recipes/view-state.ts" region="capture" title="view-state.ts · leer la vista" />
+
+El formato lo define tu aplicación. La grilla no guarda ni restaura su estado por sí sola: te da las
+operaciones para hacerlo.
+
+## Validar antes de cambiar nada
+
+`batch` no deshace lo que ya aplicó si una operación posterior falla. Si lo guardado estuviera
+incompleto o dañado, aplicarlo sin revisar dejaría la grilla a medias. Por eso la receta revisa
+**todo** antes de tocarla: que lo guardado sea para estas columnas, que el orden las nombre a todas
+una sola vez, que los anchos y las visibilidades sean válidos y que el orden de filas use columnas
+existentes.
+
+<Source file="recipes/view-state.ts" region="validate" title="view-state.ts · validar" />
+
+## Aplicar
+
+Las columnas y el orden de filas se aplican juntos, en un `batch`: la grilla se redibuja una vez. La
+posición se aplica después, con las filas ya ordenadas. Si la fila guardada es de las últimas, arriba
+puede quedar otra, porque la grilla no deja espacio vacío al final.
+
+<Source file="recipes/view-state.ts" region="apply" title="view-state.ts · aplicar" />
+
+## Cuando el almacenamiento falla
+
+La receta usa `localStorage`, con una clave propia. Leer, escribir o borrar pueden fallar, porque el
+navegador lo bloquea o porque está lleno. En ese caso se informa y la grilla sigue funcionando.
+**Olvidar vista** borra sólo esa clave.
+
+<Source file="recipes/view-state.ts" region="actions" title="view-state.ts · guardar, restaurar y olvidar" />
+
+Probá las fallas con los botones del último grupo del ejemplo:
+
+- **Guardar contenido corrupto** y después **Restaurar vista**. El mensaje dice que lo guardado no es
+  válido y la grilla queda como estaba.
+- **Guardar una vista de otras columnas** y **Restaurar vista**. Se rechaza y no se cambia nada.
+- **Simular almacenamiento no disponible**. Guardar, restaurar y olvidar informan el problema y la
+  grilla sigue respondiendo.
+
+## El recorrido completo
+
+1. Arrastrá un encabezado para reordenar, cambiá un ancho, ocultá una columna, ordená por otra y
+   pulsá **Ir a la fila SKU-110**.
+2. Pulsá **Guardar vista**. El panel muestra lo que quedó guardado.
+3. Pulsá **Recrear la grilla**, o recargá la página. La grilla vuelve a su estado inicial.
+4. Pulsá **Restaurar vista**. Vuelven el orden, los anchos, las columnas ocultas, el orden de las
+   filas y la fila de arriba.
+5. Pulsá **Recrear sin la fila guardada** y **Restaurar vista**. Se aplican las columnas y el orden;
+   la posición se omite, porque esa fila ya no está.
+6. Ocultá **todas** las columnas, guardá, recreá y restaurá. Se recuperan las columnas y el orden; no
+   hay posición guardada, porque no había ninguna fila a la vista.
+
+La selección no forma parte de la vista: tiene sus propias recetas,
+[por código](seleccion-por-codigo.mdx) y [sin códigos](seleccion-sin-codigo.mdx). Tampoco se guardan
+la celda actual ni el desplazamiento horizontal.
+
+## Con React
+
+El mismo módulo sirve, porque sólo usa `GridApi`. La API llega con `apiRef`. Usá el selector
+Vanilla / React del ejemplo para ver esa variante.
+
+<Source file="recipes/ViewStateReact.tsx" region="connect" title="ViewStateReact.tsx · conectar con apiRef" />
+
+Referencia: [`api.columns`](../referencia/columns.mdx) · [`api.sorting`](../referencia/sorting.mdx) ·
+[`api.viewport`](../referencia/viewport.mdx) · [`batch`](../referencia/gridapi.mdx#batch).

@@ -1,0 +1,95 @@
+---
+/**
+ * Código de un ejemplo: una pestaña por archivo, con el principal primero. El
+ * texto se lee de las fuentes que se ejecutan (src/examples) en cada build; cada
+ * bloque tiene su botón de copia. Las pestañas se recorren con las flechas,
+ * Inicio y Fin.
+ */
+import { Code } from '@astrojs/starlight/components';
+import type { ExampleEntry } from '../examples/catalog';
+import { displaySource, languageOf } from '../lib/sources';
+
+interface Props {
+  entry: ExampleEntry;
+  /** Prefijo único dentro de la página para los ids de pestañas y paneles. */
+  idPrefix: string;
+}
+
+const { entry, idPrefix } = Astro.props;
+const usedIn = Astro.url.pathname;
+const basenames = entry.files.map((file) => file.slice(file.lastIndexOf('/') + 1));
+const files = entry.files.map((file, index) => ({
+  file,
+  // El nombre del archivo identifica la pestaña; si dos se llaman igual, se usa la ruta.
+  label: basenames.filter((name) => name === basenames[index]).length > 1 ? file : basenames[index],
+  code: displaySource(file, usedIn),
+  lang: languageOf(file),
+  tabId: `${idPrefix}-tab-${index}`,
+  panelId: `${idPrefix}-panel-${index}`,
+}));
+---
+
+<kdg-code-viewer class="kdg-code-viewer" data-example={entry.id}>
+  <div class="kdg-code-tabs" role="tablist" aria-label={`Archivos de «${entry.title}»`}>
+    {
+      files.map((item, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={item.tabId}
+          aria-controls={item.panelId}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? '0' : '-1'}
+          data-file={item.file}
+        >
+          {item.label}
+          {index === 0 && <span class="kdg-code-main"> · principal</span>}
+        </button>
+      ))
+    }
+  </div>
+  {
+    files.map((item, index) => (
+      <div class="kdg-code-panel" role="tabpanel" id={item.panelId} aria-labelledby={item.tabId} hidden={index !== 0}>
+        <Code code={item.code} lang={item.lang} title={item.file} />
+      </div>
+    ))
+  }
+  <p class="kdg-code-footer">
+    <a href={`/ejemplos/${entry.id}.md`}>Todos los archivos en texto (Markdown)</a>
+  </p>
+</kdg-code-viewer>
+
+<script>
+  class KdgCodeViewer extends HTMLElement {
+    connectedCallback(): void {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const select = (target: HTMLButtonElement, focus: boolean): void => {
+        for (const tab of tabs) {
+          const selected = tab === target;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panel = this.querySelector<HTMLElement>(`#${CSS.escape(tab.getAttribute('aria-controls') ?? '')}`);
+          if (panel) panel.hidden = !selected;
+        }
+        if (focus) target.focus();
+      };
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => select(tab, false));
+        tab.addEventListener('keydown', (event) => {
+          const index = tabs.indexOf(tab);
+          const next =
+            event.key === 'ArrowRight' ? tabs[(index + 1) % tabs.length]
+            : event.key === 'ArrowLeft' ? tabs[(index - 1 + tabs.length) % tabs.length]
+            : event.key === 'Home' ? tabs[0]
+            : event.key === 'End' ? tabs[tabs.length - 1]
+            : undefined;
+          if (!next) return;
+          event.preventDefault();
+          select(next, true);
+        });
+      }
+    }
+  }
+  if (!customElements.get('kdg-code-viewer')) customElements.define('kdg-code-viewer', KdgCodeViewer);
+</script>

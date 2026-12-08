@@ -1,0 +1,44 @@
+/* Tema Compacto: muchas filas en poco lugar, como una planilla. Letra chica,
+   relleno mínimo, todas las líneas y esquinas rectas. La clase va en
+   `className`.
+
+   La altura de una fila sale de su contenido y del relleno de sus celdas, con
+   un mínimo de 24 px. Para filas todavía más bajas, creá la grilla con un
+   `minRowHeight` menor.
+
+   Cada color tiene un valor claro y uno oscuro: el tema usa uno u otro según
+   `color-scheme`, la propiedad CSS que dice qué esquema usa esa parte de la
+   página. Tu aplicación tiene que declararla en una hoja de estilos, por
+   ejemplo `:root { color-scheme: light dark; }`. */
+
+/* 1. Colores y tipografía -------------------------------------------------- */
+.kdg-root.tema-compacto {
+  /* Colores: light-dark(claro, oscuro) */
+  --kdg-bg-color: light-dark(#ffffff, #17191c);
+  --kdg-fg-color: light-dark(#1b1f23, #dfe3e7);
+  --kdg-header-bg-color: light-dark(#e3e6ea, #24282d);
+  --kdg-border-color: light-dark(#aab1b9, #4a5158);
+  --kdg-border-color-soft: light-dark(#d5dadf, #2f353b);
+  --kdg-row-alternate-bg: light-dark(#f3f5f7, #1c1f23);
+  --kdg-row-hover-bg: light-dark(#e8eef5, #252b32);
+  --kdg-row-selected-bg: light-dark(#c7ddf5, #1c436b);
+  --kdg-current-accent-color: light-dark(#0f62ae, #5aa9f0);
+  --kdg-scrollbar-track-color: light-dark(#e3e6ea, #24282d);
+  --kdg-scrollbar-thumb-color: light-dark(#9099a3, #555d66);
+  --kdg-scrollbar-thumb-hover-color: light-dark(#6c757f, #7a838d);
+
+  font-family: 'Segoe UI', Tahoma, system-ui, sans-serif;
+  font-size: 12px;
+  /* Los números ocupan el mismo ancho: las columnas numéricas quedan alineadas. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Densidad: el relleno decide la altura de las filas -------------------- */
+.tema-compacto .kdg-header-cell {
+  padding: 4px 6px;
+}
+
+.tema-compacto .kdg-cell {
+  padding: 2px 6px;
+  line-height: 1.3;
+}

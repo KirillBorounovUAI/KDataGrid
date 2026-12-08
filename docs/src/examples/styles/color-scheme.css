@@ -1,0 +1,108 @@
+/* Una aplicación con su propio selector de tema. Nada de esto llama a la
+   grilla: el selector cambia un atributo y el CSS hace el resto. */
+
+/* 1. El selector decide el esquema de color ------------------------------- */
+/* #region scheme */
+/* En una aplicación real el atributo suele estar en <html>. Acá está en la
+   raíz del ejemplo, para no cambiar el resto de la página. Con «Como la
+   página» el ejemplo no declara nada y vale el esquema de la página que lo
+   contiene, que tiene que declarar el suyo. */
+.app[data-esquema='claro'] {
+  color-scheme: light;
+}
+
+.app[data-esquema='oscuro'] {
+  color-scheme: dark;
+}
+/* #endregion scheme */
+
+/* 2. Colores de la aplicación: light-dark(claro, oscuro) ------------------- */
+/* #region tokens */
+.app {
+  --app-fondo: light-dark(#f4f6f8, #0f1114);
+  --app-superficie: light-dark(#ffffff, #1b1e23);
+  --app-texto: light-dark(#1a1a1a, #e6e8eb);
+  --app-texto-suave: light-dark(#475467, #a0a8b4);
+  --app-borde: light-dark(#d0d5dd, #3a3f46);
+  --app-acento: light-dark(#0e7490, #67e8f9);
+  --app-aviso-fondo: light-dark(#fff4ed, #3b1d0f);
+  --app-aviso-texto: light-dark(#b42318, #fda29b);
+  color: var(--app-texto);
+  background: var(--app-fondo);
+}
+/* #endregion tokens */
+
+/* 3. Una grilla con los colores de la aplicación --------------------------- */
+/* #region grid-tokens */
+/* La clase va en `className`. Cada variable de la grilla apunta a un color de
+   la aplicación, así que la grilla cambia cuando cambian ellos. Para que
+   valga en todas las grillas de la aplicación, las mismas declaraciones
+   pueden ir en `.app` o en `:root`: las variables se heredan. */
+.grilla-app {
+  --kdg-bg-color: var(--app-superficie);
+  --kdg-fg-color: var(--app-texto);
+  --kdg-header-bg-color: var(--app-fondo);
+  --kdg-border-color: var(--app-borde);
+  --kdg-border-color-soft: color-mix(in srgb, var(--app-borde) 50%, var(--app-superficie));
+  --kdg-row-alternate-bg: var(--app-superficie);
+  --kdg-row-hover-bg: color-mix(in srgb, var(--app-acento) 8%, var(--app-superficie));
+  --kdg-row-selected-bg: color-mix(in srgb, var(--app-acento) 22%, var(--app-superficie));
+  --kdg-current-accent-color: var(--app-acento);
+  --kdg-scrollbar-track-color: var(--app-fondo);
+  --kdg-scrollbar-thumb-color: color-mix(in srgb, var(--app-texto-suave) 55%, var(--app-fondo));
+  --kdg-scrollbar-thumb-hover-color: var(--app-texto-suave);
+}
+
+.grilla-app .kdg-selection-checkbox {
+  accent-color: var(--app-acento);
+}
+/* #endregion grid-tokens */
+
+/* Disposición del ejemplo. */
+.app {
+  padding: 12px;
+  border-radius: 8px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+}
+
+.app-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--app-superficie);
+  border: 1px solid var(--app-borde);
+  border-radius: 6px;
+}
+
+.app-barra label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Lado a lado si hay lugar para todas las columnas de las dos; si no, una
+   debajo de la otra. */
+.app-grillas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.app-grillas h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.app-grilla {
+  height: 210px;
+}
+
+.app-estado {
+  margin: 12px 0 0;
+  color: var(--app-texto-suave);
+}

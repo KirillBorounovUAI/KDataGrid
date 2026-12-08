@@ -1,0 +1,30 @@
+/* Tema Arena: colores cálidos y tipografía con serifas. La clase va en
+   `className` y queda en la raíz de la grilla (.kdg-root). Las variables
+   cambian los colores; las demás propiedades, la tipografía y la superficie.
+   Una grilla sin la clase no cambia.
+
+   Cada color tiene un valor claro y uno oscuro: el tema usa uno u otro según
+   `color-scheme`, la propiedad CSS que dice qué esquema usa esa parte de la
+   página. Tu aplicación tiene que declararla en una hoja de estilos, por
+   ejemplo `:root { color-scheme: light dark; }`. */
+/* #region theme */
+.kdg-root.tema-arena {
+  /* Colores: light-dark(claro, oscuro) */
+  --kdg-bg-color: light-dark(#fdf8f0, #211c14);
+  --kdg-fg-color: light-dark(#3b2f1e, #ede2cf);
+  --kdg-header-bg-color: light-dark(#f1e4cc, #2e271b);
+  --kdg-border-color: light-dark(#d9c7a3, #5a4c35);
+  --kdg-border-color-soft: light-dark(#eadfc8, #3a3123);
+  --kdg-row-alternate-bg: light-dark(#f9f1e2, #261f16);
+  --kdg-row-hover-bg: light-dark(#f3e6cd, #33291b);
+  --kdg-row-selected-bg: light-dark(#ecd29a, #5a431b);
+  --kdg-current-accent-color: light-dark(#9a5b13, #e0a458);
+  --kdg-scrollbar-track-color: light-dark(#f1e4cc, #2e271b);
+  --kdg-scrollbar-thumb-color: light-dark(#c9ae7c, #6b5a3c);
+  --kdg-scrollbar-thumb-hover-color: light-dark(#a8894f, #8a7650);
+  /* Tipografía y superficie */
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  border-radius: 8px;
+}
+/* #endregion theme */

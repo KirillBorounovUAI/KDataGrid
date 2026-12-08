@@ -1,0 +1,181 @@
+---
+/**
+ * Vista dedicada de un ejemplo. Conserva el layout de las demos anteriores
+ * (columna lateral de 260 px y área de contenido a pantalla completa), así que
+ * las demos se ven y miden igual que antes. La columna lateral reúne la
+ * integración, «Ver código», el reinicio, qué probar y los demás ejemplos. El
+ * código se abre en un diálogo, sin cambiar el área de la grilla.
+ */
+import '../../examples/demos/shell.css';
+// La página de una demo (encabezado, controles y grilla). Las demos de página completa la declaran
+// en el catálogo; acá hace falta también para los ejemplos chicos, que el visor envuelve con ella.
+import '../../examples/demos/page.css';
+import '../../styles/sandbox.css';
+import ExampleHost from '../../components/ExampleHost';
+import CodeViewer from '../../components/CodeViewer.astro';
+import { SANDBOX_RESTART_EVENT } from '../../components/events';
+import { EXAMPLES, INTEGRATION_LABEL, TASKS, getExample, variantsOf } from '../../examples/catalog';
+import { sourceRegion } from '../../lib/sources';
+import { validateCatalog } from '../../lib/catalog-check';
+
+export function getStaticPaths() {
+  validateCatalog();
+  return EXAMPLES.map((example) => ({ params: { id: example.id } }));
+}
+
+const entry = getExample(Astro.params.id as string, Astro.url.pathname);
+const task = TASKS.find((item) => item.id === entry.task)!;
+const variants = variantsOf(entry);
+// El título se arma acá: con texto y expresiones mezclados dentro de <title>, la salida lo cortaba
+// después de la segunda expresión y dejaba el resto del <head> en el cuerpo de la página.
+const pageTitle = `${entry.title} (${INTEGRATION_LABEL[entry.integration]}) · Ejemplos · KDataGrid`;
+const markup = entry.markup ? sourceRegion(entry.markup, 'markup', Astro.url.pathname) : undefined;
+const groups = TASKS.map((item) => ({
+  task: item,
+  // Una tarea con dos integraciones se lista una vez, con la variante de la integración de esta vista.
+  examples: EXAMPLES.filter((example) => example.task === item.id && (!example.pair || example.integration === entry.integration)),
+})).filter((group) => group.examples.length > 0);
+---
+
+<!doctype html>
+<html lang="es" data-kdg-expose-grid={entry.exposesGrid ? 'true' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={entry.summary} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Tema claro u oscuro: el mismo dato que guarda el selector del manual. Se
+      // aplica antes de dibujar la página, para que no parpadee.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('starlight-theme');
+        } catch (error) {
+          // Sin almacenamiento disponible vale la preferencia del sistema.
+        }
+        var system = matchMedia('(prefers-color-scheme: light)');
+        var state = { choice: stored === 'light' || stored === 'dark' ? stored : 'auto' };
+        state.apply = function () {
+          document.documentElement.dataset.theme = state.choice === 'auto' ? (system.matches ? 'light' : 'dark') : state.choice;
+        };
+        system.addEventListener('change', function () {
+          if (state.choice === 'auto') state.apply();
+        });
+        state.apply();
+        window.kdgSandboxTheme = state;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="kdg-demos-shell kdg-sandbox-shell">
+        <aside class="kdg-demos-sidebar kdg-sandbox-aside" aria-label="Ejemplo">
+          <div class="brand">
+            <p class="kdg-sandbox-brand"><a href="/">KDataGrid</a></p>
+            <p>{task.title}</p>
+          </div>
+          <nav class="kdg-sandbox-links" aria-label="Volver">
+            <a href="/">Manual</a>
+            <a href="/galeria/">Ejemplos</a>
+            {entry.guide !== undefined && <a href={`/${entry.guide}/`}>Guía</a>}
+          </nav>
+          <label class="kdg-sandbox-theme">
+            Tema
+            <select data-theme-choice>
+              <option value="auto">Automático</option>
+              <option value="light">Claro</option>
+              <option value="dark">Oscuro</option>
+            </select>
+          </label>
+          <section class="kdg-sandbox-section" aria-labelledby="kdg-sandbox-title">
+            <h1 id="kdg-sandbox-title">{entry.title}</h1>
+            {
+              variants.length > 1 ? (
+                <nav class="kdg-integration-switch kdg-sandbox-integration" aria-label="Integración">
+                  {variants.map((variant) =>
+                    variant.id === entry.id ? (
+                      <a aria-current="page" href={`/sandbox/${variant.id}/`}>
+                        {INTEGRATION_LABEL[variant.integration]}
+                      </a>
+                    ) : (
+                      <a href={`/sandbox/${variant.id}/`}>{INTEGRATION_LABEL[variant.integration]}</a>
+                    ),
+                  )}
+                </nav>
+              ) : (
+                <p class="kdg-sandbox-only">Sólo con {INTEGRATION_LABEL[entry.integration]}.</p>
+              )
+            }
+            <div class="kdg-sandbox-actions">
+              <button type="button" class="kdg-sandbox-code" data-open-code aria-haspopup="dialog">Ver código</button>
+              <button type="button" class="kdg-sandbox-restart" data-restart>Reiniciar</button>
+            </div>
+            <h2>Qué probar</h2>
+            <p>{entry.try}</p>
+          </section>
+          <nav class="kdg-sandbox-nav" aria-label="Otros ejemplos">
+            {
+              groups.map((group) => (
+                <div class="kdg-demos-nav-section">
+                  <div class="kdg-demos-nav-section-title">{group.task.title}</div>
+                  {group.examples.map((example) => (
+                    <a
+                      href={`/sandbox/${example.id}/`}
+                      class:list={['kdg-demos-nav-link', { active: example.id === entry.id }]}
+                      aria-current={example.id === entry.id ? 'page' : undefined}
+                    >
+                      {example.title}
+                      {!example.pair && <span class="kdg-nav-only"> ({INTEGRATION_LABEL[example.integration]})</span>}
+                    </a>
+                  ))}
+                </div>
+              ))
+            }
+          </nav>
+        </aside>
+        <main class="kdg-demos-content">
+          <ExampleHost client:only="react" ids={[entry.id]} mode="sandbox" markups={{ [entry.id]: markup }} />
+        </main>
+      </div>
+    </div>
+    <dialog class="kdg-code-dialog" aria-labelledby="kdg-code-dialog-title">
+      <div class="kdg-code-dialog-header">
+        <h2 id="kdg-code-dialog-title">Código: {entry.title} ({INTEGRATION_LABEL[entry.integration]})</h2>
+        <button type="button" data-close-code>Cerrar</button>
+      </div>
+      <CodeViewer entry={entry} idPrefix="vista" />
+    </dialog>
+    <script define:vars={{ restartEvent: SANDBOX_RESTART_EVENT }} is:inline>
+      document.querySelector('[data-restart]').addEventListener('click', function () {
+        window.dispatchEvent(new CustomEvent(restartEvent));
+      });
+      var themeChoice = document.querySelector('[data-theme-choice]');
+      themeChoice.value = window.kdgSandboxTheme.choice;
+      themeChoice.addEventListener('change', function () {
+        window.kdgSandboxTheme.choice = themeChoice.value;
+        window.kdgSandboxTheme.apply();
+        try {
+          // El manual guarda «automático» como texto vacío.
+          localStorage.setItem('starlight-theme', themeChoice.value === 'auto' ? '' : themeChoice.value);
+        } catch (error) {
+          // Sin almacenamiento disponible la elección vale sólo para esta página.
+        }
+      });
+      var dialog = document.querySelector('.kdg-code-dialog');
+      var opener = document.querySelector('[data-open-code]');
+      opener.addEventListener('click', function () {
+        dialog.showModal();
+        var selected = dialog.querySelector('[role="tab"][aria-selected="true"]');
+        if (selected) selected.focus();
+      });
+      dialog.querySelector('[data-close-code]').addEventListener('click', function () {
+        dialog.close();
+      });
+      dialog.addEventListener('close', function () {
+        opener.focus();
+      });
+    </script>
+  </body>
+</html>

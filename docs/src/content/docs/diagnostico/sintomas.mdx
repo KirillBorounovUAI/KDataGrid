@@ -1,0 +1,176 @@
+---
+title: Diagnóstico por síntoma
+description: Qué revisar cuando KDataGrid no muestra filas, no toma las columnas nuevas en React, selecciona otra fila después de ordenar, no restaura una selección guardada, no aplica una regla de estilo, no selecciona con una casilla propia o no acompaña el tema claro u oscuro de la aplicación.
+sidebar:
+  order: 1
+---
+
+Buscá lo que ves. Cada caso dice por qué pasa, cómo confirmarlo y qué hacer.
+
+## No se ve ninguna fila
+
+**Por qué.** El elemento donde está la grilla no tiene altura. La grilla ocupa el 100 % del alto de
+ese elemento, y con `height: auto` ese alto es cero.
+
+**Cómo confirmarlo.** En las herramientas del navegador, el elemento que le pasaste a `createGrid`, o
+el contenedor de `<KDataGrid>`, mide 0 px de alto.
+
+**Qué hacer.** Dale una altura: `height: 400px`, `height: 100%` dentro de un elemento que ya tenga
+altura, o un lugar con alto definido dentro de un layout flex o grid. Ver
+[Empezar con Vanilla](../inicio/vanilla.mdx#3-un-elemento-con-altura).
+
+También pasa cuando no hay datos o cuando todas las columnas están ocultas. En esos casos
+`api.viewport.getFirstVisibleRow()` devuelve `null`.
+
+## En React cambio las columnas y la grilla sigue igual
+
+**Por qué.** `columns` se lee una vez, al montar la grilla. Otro arreglo en un render posterior no
+tiene efecto.
+
+**Qué hacer.** Para cambiar el ancho, el orden o la visibilidad, usá `api.columns` con `apiRef`. Para
+mostrar otras columnas, montá otra grilla cambiando la `key` de `<KDataGrid>`; con Vanilla, liberá la
+grilla y creá otra. Ver
+[Definir columnas](../guias/columnas.mdx#el-esquema-se-fija-al-crear-la-grilla).
+
+## Después de ordenar, se selecciona otra fila
+
+**Por qué.** Se usó la posición en pantalla donde la API espera el lugar de la fila en los datos.
+Después de ordenar, la fila que se ve tercera ya no es la tercera de los datos.
+
+**Cómo confirmarlo.** Si `api.view.getViewIndex(indice)` no devuelve `indice`, las filas están
+ordenadas.
+
+**Qué hacer.** Selección, celda actual y desplazamiento reciben siempre el índice de origen. Para
+pasar de una posición en pantalla a una fila, usá `api.view.getSourceIndex(posicion)`. Ver
+[Cómo piensa la grilla](../guias/modelo-mental.mdx#una-fila-y-su-posición).
+
+## La fila está en el DOM pero `isRowVisible` devuelve `false`
+
+**Por qué.** Una fila de arriba creció y la empujó fuera del área visible. La grilla la conserva en
+la página para no destruir su contenido.
+
+**Cómo confirmarlo.** `api.viewport.getRowRect(sourceIndex)` devuelve `null`.
+
+**Qué hacer.** Para saber qué ve el usuario, usá `isRowVisible`, `getFullyVisibleRowCount` y los
+rectángulos, no el DOM. Para mostrar la fila, `ensureRowVisible`. Ver
+[Una fila en la página que no está a la vista](../guias/navegacion-y-geometria.mdx#una-fila-en-la-página-que-no-está-a-la-vista).
+
+## `selection.replace(copia)` devuelve `false`
+
+**Por qué.** La selección guardada con `getSnapshot()` vale mientras la grilla sigue con los mismos
+datos. Si los reemplazaste, aunque sea asignando el mismo arreglo, deja de valer. También devuelve
+`false` si la copia es de otra grilla o si la selección ya era esa.
+
+**Qué hacer.** Para conservar la selección al recargar los datos, usá
+[códigos de producto](../extensiones/seleccion-por-codigo.mdx) o, si no hay,
+[posiciones que sabés que se corresponden](../extensiones/seleccion-sin-codigo.mdx).
+
+## El evento `ready` no llega
+
+**Por qué.** Te suscribiste con `api.on('ready', ...)` después de `createGrid`. Para entonces `ready`
+ya se emitió.
+
+**Qué hacer.** Declaralo en la opción `on` de `createGrid`, o usá directamente la API que devuelve
+`createGrid`, que ya está lista. En React, usá `onReady`.
+
+## En React, cada render vacía la selección
+
+**Por qué.** El prop `dataset` recibe un arreglo nuevo en cada render, por ejemplo el resultado de un
+`.filter()` escrito en el JSX. Otro arreglo reemplaza los datos, y eso vacía la selección.
+
+**Qué hacer.** Guardá el arreglo en un estado o calculalo con `useMemo`, y cambialo sólo cuando
+cambien los datos.
+
+## Las filas que ya están en pantalla no toman la regla de estilo nueva
+
+**Por qué.** Una regla escrita como función se evalúa cuando la fila aparece. Si depende de un dato de
+tu aplicación que cambió, las filas que ya estaban conservan su aspecto.
+
+**Qué hacer.** Llamá a `api.styles.refresh()` después de cambiar ese dato; en React, en un efecto. Ver
+[Reglas por fila y por celda](../estilos/reglas-condicionales.mdx#cuando-cambia-un-dato-que-la-grilla-no-conoce).
+
+## Mi casilla propia no marca la fila
+
+**Por qué.** En una vista propia de `checkboxView`, la grilla toma el clic como un clic común sobre la
+fila si el elemento que lo recibe no tiene el atributo `data-kdg-extension-interactive`.
+
+**Qué hacer.** Poné ese atributo en el elemento que recibe el clic. Ver
+[La columna de checkbox](../extensiones/columna-de-checkbox.mdx#otro-aspecto-para-las-casillas).
+
+## Un control de una celda no se queda con el foco
+
+**Por qué.** El foco del teclado es de la grilla, no de sus celdas. Si tu código llama a `focus()`
+sobre un botón, un enlace o un campo de una celda, la grilla lo trae a la vista y vuelve a tomar el
+foco, para que las flechas sigan moviendo la celda actual. Por lo mismo, Tab no se detiene en esos
+controles.
+
+**Qué hacer.** Un botón o un enlace no necesitan el foco: responden al clic, y Enter sobre la celda
+actual activa el contenido si su renderer define
+[`activate`](../referencia/renderers.mdx#activate). Un campo donde haya que escribir no puede estar
+en una celda: mostralo fuera de la grilla.
+
+## La grilla queda clara en una página oscura
+
+**Por qué.** La grilla usa colores claros u oscuros según `color-scheme`, la propiedad CSS con la que
+una página dice qué esquema usa. Si tu aplicación pinta su tema oscuro sólo con sus propios colores y
+no declara esa propiedad, para el navegador la página sigue siendo clara, y la grilla también. Pasa
+algo parecido si declara `color-scheme: light dark` y tiene un selector de tema que el CSS no
+traduce: la grilla sigue al sistema operativo y no al selector.
+
+**Cómo confirmarlo.** En las herramientas del navegador, mirá el valor calculado de `color-scheme` en
+la raíz de la grilla: no coincide con el tema que se ve.
+
+**Qué hacer.** Declará `color-scheme` en una hoja de estilos de tu aplicación, con tu selector de
+tema. Ver
+[Declará en tu CSS qué esquema usa la página](../estilos/tema-claro-y-oscuro.mdx#declará-en-tu-css-qué-esquema-usa-la-página).
+
+## En oscuro, parte de mi tema queda con colores que no elegí
+
+**Por qué.** El tema define sólo algunas variables. Las demás usan el color predeterminado del
+esquema, que en oscuro puede no combinar con los tuyos.
+
+**Qué hacer.** Definí las variables que faltan, cada una con su par `light-dark(claro, oscuro)`. Ver
+[Un tema con sus dos versiones](../estilos/tema-claro-y-oscuro.mdx#un-tema-con-sus-dos-versiones).
+
+## Los colores de mis reglas no cambian con el tema
+
+**Por qué.** `rowStyle` o `cellStyle` devuelven un color fijo, que es el mismo en claro y en oscuro.
+
+**Qué hacer.** Devolvé una variable de tu CSS o un par `light-dark()`. No hace falta
+`api.styles.refresh()`. Ver
+[Los colores de tus reglas](../estilos/tema-claro-y-oscuro.mdx#los-colores-de-tus-reglas).
+
+## Las casillas o la barra horizontal quedan claras en una grilla oscura
+
+**Por qué.** Las casillas de la columna de checkbox y la barra de desplazamiento horizontal las dibuja
+el navegador. No usan las variables de la grilla: siguen la propiedad `color-scheme`.
+
+**Qué hacer.** Declará `color-scheme` en una hoja de estilos de tu aplicación o en el tema. Ver
+[Declará en tu CSS qué esquema usa la página](../estilos/tema-claro-y-oscuro.mdx#declará-en-tu-css-qué-esquema-usa-la-página).
+
+## Con el servidor de desarrollo se ve bien y, al construir la aplicación, la grilla queda sin fondo
+
+**Por qué.** La grilla usa un tema copiado a tu aplicación, o variables tuyas, que eligen sus colores
+con `light-dark()`. Tu herramienta de build reescribió esa función para navegadores viejos, y la
+versión reescrita no encuentra una declaración de `color-scheme` en el CSS de la aplicación. No pasa
+con una grilla sin tema.
+
+**Cómo confirmarlo.** En el CSS construido no aparece `light-dark(`, y en las herramientas del
+navegador el fondo de la raíz de la grilla es transparente.
+
+**Qué hacer.** Declará `color-scheme` en una hoja de estilos de tu aplicación, no con JavaScript ni en
+un atributo `style`. Ver
+[Si tu herramienta de build reescribe `light-dark()`](../estilos/tema-claro-y-oscuro.mdx#si-tu-herramienta-de-build-reescribe-light-dark).
+
+## No aparece el contorno de foco
+
+**Por qué.** El contorno alrededor de la grilla se muestra cuando el foco llega con el teclado, no con
+un clic. O una clase de tema lo quitó.
+
+**Qué hacer.** Probá llegar con Tab. Si tu tema quita el contorno, dale otra señal: ver
+[Selección, celda actual y foco](../estilos/seleccion-celda-actual-y-foco.mdx).
+
+## Un ejemplo de este manual no arranca
+
+El ejemplo muestra el error y ofrece volver a intentar o ir a la lista de ejemplos. El detalle queda
+en la consola del navegador.

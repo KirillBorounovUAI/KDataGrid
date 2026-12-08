@@ -1,0 +1,33 @@
+---
+title: Referencia de la API
+description: Todas las funciones, componentes, opciones, métodos, eventos y tipos públicos de kdatagrid-core y kdatagrid-react, con su firma exacta y una explicación de cuándo sirve cada uno.
+sidebar:
+  order: 0
+  label: Índice de la referencia
+---
+
+import ApiIndex from '../../../components/ApiIndex.astro';
+
+Cada entrada muestra la firma exacta, tomada de los paquetes, y explica qué representa y cuándo
+sirve. Si buscás un nombre, como `setVisible` o `selectionChange`, usá el buscador de arriba o el
+índice de símbolos del final.
+
+## Por tema
+
+- [`createGrid` y sus opciones](creategrid.mdx): crear la grilla con Vanilla, qué se configura al
+  crearla y qué datos acepta.
+- [`ColumnDefinition`](columndefinition.mdx): todo lo que se puede decir de una columna de datos.
+- [`GridApi`](gridapi.mdx): lo que devuelve `createGrid`, con `on`, `batch`, `focus` y `destroy`.
+- Las partes de la API: [`data`](data.mdx), [`view`](view.mdx), [`selection`](selection.mdx),
+  [`sorting`](sorting.mdx), [`navigation`](navigation.mdx), [`viewport`](viewport.mdx),
+  [`columns`](columns.mdx) y [`styles`](styles.mdx).
+- [Eventos](eventos.mdx): cuándo llega cada uno y qué datos trae.
+- [Renderers](renderers.mdx): el contenido de las celdas.
+- [Columnas funcionales](extensiones.mdx): definir una extensión y usar la columna de checkbox.
+- [`kdatagrid-react`](react.mdx): el componente `<KDataGrid>`, sus props y `reactRenderer`.
+
+Todo lo que exporta `kdatagrid-core` también se puede importar desde `kdatagrid-react`.
+
+## Índice de símbolos
+
+<ApiIndex />

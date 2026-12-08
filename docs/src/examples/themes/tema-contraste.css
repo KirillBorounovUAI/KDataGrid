@@ -1,0 +1,61 @@
+/* Tema de alto contraste: texto y líneas en el color más opuesto al fondo,
+   estados que no dependen de un matiz suave y marcas de foco más gruesas. La
+   clase va en `className`.
+
+   Cada color tiene un valor claro y uno oscuro: el tema usa uno u otro según
+   `color-scheme`, la propiedad CSS que dice qué esquema usa esa parte de la
+   página. Tu aplicación tiene que declararla en una hoja de estilos, por
+   ejemplo `:root { color-scheme: light dark; }`. */
+
+/* 1. Colores --------------------------------------------------------------- */
+.kdg-root.tema-contraste {
+  /* Colores: light-dark(claro, oscuro) */
+  --kdg-bg-color: light-dark(#ffffff, #000000);
+  --kdg-fg-color: light-dark(#000000, #ffffff);
+  --kdg-header-bg-color: light-dark(#ffffff, #000000);
+  --kdg-border-color: light-dark(#000000, #ffffff);
+  --kdg-border-color-soft: light-dark(#595959, #a6a6a6);
+  --kdg-row-alternate-bg: light-dark(#ffffff, #000000); /* sin filas alternadas */
+  --kdg-row-hover-bg: light-dark(#e6e6e6, #333333);
+  --kdg-row-selected-bg: light-dark(#ffe58a, #00458a);
+  --kdg-current-accent-color: light-dark(#0033cc, #ffd400);
+  --kdg-scrollbar-track-color: light-dark(#ffffff, #000000);
+  --kdg-scrollbar-thumb-color: light-dark(#000000, #ffffff);
+  --kdg-scrollbar-thumb-hover-color: light-dark(#404040, #bfbfbf);
+
+  font-size: 14px;
+}
+
+/* 2. Encabezados: una línea gruesa los separa de las filas ----------------- */
+.tema-contraste .kdg-header-viewport,
+.tema-contraste .kdg-header-spacer {
+  border-bottom-width: 2px;
+}
+
+.tema-contraste .kdg-header-cell {
+  font-weight: 700;
+}
+
+/* 3. Celda actual y foco: trazos más gruesos ------------------------------- */
+.tema-contraste .kdg-cell-current {
+  outline-width: 3px;
+  outline-offset: -3px;
+}
+
+.tema-contraste .kdg-row-current::after {
+  width: 5px;
+}
+
+/* El contorno de foco tiene dos trazos: el de la raíz y uno interior. */
+.kdg-root.tema-contraste:focus {
+  outline-width: 3px;
+  outline-offset: -3px;
+}
+
+.kdg-root.tema-contraste:focus::after {
+  border-width: 2px;
+}
+
+.tema-contraste .kdg-selection-checkbox {
+  accent-color: var(--kdg-current-accent-color);
+}

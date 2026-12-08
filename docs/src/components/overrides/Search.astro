@@ -1,0 +1,9 @@
+{import.meta.env.DEV ? (
+  <a href="/referencia/">Referencia de API</a>
+) : (
+  <form class="kdg-header-search" role="search" action="/buscar/" method="get">
+    <label class="sr-only" for="kdg-header-search-input">Buscar en el manual</label>
+    <input id="kdg-header-search-input" name="q" type="search" placeholder="Buscar" autocomplete="off" />
+    <button type="submit">Buscar</button>
+  </form>
+)}

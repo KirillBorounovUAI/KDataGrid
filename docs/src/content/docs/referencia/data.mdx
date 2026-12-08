@@ -1,0 +1,91 @@
+---
+title: api.data
+description: Leer los datos de una grilla de KDataGrid y reemplazarlos, con getDataset, setDataset, getRowCount, getRow, getValue y getDisplayValue, y el tipo CellRef que nombra una celda.
+sidebar:
+  order: 4
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.data` da acceso a los datos que muestra la grilla y permite reemplazarlos. Guía:
+[Datos, valores y ordenamiento](../guias/datos-y-ordenamiento.mdx).
+
+## `GridDataApi`
+
+<Signature of="GridDataApi" />
+
+La parte de la API que trabaja con los datos. `T` es el tipo de las filas.
+
+### `getDataset`
+
+<Signature of="GridDataApi.getDataset" />
+
+Devuelve los datos actuales como un objeto [`Dataset`](creategrid.mdx#dataset), con `rowCount` y
+`getRow`. Si le diste un arreglo a la grilla, devuelve el objeto con el que lo lee, no el arreglo.
+
+### `setDataset`
+
+<Signature of="GridDataApi.setDataset" />
+
+Reemplaza los datos por otro arreglo u otro [`Dataset`](creategrid.mdx#dataset). La grilla empieza de
+nuevo con esos datos: la selección queda vacía, se quita el orden, vuelve a la primera fila y la celda
+actual pasa a la primera celda. Las columnas conservan su ancho, su orden y su visibilidad.
+
+Asignar otra vez los mismos datos también es un reemplazo, con el mismo efecto. Una selección guardada
+antes con `getSnapshot()` deja de poder restaurarse.
+
+Emite `datasetChange` y después los avisos de lo que cambió como consecuencia, con
+`reason: 'dataset'`. Para conservar la selección, ver las recetas
+[por código](../extensiones/seleccion-por-codigo.mdx) y
+[sin códigos](../extensiones/seleccion-sin-codigo.mdx).
+
+```ts
+api.data.setDataset(productosActualizados);
+```
+
+### `getRowCount`
+
+<Signature of="GridDataApi.getRowCount" />
+
+Cantidad de filas de los datos. Sirve para validar un índice antes de usarlo.
+
+### `getRow`
+
+<Signature of="GridDataApi.getRow" />
+
+Devuelve la fila que está en ese índice de origen: el mismo objeto de tus datos, no una copia. El
+índice va de 0 a `getRowCount() - 1`; fuera de ese rango lanza `RangeError`.
+
+```ts
+const producto = api.data.getRow(api.view.getSourceIndex(0)); // la primera fila que se ve
+```
+
+### `getValue`
+
+<Signature of="GridDataApi.getValue" />
+
+Devuelve el valor de una celda: lo que da el `valueAccessor` de su columna para esa fila. Funciona
+aunque la fila no esté a la vista o la columna esté oculta. Para una columna funcional, que no tiene
+un dato, devuelve `undefined`. Un índice que no existe lanza `RangeError`.
+
+### `getDisplayValue`
+
+<Signature of="GridDataApi.getDisplayValue" />
+
+Devuelve el valor de una celda tal como lo recibe su renderer, después de `displayFormatter`. Para
+una columna de texto es el texto que se ve; para una de imagen o de enlace es un objeto. Tiene las
+mismas condiciones que `getValue`. Sirve para exportar o copiar lo que el usuario ve.
+
+```ts
+api.data.getValue({ sourceIndex: 10, columnIndex: 3 });        // 129
+api.data.getDisplayValue({ sourceIndex: 10, columnIndex: 3 }); // "US$ 129,00"
+```
+
+## `CellRef`
+
+<Signature of="CellRef" />
+
+Nombra una celda: la fila por su índice de origen y la columna por su `columnIndex`. Lo reciben
+`getValue`, `setCurrentCell`, `ensureCellVisible` y `getCellRect`, y lo devuelve `getCurrentCell`.
+Ninguno de los dos números cambia al ordenar ni al reordenar u ocultar columnas. Deja de valer al
+reemplazar los datos.

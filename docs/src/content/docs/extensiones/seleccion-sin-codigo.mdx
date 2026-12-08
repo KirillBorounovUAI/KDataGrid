@@ -1,0 +1,92 @@
+---
+title: Restaurar una selección sin códigos
+description: Guardar la selección de KDataGrid en memoria y restaurarla mientras los datos son los mismos, entender por qué deja de valer al reemplazar los datos y recuperarla por posición cuando la aplicación sabe que las posiciones se corresponden.
+sidebar:
+  label: Receta · selección sin códigos
+  order: 5
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Cuando tus filas no tienen un código propio, podés ofrecer «volver a la selección anterior» mientras
+la grilla sigue con los mismos datos. Si recargás los datos, sólo podés recuperar la selección cuando
+tu aplicación sabe que cada posición sigue siendo el mismo registro.
+
+Los datos del ejemplo son lecturas de sensores: no tienen código y dos filas pueden ser iguales.
+
+<Example id="seleccion-sin-codigo" />
+
+## Con los mismos datos: guardar y restaurar
+
+[`getSnapshot()`](../referencia/selection.mdx#getsnapshot) devuelve una copia de la selección, y
+[`replace(copia)`](../referencia/selection.mdx#replace) vuelve a ella:
+
+<Source file="recipes/selection-without-code.ts" region="snapshot" title="selection-without-code.ts · guardar y restaurar" />
+
+Probalo en el ejemplo:
+
+1. Tildá dos lecturas y pulsá **Guardar la selección**.
+2. Pulsá **Ordenar por valor**. Las mismas lecturas siguen tildadas, en otras posiciones.
+3. Pulsá **Cambiar la selección**. Queda tildada sólo la primera fila.
+4. Pulsá **Restaurar la selección guardada**. Vuelven las dos lecturas del paso 1. El registro
+   muestra un `selectionChange` con `reason: api`.
+
+La copia no cambia aunque la selección cambie después.
+
+## Al reemplazar los datos, la copia deja de valer
+
+Podés restaurar la copia mientras sigas usando esos datos en esa grilla. Al reemplazar los datos, la
+selección guardada deja de ser válida.
+
+5. Pulsá **Cargar otras lecturas** y después **Seleccionar la fila 1**.
+6. Pulsá **Restaurar la selección guardada**. No cambia nada: la fila 1 sigue seleccionada, el
+   registro no muestra ningún `selectionChange` y `replace` devolvió `false`.
+
+Pasa lo mismo con **Volver a asignar los mismos datos**: aunque el arreglo sea el mismo, asignarlo de
+nuevo es un reemplazo, y la copia anterior ya no se puede restaurar.
+
+Una copia guardada con `getSnapshot()` no es una lista de números. La grilla sabe de qué datos salió
+y se niega a aplicarla sobre otros. Una lista de índices, en cambio, se aplica a las filas que hoy
+tengan esos índices. Esa es la variante que sigue.
+
+## Recuperar por posición
+
+Si tu aplicación sabe que la posición `i` de antes es el mismo registro que la posición `i` de ahora,
+por ejemplo porque repite la misma consulta, puede guardar los índices de origen y aplicarlos después
+de recargar, descartando los que ya no existen:
+
+<Source file="recipes/selection-without-code.ts" region="positions" title="selection-without-code.ts · por posición" />
+
+En el ejemplo, tildá dos lecturas, pulsá **Guardar posiciones** y probá las recargas:
+
+- **Recargar en el mismo orden.** Las mismas lecturas quedan tildadas.
+- **Recargar en otro orden.** Quedan tildadas las mismas posiciones, que ahora son **otras
+  lecturas**. Sin un código, nada puede saber que una lectura cambió de lugar.
+- **Recargar con menos filas.** Las posiciones que ya no existen se omiten, y el resultado lo dice.
+
+Guardá siempre índices de **origen**. Un índice de vista no sirve: después de ordenar, la fila de la
+posición 3 es otra.
+
+## Con React
+
+Las funciones son las mismas. Cambia cómo se conectan: la API llega con `apiRef`, y los datos se
+reemplazan pasando otro arreglo en `dataset`, así que las posiciones se aplican al recibir
+`onDatasetChange`.
+
+<Source file="recipes/SelectionWithoutCodeReact.tsx" region="connect" title="SelectionWithoutCodeReact.tsx · conectar" />
+
+## Qué usar en cada caso
+
+| Situación | Qué hacer |
+|---|---|
+| Volver a una selección anterior con los mismos datos | Guardar la copia con `getSnapshot()` |
+| Recargar sabiendo que las posiciones se corresponden | Guardar los índices de origen y descartar los que no existan |
+| Recargar sin saber qué fila es cuál | Nada: la selección queda vacía, que es lo que hace la grilla |
+| Las filas tienen un código estable y único | [Conservar la selección por código de producto](seleccion-por-codigo.mdx) |
+
+Guardar la copia no recorre las filas. Enumerarla y restaurar por posición cuestan según la cantidad
+de filas seleccionadas, no según la cantidad de datos.
+
+Referencia: [`api.selection`](../referencia/selection.mdx) ·
+[`datasetChange`](../referencia/eventos.mdx#datasetchange).

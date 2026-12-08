@@ -1,0 +1,60 @@
+---
+/**
+ * Título de página con su tipo (Guía, Referencia, Ejemplos...) y el enlace a
+ * su versión en texto. El tipo se deriva de la sección del manual y también se
+ * publica para la búsqueda, que lo muestra en cada resultado.
+ */
+import { pageKind } from '../../lib/page-kind';
+import { pageMarkdownUrl } from '../../lib/page-markdown';
+
+// Mismo id que usa el título de Starlight: lo enlazan la tabla de contenidos y
+// el enlace para saltar al contenido.
+const PAGE_TITLE_ID = '_top';
+const { entry } = Astro.locals.starlightRoute;
+const kind = pageKind(entry.id);
+const markdownUrl = pageMarkdownUrl(entry);
+---
+
+<div class="kdg-page-title-meta">
+  <p class="kdg-page-kind" data-pagefind-meta={`tipo:${kind}`} data-pagefind-filter={`tipo:${kind}`}>{kind}</p>
+  {
+    markdownUrl && (
+      <a class="kdg-page-markdown" href={markdownUrl} data-pagefind-ignore>
+        Ver en Markdown
+      </a>
+    )
+  }
+</div>
+<h1 id={PAGE_TITLE_ID}>{entry.data.title}</h1>
+
+<style>
+  @layer starlight.core {
+    h1 {
+      margin-top: 0.25rem;
+      font-size: var(--sl-text-h1);
+      line-height: var(--sl-line-height-headings);
+      font-weight: 600;
+      color: var(--sl-color-white);
+    }
+  }
+  .kdg-page-title-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 1rem 0 0;
+  }
+  .kdg-page-kind {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sl-color-text-accent);
+  }
+  .kdg-page-markdown {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

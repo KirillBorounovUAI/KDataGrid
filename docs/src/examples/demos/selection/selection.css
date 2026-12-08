@@ -1,0 +1,45 @@
+/* Interruptor de la vista propia de la columna de checkbox. El estado se
+   lee de aria-checked, que escribe la vista en `update`. */
+.interruptor {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 16px;
+  margin: 0 auto;
+  border: 1px solid light-dark(#98a2b3, #7d8590);
+  border-radius: 9px;
+  background: light-dark(#f2f4f7, #1f2227);
+  cursor: pointer;
+}
+
+.interruptor::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: light-dark(#667085, #98a2b3);
+  transition: left 120ms;
+}
+
+.interruptor[aria-checked='true'] {
+  border-color: light-dark(#1570ef, #53b1fd);
+  background: light-dark(#d1e9ff, #153e75);
+}
+
+.interruptor[aria-checked='true']::after {
+  left: 15px;
+  background: light-dark(#1570ef, #53b1fd);
+}
+
+/* Algunas filas seleccionadas: la perilla queda en el medio. */
+.interruptor[aria-checked='mixed']::after {
+  left: 8px;
+  background: light-dark(#1570ef, #53b1fd);
+}
+
+.selection-summary {
+  color: light-dark(#475467, #a0a8b4);
+}

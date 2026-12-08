@@ -1,0 +1,26 @@
+.retained-toolbar {
+  margin-bottom: 8px;
+}
+
+/* La grilla ocupa el alto de este contenedor. */
+.retained-grid {
+  height: 220px;
+}
+
+.retained-block {
+  box-sizing: border-box;
+  background: light-dark(#eef4ff, #1c2a44);
+  border-left: 3px solid #4f8dfd;
+  font-size: 12px;
+  padding-left: 6px;
+}
+
+.retained-report {
+  margin: 8px 0 0;
+  padding: 8px;
+  font-size: 12px;
+  background: light-dark(#f2f4f7, #1f2227);
+  border-radius: 4px;
+  white-space: pre;
+  overflow-x: auto;
+}

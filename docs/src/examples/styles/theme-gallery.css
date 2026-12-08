@@ -1,0 +1,55 @@
+/* Dos regiones de la página con esquemas distintos. La misma grilla, con la
+   misma clase de tema, usa sus colores claros en una y los oscuros en la otra:
+   lo decide `color-scheme`, que se hereda. */
+/* #region regions */
+.esquema-claro {
+  color-scheme: light;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+.esquema-oscuro {
+  color-scheme: dark;
+  color: #e6e8eb;
+  background: #121417;
+}
+/* #endregion regions */
+
+/* Disposición del ejemplo. */
+.theme-gallery {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+}
+
+.theme-gallery-choice {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.theme-gallery-summary {
+  margin: 6px 0 10px;
+}
+
+/* Lado a lado si hay lugar para todas las columnas de las dos grillas; si
+   no, una región debajo de la otra. */
+.theme-gallery-regions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+}
+
+.theme-gallery-region {
+  padding: 10px;
+  border: 1px solid light-dark(#d0d5dd, #3a3f46);
+  border-radius: 8px;
+}
+
+.theme-gallery-region h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.theme-gallery-grid {
+  height: 260px;
+}

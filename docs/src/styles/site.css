@@ -1,0 +1,471 @@
+/* Presentación del manual. Las grillas de ejemplo usan su propio CSS (el del
+   core y el de cada ejemplo); acá sólo se enmarcan.
+
+   Claro y oscuro: el selector de tema del manual fija `color-scheme` en la
+   página, y la grilla usa sus colores claros u oscuros según ese esquema.
+   Los ejemplos no llevan código para esto. */
+
+.kdg-header-search {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.kdg-header-search input,
+.kdg-search-form input {
+  min-width: 0;
+  width: 14rem;
+  max-width: 40vw;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-white);
+  background: var(--sl-color-black);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.4rem;
+}
+
+.kdg-header-search button,
+.kdg-search-form button,
+.kdg-example-toolbar button,
+.kdg-example-error button {
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-white);
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.kdg-header-search :focus-visible,
+.kdg-search-form :focus-visible,
+.kdg-example :focus-visible,
+.kdg-gallery a:focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 50rem) {
+  .kdg-header-search input {
+    width: 8rem;
+  }
+}
+
+/* Búsqueda ------------------------------------------------------------- */
+
+.kdg-search-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.kdg-search-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kdg-search-form input {
+  width: 28rem;
+  max-width: 100%;
+}
+
+.kdg-search-results {
+  list-style: none;
+  padding: 0;
+}
+
+.kdg-search-result {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.kdg-search-kind {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0 0.4rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.25rem;
+}
+
+.kdg-search-kind-referencia {
+  color: var(--sl-color-blue-high);
+  border-color: var(--sl-color-blue);
+}
+
+.kdg-search-kind-gu-a,
+.kdg-search-kind-receta {
+  color: var(--sl-color-green-high);
+  border-color: var(--sl-color-green);
+}
+
+.kdg-search-title {
+  font-weight: 600;
+}
+
+.kdg-search-excerpt {
+  margin: 0.25rem 0 0;
+  font-size: var(--sl-text-sm);
+}
+
+.kdg-search-subresults {
+  margin: 0.25rem 0 0;
+  font-size: var(--sl-text-sm);
+}
+
+/* Ejemplos dentro de una guía -------------------------------------------- */
+
+.kdg-example {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+
+.kdg-example-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Selector Vanilla / React. La variante activa se distingue por el peso, el
+   subrayado y el fondo, no sólo por el color; aria-pressed la anuncia. */
+.kdg-integration-switch {
+  display: inline-flex;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.kdg-integration-switch button {
+  padding: 0.25rem 0.85rem;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.kdg-integration-switch button + button {
+  border-left: 1px solid var(--sl-color-gray-4);
+}
+
+.kdg-integration-switch button[aria-pressed='true'] {
+  font-weight: 700;
+  color: var(--sl-color-white);
+  background: var(--sl-color-gray-6);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.kdg-example-summary,
+.kdg-example-try,
+.kdg-example-links {
+  margin: 0.5rem 0;
+  font-size: var(--sl-text-sm);
+}
+
+.kdg-example-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.kdg-example-status {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+/* El ejemplo se ve como en una página sin estilos de documentación, clara u
+   oscura según el tema elegido en el manual. */
+.kdg-example-preview {
+  padding: 0.75rem;
+  color: light-dark(#1a1a1a, #e6e8eb);
+  background: light-dark(#ffffff, #121417);
+  border-radius: 0.375rem;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-x: auto;
+}
+
+.kdg-example-preview button,
+.kdg-example-preview input,
+.kdg-example-preview select {
+  font: inherit;
+}
+
+/* Una demo de página completa dentro de una guía. En su vista dedicada la
+   página ocupa la ventana y la grilla, lo que dejan el encabezado y los
+   controles. Acá no hay una altura que repartir: la página crece con sus
+   controles y el cuerpo, donde está la grilla, tiene una altura fija. Las
+   reglas de la página están en examples/demos/page.css. */
+.kdg-example-preview .kdg-demos-page {
+  height: auto;
+}
+
+.kdg-example-preview .kdg-demos-page-body {
+  flex: none;
+  height: 26rem;
+}
+
+.kdg-example-actions {
+  margin-top: 0.5rem;
+}
+
+.kdg-code-toggle > summary {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.kdg-code-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kdg-code-toggle > summary::before {
+  content: '▸ ';
+}
+
+.kdg-code-toggle[open] > summary::before {
+  content: '▾ ';
+}
+
+.kdg-code-toggle[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
+.kdg-example-error {
+  padding: 0.75rem;
+  color: light-dark(#7a271a, #fecdca);
+  background: light-dark(#fef3f2, #3a1512);
+  border: 1px solid light-dark(#fda29b, #912018);
+  border-radius: 0.375rem;
+}
+
+.kdg-example-error pre {
+  max-height: 12rem;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.kdg-example-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.kdg-badge {
+  display: inline-block;
+  padding: 0 0.45rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  border-radius: 0.25rem;
+  border: 1px solid currentColor;
+}
+
+.kdg-badge-vanilla {
+  color: var(--sl-color-orange-high);
+}
+
+.kdg-badge-react {
+  color: var(--sl-color-blue-high);
+}
+
+.kdg-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 1rem;
+  font-size: var(--sl-text-sm);
+}
+
+/* Código de un ejemplo -------------------------------------------------- */
+
+.kdg-code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.kdg-code-tabs [role='tab'] {
+  padding: 0.2rem 0.6rem;
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-2);
+  background: transparent;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.kdg-code-tabs [role='tab'][aria-selected='true'] {
+  font-weight: 700;
+  color: var(--sl-color-white);
+  background: var(--sl-color-gray-6);
+  border-color: var(--sl-color-gray-3);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.kdg-code-tabs [role='tab']:focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+
+.kdg-code-main {
+  font-weight: 400;
+}
+
+.kdg-code-panel .expressive-code {
+  margin-top: 0;
+}
+
+.kdg-code-footer {
+  margin: 0.5rem 0 0;
+  font-size: var(--sl-text-xs);
+}
+
+/* Galería ---------------------------------------------------------------- */
+
+.kdg-gallery-group ul {
+  list-style: none;
+  padding: 0;
+}
+
+.kdg-gallery-item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.kdg-gallery-summary,
+.kdg-gallery-links {
+  font-size: var(--sl-text-sm);
+}
+
+.kdg-gallery-only {
+  color: var(--sl-color-gray-3);
+}
+
+/* Referencia ------------------------------------------------------------- */
+
+.kdg-member {
+  margin-top: 2rem;
+}
+
+.kdg-member-meta {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+/* Diagramas ------------------------------------------------------------ */
+
+.kdg-diagram {
+  margin: 1.5rem 0;
+}
+
+.kdg-precedence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.kdg-precedence-property {
+  padding: 0.75rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+
+.kdg-precedence-property h4 {
+  margin: 0 0 0.5rem;
+  font-size: var(--sl-text-base);
+}
+
+.kdg-precedence-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sl-text-sm);
+}
+
+.kdg-precedence-table th,
+.kdg-precedence-table td {
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.kdg-precedence-table .kdg-precedence-empty {
+  color: var(--sl-color-gray-3);
+}
+
+/* La celda que gana se marca con borde y peso, además del color. */
+.kdg-precedence-table .kdg-precedence-win {
+  font-weight: 700;
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: -2px;
+}
+
+.kdg-precedence-arrow {
+  color: var(--sl-color-gray-3);
+}
+
+.kdg-precedence-caption {
+  font-size: var(--sl-text-sm);
+}
+
+/* Portada ---------------------------------------------------------------- */
+
+.kdg-home-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.kdg-home-action {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  color: var(--sl-color-white);
+  text-decoration: none;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+
+.kdg-home-action strong {
+  font-size: var(--sl-text-lg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.kdg-home-action span {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.kdg-home-action:hover,
+.kdg-home-action:focus-visible {
+  border-color: var(--sl-color-text-accent);
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,13 @@
+// Chequeo de tipos sin compilar antes el core: resuelve kdatagrid-core a sus
+// fuentes. El build (tsup) sigue usando tsconfig.json y las declaraciones
+// compiladas del core (`npm run build` las compila primero).
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "rootDir": "..",
+    "paths": {
+      "kdatagrid-core": ["../kdatagrid-core/src/index.ts"]
+    }
+  }
+}

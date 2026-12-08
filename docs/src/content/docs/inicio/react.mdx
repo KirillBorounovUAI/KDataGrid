@@ -1,0 +1,107 @@
+---
+title: Empezar con React
+description: Instalar kdatagrid-core y kdatagrid-react en una aplicación React, montar KDataGrid con columnas tipadas, reaccionar a la selección, usar la API con apiRef y liberar la grilla al desmontar.
+sidebar:
+  label: Con React
+  order: 2
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+import InstallCommands from '../../../components/InstallCommands.astro';
+
+Para mostrar una lista de productos que se desplaza, se ordena y se selecciona dentro de tu aplicación
+React, usá el componente `<KDataGrid>`. Al terminar vas a tener esta grilla en una pantalla propia: un
+clic selecciona una fila, el texto cuenta las filas seleccionadas, un botón usa la API para ir al
+primer producto sin stock y otro desmonta la grilla.
+
+<Example id="primera-grilla-react" only />
+
+## 1. Preparar tu aplicación
+
+Si ya tenés una aplicación React, abrí una terminal en su carpeta y pasá al paso 2.
+Para crear una aplicación mínima con Vite, usá Node.js y npm y ejecutá estos comandos.
+
+<InstallCommands integration="react" part="app" />
+
+## 2. Instalar desde GitHub
+
+La serie `0.x` es experimental. Las URL fijan la versión. Antes de actualizar, revisá si hay cambios incompatibles en la API.
+
+Necesitás React y React DOM de la misma versión, a partir de la 18. Instalá el motor y el adaptador juntos porque el adaptador requiere esa versión exacta del motor.
+
+<InstallCommands integration="react" part="github" />
+
+**Para actualizar**, repetí el comando de la nueva entrega con ambos paquetes. Cada URL fija una versión y `npm update` no busca otras etiquetas en GitHub.
+Guardá `package.json` y `package-lock.json` en el control de versiones para reproducir la instalación con `npm ci`.
+
+<details>
+<summary>Alternativa por descarga manual</summary>
+
+Descargá ambos archivos y copialos sin descomprimir junto al `package.json` de tu aplicación.
+También los encontrás en `dist/` en la raíz del repositorio de KDataGrid.
+
+<InstallCommands integration="react" part="download" />
+
+<InstallCommands integration="react" part="local" />
+
+Conservá los archivos en el proyecto para poder reinstalar en otro equipo. Si usás otra carpeta, ajustá las rutas del comando.
+
+</details>
+
+## 3. Datos y columnas con su tipo
+
+Guardá los productos en `src/products.ts`. Un arreglo ya sirve como datos: la grilla pide cada fila por
+su índice y no modifica el arreglo.
+
+<Source file="first-grid/react/src/products.ts" title="src/products.ts" />
+
+`ColumnDefinition<Product>` da el tipo de fila a cada `valueAccessor`. Las columnas se leen al montar
+la grilla: otro arreglo en un render posterior no tiene efecto, así que no hace falta memoizarlo.
+Declararlas fuera del componente lo deja claro. Para otro juego de columnas se monta otra grilla con
+otra `key` ([por qué](../guias/react.mdx#otras-columnas-otra-key)). Este fragmento abre `src/App.tsx`:
+
+<Source file="first-grid/react/src/App.tsx" region="columns" title="src/App.tsx · columnas" />
+
+## 4. El componente
+
+Reemplazá `src/App.tsx` por el archivo completo. Lo importante:
+
+- `dataset`: el arreglo de filas. Pasarle otro arreglo reemplaza los datos y vacía la selección, así que
+  conviene una referencia estable, como el `products` importado.
+- `onSelectionChange`: un prop por cada evento de la grilla, con el mismo dato que recibe `api.on`.
+  TypeScript infiere `SelectionChangeEvent<Product>`.
+- `apiRef`: recibe la [`GridApi`](../referencia/gridapi.mdx) para usarla cuando hace falta, como en
+  «Ir al primero sin stock». Antes de montar, y después de desmontar, `apiRef.current` es `null`.
+- El elemento `.first-grid` tiene altura: `<KDataGrid>` ocupa todo el alto de su contenedor.
+
+<Source file="first-grid/react/src/App.tsx" region="component" title="src/App.tsx · componente" />
+
+Creá `src/styles.css` con la altura del contenedor:
+
+<Source file="first-grid/react/src/styles.css" title="src/styles.css" />
+
+## 5. Desmontar
+
+Cuando `<KDataGrid>` sale del árbol, la grilla se libera: se emite `destroy` (prop `onDestroy`), se
+retiran su DOM, sus listeners y sus suscripciones, y `apiRef.current` vuelve a `null`. En desarrollo,
+Strict Mode monta, desmonta y vuelve a montar cada componente: vas a ver una grilla creada y liberada
+de más, que es lo esperado.
+
+## 6. Arrancar la aplicación
+
+Reemplazá `src/main.tsx` por este archivo, que carga los estilos y monta `<App />`. Podés borrar
+`src/App.css` y `src/index.css` de la plantilla.
+
+<Source file="first-grid/react/src/main.tsx" title="src/main.tsx" />
+
+Con `npm run dev` Vite muestra la dirección local de la aplicación. Abrila: vas a ver la misma grilla
+que arriba.
+
+## Siguiente paso
+
+- [Usar la grilla en React](../guias/react.mdx): reemplazar datos, eventos, estilos y componentes de
+  React dentro de las celdas.
+- [Cómo piensa la grilla](../guias/modelo-mental.mdx).
+- [Probar la grilla](/probar/): cambiar tema, columnas y selección sin escribir código.
+- [Empezar con Vanilla](vanilla.mdx).

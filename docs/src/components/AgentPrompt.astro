@@ -1,0 +1,38 @@
+---
+/**
+ * Texto para copiar y dárselo a un agente que va a recorrer el manual. Donde
+ * el texto nombra la dirección del manual, la página pone el origen del sitio
+ * que se está leyendo, también en lo que copia el botón del bloque. Sin
+ * JavaScript queda el texto de reemplazo, que la página explica.
+ */
+import { Code } from '@astrojs/starlight/components';
+import { AGENT_PROMPTS } from '../lib/agent';
+import type { AgentPromptKind } from '../lib/agent';
+
+interface Props {
+  kind: AgentPromptKind;
+}
+
+const prompt = AGENT_PROMPTS[Astro.props.kind];
+---
+
+<div class="kdg-agent-prompt" data-agent-prompt>
+  <Code code={prompt.text} lang="text" title={prompt.title} wrap />
+</div>
+
+<script>
+  import { MANUAL_ORIGIN_PLACEHOLDER } from '../lib/agent';
+
+  const origin = window.location.origin;
+  for (const block of document.querySelectorAll('[data-agent-prompt]')) {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeValue?.includes(MANUAL_ORIGIN_PLACEHOLDER)) node.nodeValue = node.nodeValue.replaceAll(MANUAL_ORIGIN_PLACEHOLDER, origin);
+    }
+    // El botón de copiar del bloque guarda el texto en un atributo.
+    for (const button of block.querySelectorAll('[data-code]')) {
+      button.setAttribute('data-code', (button.getAttribute('data-code') ?? '').replaceAll(MANUAL_ORIGIN_PLACEHOLDER, origin));
+    }
+    block.setAttribute('data-agent-prompt', 'ready');
+  }
+</script>

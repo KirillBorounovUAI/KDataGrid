@@ -1,0 +1,92 @@
+---
+title: Una grilla con estética Material
+description: Un tema Material completo para KDataGrid, con Vanilla y con React, que personaliza superficie, tipografía, encabezados, separación de filas, densidad, estados de interacción y foco, con todo su CSS.
+sidebar:
+  label: 5. Tema Material
+  order: 5
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Este ejemplo junta las técnicas de las páginas anteriores en un tema con estética Material: una
+superficie elevada con esquinas redondeadas, tipografía y encabezados propios, filas separadas sólo
+por líneas horizontales, más aire en las celdas y estados de interacción con los colores del tema. Es
+un tema de ejemplo hecho con lo que KDataGrid ofrece a cualquier aplicación: variables CSS, las clases
+de sus partes y `className`. Tiene versión clara y versión oscura: cambiá el tema del manual, arriba a
+la derecha, para ver las dos.
+
+<Example id="tema-material-vanilla" />
+
+Ordená con un clic en un encabezado, seleccioná varias filas con Ctrl o Shift, pasá el puntero y
+recorré las celdas con las flechas. Debajo hay una segunda grilla con las mismas columnas y sin la
+clase, para comparar.
+
+## Dónde se aplica la clase
+
+Todo el tema depende de una clase, `tema-material`, que va en `className`. Con Vanilla:
+
+<Source file="styles/material-vanilla.ts" region="grid" title="material-vanilla.ts" />
+
+Con React:
+
+<Source file="styles/MaterialReact.tsx" region="grid" title="MaterialReact.tsx" />
+
+`minRowHeight: 48` le da a cada fila la altura mínima de una fila de lista Material. Las columnas son
+las mismas en las dos integraciones; la etiqueta de Disponibilidad es un
+[renderer](../guias/renderers.mdx) que pone el texto y una clase, y el tema le da el aspecto.
+
+## El CSS, parte por parte
+
+**Colores y superficie.** La paleta del tema se declara una vez y las variables de la grilla la usan.
+Cada color de la paleta es un par `light-dark(claro, oscuro)`, así que todo lo que la usa cambia con
+el [esquema de color de la página](tema-claro-y-oscuro.mdx). Las filas alternadas se desactivan
+dándoles el mismo color que el fondo.
+
+<Source file="themes/tema-material.css" region="surface" title="tema-material.css · superficie" />
+
+**Encabezados.** Texto más chico, con más espacio entre letras y sin líneas verticales.
+
+<Source file="themes/tema-material.css" region="headers" title="tema-material.css · encabezados" />
+
+**Borde para cambiar el ancho.** Sin líneas verticales no se ve dónde se agarra una columna. El tema
+le pone de fondo una línea corta a [la franja que se arrastra](encabezados-bordes-y-densidad.mdx#el-borde-que-se-arrastra-para-cambiar-el-ancho).
+Con el puntero encima y mientras se arrastra, la grilla resalta el borde por encima de ese fondo, acá
+con el color primario.
+
+<Source file="themes/tema-material.css" region="resize" title="tema-material.css · borde para cambiar el ancho" />
+
+**Filas y densidad.** El relleno de las celdas define la densidad; sólo quedan los divisores
+horizontales.
+
+<Source file="themes/tema-material.css" region="rows" title="tema-material.css · filas" />
+
+**Estados de interacción.** El puntero y la selección ya usan las variables. La celda actual pasa a
+tener un borde redondeado y las casillas de una columna de checkbox toman el color primario.
+
+<Source file="themes/tema-material.css" region="states" title="tema-material.css · estados" />
+
+**Etiquetas de disponibilidad.** No son parte del tema: las agrega este ejemplo. El renderer pone el
+texto y la clase, y esta hoja les da el aspecto con la paleta del tema.
+
+<Source file="styles/material.css" region="chips" title="material.css · etiquetas" />
+
+**Foco.** El tema quita el contorno predeterminado con la
+[receta de foco](seleccion-celda-actual-y-foco.mdx#la-receta-quitar-el-contorno-exterior) y pone su
+propia señal: al llegar con Tab, el borde de la superficie toma el color primario y aparece un halo.
+La grilla conserva el foco y las flechas siguen moviendo la celda actual.
+
+<Source file="themes/tema-material.css" region="focus" title="tema-material.css · foco" />
+
+## Adaptarlo
+
+- Para otros colores, cambiá la paleta `--md-*` del primer bloque: el primer valor de cada par es el
+  claro y el segundo, el oscuro.
+- Para una grilla más compacta, bajá el relleno de `.kdg-cell` y `minRowHeight`.
+- Para reglas según los datos, como un precio en rojo, sumá
+  [reglas por fila y por celda](reglas-condicionales.mdx): conviven con el tema.
+- En [Probar la grilla](/probar/) podés aplicar este tema junto con otras opciones y copiar el código.
+
+## Siguiente paso
+
+[Tema claro y tema oscuro](tema-claro-y-oscuro.mdx).

@@ -1,0 +1,232 @@
+---
+title: ColumnDefinition
+description: Las propiedades de una columna de datos de KDataGrid, header, valueAccessor, displayFormatter, renderer, width, minWidth, visible, wrapMode, sortable, autoSizeMode, comparator, cellClassName y cellStyle, con su valor incorporado y cómo cambiarlas después.
+sidebar:
+  order: 2
+---
+
+import Signature from '../../../components/Signature.astro';
+
+Una columna de datos muestra un valor de cada fila. El valor recorre este camino:
+*fila → `valueAccessor` → `displayFormatter` → `renderer`*. Todas las propiedades se leen al crear la
+grilla. El ancho, el orden y la visibilidad se pueden cambiar después con
+[`api.columns`](columns.mdx); el resto, no.
+
+Una propiedad que la columna no define toma el valor de
+[`defaultColumn`](creategrid.mdx#defaultcolumn), y si tampoco está ahí, el valor incorporado. Las
+columnas que no muestran un dato usan otro tipo:
+[`ExtensionColumnDefinition`](extensiones.mdx#extensioncolumndefinition). Guía:
+[Definir columnas](../guias/columnas.mdx).
+
+## `ColumnDefinition`
+
+<Signature of="ColumnDefinition" />
+
+La definición de una columna de datos. Sólo `header` y `valueAccessor` son obligatorias.
+
+### `header`
+
+<Signature of="ColumnDefinition.header" />
+
+Texto del encabezado. Se muestra como texto: si contiene etiquetas HTML, aparecen literales.
+
+### `valueAccessor`
+
+<Signature of="ColumnDefinition.valueAccessor" />
+
+Devuelve el valor de la columna para una fila. Es lo que se ordena, lo que recibe `displayFormatter` y
+lo que devuelve [`api.data.getValue`](data.mdx#getvalue).
+
+### `displayFormatter`
+
+<Signature of="ColumnDefinition.displayFormatter" />
+
+Convierte el valor en lo que recibe el renderer. Para el renderer de texto tiene que devolver un
+texto; un renderer de imagen o de enlace espera un objeto. Si no lo definís, el valor se convierte
+con `String(valor)`, y `null` y `undefined` se muestran vacíos. Recibe también la fila, por si el
+texto depende de otro dato.
+
+### `renderer`
+
+<Signature of="ColumnDefinition.renderer" />
+
+La pieza que presenta el contenido de la celda. Si no lo definís, se usa
+[`textRenderer`](renderers.mdx#textrenderer). Ver
+[Mostrar contenido propio en una celda](../guias/renderers.mdx) y, en React,
+[`reactRenderer`](react.mdx#reactrenderer).
+
+### `width`
+
+<Signature of="ColumnDefinition.width" />
+
+Ancho inicial, en píxeles. Vale 120 si no se indica. Queda siempre entre `minWidth` y `maxWidth`.
+Después se cambia con [`columns.setWidth`](columns.mdx#setwidth) o arrastrando el borde del
+encabezado.
+
+### `minWidth`
+
+<Signature of="ColumnDefinition.minWidth" />
+
+Ancho mínimo, en píxeles. Vale 40 si no se indica. Vale para el arrastre del usuario, para
+`columns.setWidth`, para el ajuste al contenido y para el reparto de las columnas `'fill'`.
+
+### `maxWidth`
+
+<Signature of="ColumnDefinition.maxWidth" />
+
+Ancho máximo, en píxeles, con el mismo alcance que `minWidth`. Sin límite si no se indica.
+
+### `maxAutoSizeWidth`
+
+<Signature of="ColumnDefinition.maxAutoSizeWidth" />
+
+Tope que vale sólo para el ajuste al contenido: el ajuste no pasa del menor entre `maxWidth` y este
+valor. Sirve para que una celda con un texto muy largo no ensanche demasiado la columna, sin impedir
+que el usuario la ensanche a mano. Sin límite si no se indica.
+
+### `visible`
+
+<Signature of="ColumnDefinition.visible" />
+
+Si la columna se ve al crear la grilla. Vale `true` si no se indica. Una columna oculta conserva su
+ancho y su lugar en el orden. Después se cambia con
+[`columns.setVisible`](columns.mdx#setvisible).
+
+### `wrapMode`
+
+<Signature of="ColumnDefinition.wrapMode" />
+
+Cómo se parte el texto que no entra en el ancho: ver [`WrapMode`](#wrapmode-1). Vale `'word'` si no se
+indica: el texto se parte entre palabras y la fila crece hasta mostrarlo entero.
+
+### `resizable`
+
+<Signature of="ColumnDefinition.resizable" />
+
+Si el usuario puede cambiar el ancho arrastrando el borde derecho del encabezado, o ajustarlo con
+doble clic. Vale `true` si no se indica. Limita sólo al usuario: `columns.setWidth` funciona igual.
+
+### `reorderable`
+
+<Signature of="ColumnDefinition.reorderable" />
+
+Si el usuario puede arrastrar el encabezado para mover la columna. Vale `true` si no se indica.
+Limita sólo al usuario: `columns.move` y `columns.setOrder` funcionan igual.
+
+### `sortable`
+
+<Signature of="ColumnDefinition.sortable" />
+
+Si un clic en el encabezado ordena por esta columna. Vale `true` si no se indica. Limita sólo al
+usuario: [`sorting.set`](sorting.mdx#set) puede ordenar por una columna con `sortable: false`, y
+también por una oculta.
+
+### `autoSizeMode`
+
+<Signature of="ColumnDefinition.autoSizeMode" />
+
+Qué se mide al ajustar el ancho al contenido, con doble clic sobre el borde del encabezado o con
+[`columns.autoSize`](columns.mdx#autosize) sin segundo argumento. Vale `'allCellsExceptHeader'` si no
+se indica; con muchos datos conviene `'displayedCells'`, que mide sólo las filas a la vista. Con
+`'fill'`, la columna ocupa el ancho que sobra. Ver [`AutoSizeMode`](#autosizemode-1).
+
+### `fillWeight`
+
+<Signature of="ColumnDefinition.fillWeight" />
+
+Qué parte del ancho sobrante recibe la columna cuando hay varias con `autoSizeMode: 'fill'`. Vale 1
+si no se indica: una columna con peso 2 recibe el doble que una con peso 1.
+
+### `sortValueAccessor`
+
+<Signature of="ColumnDefinition.sortValueAccessor" />
+
+Devuelve el valor que se compara al ordenar, cuando no conviene ordenar por lo que devuelve
+`valueAccessor`. Por ejemplo, una columna que muestra «Alta», «Media» y «Baja» puede ordenar por 3,
+2 y 1.
+
+### `comparator`
+
+<Signature of="ColumnDefinition.comparator" />
+
+Función que decide el orden entre dos filas. Recibe las dos filas y la dirección pedida, y devuelve
+el resultado para esa dirección: la grilla no lo invierte. Si no la definís, se comparan los valores
+con `<` y `>`. Si lanza una excepción, `sorting.set` la propaga y el orden queda como estaba. Ver
+[`SortComparator`](#sortcomparator).
+
+### `cellClassName`
+
+<Signature of="ColumnDefinition.cellClassName" />
+
+Clase de las celdas de la columna: un texto, para todas, o una función que recibe la fila. El aspecto
+lo define tu CSS. La función se evalúa cuando la celda empieza a mostrar una fila y cuando llamás a
+[`styles.refresh()`](styles.mdx#refresh).
+
+### `cellStyle`
+
+<Signature of="ColumnDefinition.cellStyle" />
+
+Estilo de las celdas de la columna: un objeto [`GridVisualStyle`](styles.mdx#gridvisualstyle), fijo
+para todas, o una función que recibe la fila. No dan lo mismo: un estilo fijo pierde frente a
+`rowStyle`, y uno calculado por función le gana. Ver
+[Reglas por fila y por celda](../estilos/reglas-condicionales.mdx#seguir-una-celda-regla-puntero-y-selección).
+
+### `headerClassName`
+
+<Signature of="ColumnDefinition.headerClassName" />
+
+Clase del encabezado de la columna. Es fija: se aplica una vez, al crear la grilla. El aspecto lo
+define tu CSS.
+
+### `headerStyle`
+
+<Signature of="ColumnDefinition.headerStyle" />
+
+Estilo del encabezado de la columna, con las propiedades de
+[`GridVisualStyle`](styles.mdx#gridvisualstyle). Es fijo: se aplica una vez, al crear la grilla.
+
+## `AnyColumnDefinition`
+
+<Signature of="AnyColumnDefinition" />
+
+Lo que acepta el arreglo `columns`: una columna de datos o una columna funcional. TypeScript las
+distingue porque sólo la funcional tiene la propiedad `extension`. Usalo como tipo del arreglo cuando
+mezclás las dos.
+
+## `WrapMode`
+
+<Signature of="WrapMode" />
+
+Los valores de [`wrapMode`](#wrapmode):
+
+| Valor | Qué hace |
+|---|---|
+| `'word'` | Parte el texto entre palabras. La fila crece. |
+| `'anywhere'` | Parte el texto en cualquier carácter. Sirve para códigos largos sin espacios. |
+| `'none'` | Deja el texto en una línea y corta lo que sobra con puntos suspensivos. |
+
+## `AutoSizeMode`
+
+<Signature of="AutoSizeMode" />
+
+Los valores de [`autoSizeMode`](#autosizemode) y del segundo argumento de `columns.autoSize`:
+
+| Valor | Qué mide |
+|---|---|
+| `'none'`, `'notSet'` | Nada: la columna no se ajusta. |
+| `'columnHeader'` | Sólo el encabezado. |
+| `'allCellsExceptHeader'`, `'allCells'` | Todas las filas, sin el encabezado o con él. Tarda más cuanto más datos hay. |
+| `'displayedCellsExceptHeader'`, `'displayedCells'` | Las filas que están en el área visible en ese momento, sin el encabezado o con él. |
+| `'fill'` | Nada: la columna ocupa el ancho que sobra, repartido según `fillWeight`. |
+
+## `SortComparator`
+
+<Signature of="SortComparator" />
+
+El tipo de [`comparator`](#comparator). Devuelve un número negativo si `a` va antes que `b`, positivo
+si va después y 0 si da igual, ya para la dirección que recibe:
+
+```ts
+const porNombre: SortComparator<Producto> = (a, b, direction) =>
+  (direction === 'asc' ? 1 : -1) * a.nombre.localeCompare(b.nombre, 'es');
+```

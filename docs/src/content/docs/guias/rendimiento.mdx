@@ -1,0 +1,146 @@
+---
+title: Muchas filas y rendimiento
+description: Qué cuesta lo mismo en KDataGrid con cien mil filas que con diez millones, qué operaciones leen todo el dataset (ordenar y el ajuste de ancho con allCells, que se evita con autoSizeMode displayedCells), cómo darle datos por índice sin tenerlos en memoria y qué depende de tu código, con una demo que mide cada operación en el navegador.
+sidebar:
+  order: 12
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para saber cómo se va a comportar la grilla con tus datos, probala con esa cantidad. Esta demo tiene
+cien mil, un millón o diez millones de filas. Cada botón hace una operación sobre todo el dataset y el
+panel muestra cuánto tardó, medido en tu navegador.
+
+<Example id="rendimiento-vanilla" />
+
+## Qué no depende de la cantidad de filas
+
+La grilla crea elementos sólo para las filas que hacen falta para llenar el área visible. En la demo,
+«Filas en la página» muestra cuántas son: la misma cantidad con cualquiera de los tres tamaños.
+
+Por eso estas operaciones tardan lo mismo con cien mil filas que con diez millones:
+
+- Crear la grilla o reemplazar los datos.
+- Desplazarse con la rueda, la barra o el teclado.
+- Saltar a cualquier fila con [`ensureRowVisible`](../referencia/viewport.mdx#ensurerowvisible) o
+  [`setFirstVisibleRow`](../referencia/viewport.mdx#setfirstvisiblerow): la grilla no pasa por las
+  filas intermedias.
+- Seleccionar todo o quitar la selección.
+
+«Recorrer todo en 5 segundos» lo muestra de otra forma: en cada cuadro la grilla presenta otra parte
+del dataset, de la primera fila a la última.
+
+## Qué lee todas las filas
+
+| Operación | Qué hace con el dataset |
+|---|---|
+| Ordenar, con un clic en un encabezado o con [`sorting.set`](../referencia/sorting.mdx#set) | Compara las filas entre sí: unas 19 comparaciones por fila con un millón de filas. |
+| Ajustar un ancho al contenido con `allCells` o `allCellsExceptHeader` | Mide el contenido de esa columna en todas las filas. |
+
+Estas operaciones corren de una vez: hasta que terminan, la página no responde. En la
+[máquina de referencia](#valores-de-referencia), ordenar un millón de filas tarda menos de un segundo
+y ordenar diez millones, más de ocho. Tres cosas ayudan:
+
+- **Avisá antes de empezar.** La demo escribe «Ordenar…» y espera un cuadro para que se vea antes de
+  llamar a `sorting.set`.
+- **Elegí qué filas mide el ajuste de ancho.** El doble clic sobre el borde de un encabezado usa el
+  `autoSizeMode` de la columna, y el valor incorporado mide todas las filas. Con datos grandes usá
+  `displayedCells`, que mide sólo las que se ven: con un millón de filas, en la máquina de
+  referencia, el ajuste de una columna tardó 1 ms así y 1,6 s midiendo todas
+  ([más en Ancho, orden y ajuste al contenido](ancho-orden-autosize.mdx)).
+- **Decidí qué columnas se ordenan con un clic.** Con [`sortable: false`](../referencia/columndefinition.mdx#sortable)
+  el encabezado deja de ordenar.
+
+Mientras hay un orden activo, la grilla guarda la posición de cada fila. Esa memoria se libera al
+quitar el orden.
+
+## Datos por índice
+
+Un arreglo sirve tal cual, también con un millón de elementos. Cuando las filas se pueden calcular, o
+están en una estructura más compacta que un arreglo de objetos, dale a la grilla un
+[`Dataset`](../referencia/creategrid.mdx#dataset): la cantidad de filas y una función que devuelve la
+fila pedida. En la demo, diez millones de pedidos no ocupan memoria porque no existen hasta que la
+grilla pide uno:
+
+<Source file="demos/performance/orders.ts" region="dataset" title="orders.ts · datos por índice" />
+
+La función tiene que responder en el momento y devolver siempre la misma fila para el mismo índice
+([Qué datos acepta](datos-y-ordenamiento.mdx#qué-datos-acepta)).
+
+**`getRow` tiene que ser rápida.** La grilla la llama por cada fila que muestra y, al ordenar, dos
+veces por comparación: 37 millones de veces para ordenar un millón de filas. En la máquina de
+referencia, ordenar ese millón tardó 0,9 s con la `getRow` de la demo y 29 s con una que además arma
+un texto y una fecha en cada llamada. Si armar una fila cuesta, armala una vez y guardala.
+
+## Qué depende de tu código
+
+Lo que la grilla le pide a tu código corre muchas veces. Conviene saber cuántas:
+
+| Tu código | Cuándo corre |
+|---|---|
+| `getRow`, `sortValueAccessor` (o `valueAccessor`, si no hay otro) y el comparador | Por cada fila que se muestra y, al ordenar, millones de veces. |
+| `displayFormatter`, los renderers y las reglas de estilo por fila y por celda | Una vez por cada fila que se muestra. No dependen del tamaño del dataset, pero corren mientras el usuario se desplaza. |
+| Los handlers de eventos | `firstVisibleRowChange` llega cada vez que cambia la primera fila visible: en cada paso del desplazamiento. |
+
+En la demo, las columnas ordenan por un número y el texto se arma sólo para las celdas que se ven:
+
+<Source file="demos/performance/orders.ts" region="columns" title="orders.ts · columnas" />
+
+Los formateadores (`Intl.NumberFormat`, `Intl.DateTimeFormat`) se crean una vez, fuera de las
+funciones.
+
+En React, mantené estables `dataset` y `columns`. Otro objeto en `dataset` reemplaza los datos: la
+grilla vuelve al principio y vacía la selección
+([Reemplazar los datos](react.mdx#reemplazar-los-datos)).
+
+<Source file="demos/performance/PerformanceReact.tsx" region="data" title="PerformanceReact.tsx · datos" />
+
+## Medir en tu aplicación
+
+La demo mide con `performance.now()` y `requestAnimationFrame`, sin nada propio de la grilla. Para una
+operación, el tiempo va desde la llamada hasta que el resultado está en pantalla:
+
+<Source file="demos/performance/measure.ts" region="operation" title="measure.ts · una operación" />
+
+Para el desplazamiento, mide el tiempo entre un cuadro y el siguiente mientras mueve la grilla. En
+una pantalla de 60 Hz un cuadro dura 16,7 ms: un promedio mayor dice que el trabajo de cada cuadro no
+entró en ese tiempo.
+
+<Source file="demos/performance/measure.ts" region="frames" title="measure.ts · cuadros" />
+
+Medí con tus datos, tus renderers y tus reglas de estilo: son la parte del trabajo que la demo no
+tiene.
+
+## Valores de referencia
+
+Trabajo del navegador en cada operación de la demo de esta página. Son valores de una máquina: sirven
+para comparar los tamaños entre sí, no como promesa. En la tuya, medí con la demo.
+
+| Operación | 100.000 filas | 1.000.000 de filas | 10.000.000 de filas |
+|---|---:|---:|---:|
+| Reemplazar los datos | 6 ms | 6 ms | 6 ms |
+| Ir al final | 7 ms | 7 ms | 6 ms |
+| Seleccionar todo | 4 ms | 4 ms | 4 ms |
+| Un cuadro del recorrido de punta a punta | 5,2 ms | 5,2 ms | 4,3 ms |
+| Ordenar por importe | 0,07 s | 0,79 s | 8,7 s |
+
+Es el tiempo de trabajo del hilo principal del navegador desde la llamada hasta dos cuadros después:
+la mediana de cinco corridas. Se midió el 1 de diciembre de 2026 con Chromium 153 sin ventana, en un
+AMD Ryzen 7 7735HS con Windows 11, con una ventana de 1366 × 768 y el manual construido para
+producción.
+
+El panel de la demo muestra otra medida: el tiempo hasta que el resultado se ve. Incluye la espera de
+dos cuadros, unos 33 ms en una pantalla de 60 Hz, así que ahí ninguna operación baja de ese valor.
+
+## Ejemplos
+
+- [La misma demo con React](/sandbox/rendimiento-react/).
+- [Catálogo de 100.000 productos](/sandbox/vanilla-base/): un arreglo en memoria con diez columnas y
+  filas de distinta altura.
+- [Imágenes, enlaces y controles en las celdas](/sandbox/vanilla-showcase/): 100.000 filas con
+  renderers en casi todas las columnas.
+- [Contenido que cambia de altura](/sandbox/react-dynamic-content/): 100.000 filas cuyas celdas
+  crecen después de aparecer.
+- Referencia: [`Dataset`](../referencia/creategrid.mdx#dataset) ·
+  [`api.viewport`](../referencia/viewport.mdx) · [`api.sorting`](../referencia/sorting.mdx).

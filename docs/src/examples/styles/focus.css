@@ -1,0 +1,34 @@
+/* Receta de foco exterior. La clase foco-personalizado va en `className`,
+   sobre la raíz. La primera regla quita el contorno de la raíz y la segunda,
+   su trazo interior. El foco sigue en la grilla: las flechas siguen moviendo
+   la celda actual, que conserva su propio borde. */
+/* #region recipe */
+.kdg-root.foco-personalizado:focus {
+  outline: none;
+}
+
+.kdg-root.foco-personalizado:focus::after {
+  content: none;
+}
+/* #endregion recipe */
+
+/* Disposición del ejemplo: dos grillas lado a lado. */
+.focus-recipe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.focus-recipe h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.focus-recipe-grid {
+  height: 240px;
+}
+
+.focus-recipe-status {
+  margin: 8px 0 0;
+  font-size: 13px;
+}

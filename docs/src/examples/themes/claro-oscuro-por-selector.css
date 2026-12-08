@@ -1,0 +1,24 @@
+/* Para navegadores sin light-dark(). Ahí la grilla usa siempre sus colores
+   claros: para que tenga versión oscura, declará los colores oscuros con el
+   selector de tema de tu aplicación. Las variables se heredan, así que
+   alcanza con declararlas en <html>. Acá el selector es el atributo
+   data-theme; cambialo por el tuyo, por ejemplo una clase.
+
+   Si tu aplicación sólo sigue al sistema operativo, poné las mismas
+   declaraciones en `@media (prefers-color-scheme: dark) { :root { ... } }`. */
+html[data-theme='dark'] {
+  /* Las casillas y la barra de desplazamiento horizontal siguen esta propiedad. */
+  color-scheme: dark;
+  --kdg-bg-color: #16181c;
+  --kdg-fg-color: #e6e8eb;
+  --kdg-header-bg-color: #1f2227;
+  --kdg-border-color: #3a3f46;
+  --kdg-border-color-soft: #2c3036;
+  --kdg-row-alternate-bg: #1b1e23;
+  --kdg-row-hover-bg: #22262c;
+  --kdg-row-selected-bg: #1e3a5f;
+  --kdg-current-accent-color: #60a5fa;
+  --kdg-scrollbar-track-color: #1f2227;
+  --kdg-scrollbar-thumb-color: #4b5158;
+  --kdg-scrollbar-thumb-hover-color: #6b7280;
+}

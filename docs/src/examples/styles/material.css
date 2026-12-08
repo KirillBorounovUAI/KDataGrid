@@ -1,0 +1,48 @@
+/* Lo que la grilla Material del ejemplo suma al tema (themes/tema-material.css):
+   las etiquetas de la columna Disponibilidad y la disposición de la página. */
+
+/* #region chips */
+/* Las etiquetas las crea un renderer, que sólo pone el texto y la clase. Usan
+   la paleta del tema, así que cambian con él entre claro y oscuro. */
+.tema-material .md-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+}
+
+.tema-material .md-chip-low {
+  color: light-dark(#7d5700, #ffdea6);
+  background: light-dark(#ffdea6, #5c4200);
+  border-color: transparent;
+}
+
+.tema-material .md-chip-out {
+  color: light-dark(#8c1d18, #f9dedc);
+  background: light-dark(#f9dedc, #8c1d18);
+  border-color: transparent;
+}
+/* #endregion chips */
+
+/* Disposición del ejemplo. */
+.material-frame {
+  height: 420px;
+  padding: 8px;
+}
+
+.material-status {
+  margin: 4px 8px 0;
+  font-size: 13px;
+}
+
+.material-compare-title {
+  margin: 16px 8px 6px;
+  font-size: 14px;
+}
+
+.material-compare {
+  height: 200px;
+  padding: 0 8px;
+}

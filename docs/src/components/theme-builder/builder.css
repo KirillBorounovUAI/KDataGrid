@@ -1,0 +1,471 @@
+/* El editor ocupa el ancho del manual sólo en su página. */
+body:has(.tb) {
+  --sl-content-width: 104rem;
+}
+body:has(.tb) .kdg-page-title-meta {
+  display: none;
+}
+body:has(.tb) h1 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  margin: 0;
+}
+body:has(.tb) .content-panel {
+  padding-block: 0.65rem;
+}
+.tb {
+  --line: var(--sl-color-gray-5);
+  --panel: var(--sl-color-bg);
+  --muted: var(--sl-color-gray-3);
+  --ink: var(--sl-color-white);
+  --brand: #176554;
+  --wash: color-mix(in srgb, #25a588 13%, var(--panel));
+  color: var(--ink);
+  font:
+    normal 0.9rem/1.45 system-ui,
+    sans-serif;
+  margin: 0;
+  isolation: isolate;
+}
+.tb *,
+.tb *::before,
+.tb *::after {
+  box-sizing: border-box;
+}
+.tb
+  :where(
+    div,
+    section,
+    main,
+    aside,
+    details,
+    p,
+    label,
+    strong,
+    button,
+    input,
+    select,
+    small,
+    span,
+    pre,
+    textarea,
+    summary,
+    dialog,
+    style
+  ) {
+  margin: 0;
+}
+.tb :is(.tb-row, .tb-bar, .tb-pins, .tb-seg, .tb-range, .tb-color) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.tb .tb-row {
+  justify-content: space-between;
+}
+.tb .tb-bar {
+  padding: 0.1rem 0 0.85rem;
+}
+.tb-spacer {
+  flex: 1;
+}
+.tb label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.tb :where(button, select, input:not(.kdg-selection-checkbox), textarea) {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.4rem 0.65rem;
+  margin: 0;
+  line-height: 1.35;
+}
+.tb :is(button, select, summary, input[type='color'], input[type='checkbox'], input[type='range']) {
+  cursor: pointer;
+}
+.tb button:hover:not(:disabled),
+.tb .tb-card:hover {
+  border-color: #269b83;
+}
+.tb button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.tb button[aria-pressed='true'] {
+  background: var(--wash);
+  border-color: #269b83;
+  font-weight: 650;
+}
+.tb .tb-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: white;
+  font-weight: 650;
+  padding-inline: 1.2rem;
+}
+.tb :is(button, input:not(.kdg-selection-checkbox), select, summary, textarea, .tb-field):focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+.tb input:not(.kdg-selection-checkbox) {
+  accent-color: #20836f;
+}
+.tb input[aria-invalid='true'] {
+  border-color: #df664c;
+}
+.tb .tb-seg {
+  gap: 0;
+}
+.tb .tb-seg button {
+  border-radius: 0;
+}
+.tb .tb-seg button:first-child {
+  border-radius: 7px 0 0 7px;
+}
+.tb .tb-seg button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+.tb .tb-work {
+  display: grid;
+  grid-template-columns: clamp(19rem, 28vw, 24rem) minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+  margin: 0;
+}
+.tb .tb-editor,
+.tb .tb-stage {
+  min-width: 0;
+  margin: 0;
+  max-height: max(28rem, calc(100dvh - 14rem));
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.tb .tb-editor {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  scroll-padding-top: 9.5rem;
+}
+.tb .tb-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel);
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+.tb .tb-heading {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.8rem 1rem;
+  font-weight: 650;
+}
+.tb .tb-heading[aria-expanded='true'] {
+  background: var(--wash);
+}
+.tb .tb-editor section,
+.tb .tb-fields,
+.tb .tb-field {
+  margin: 0;
+}
+.tb .tb-fields {
+  padding: 1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.tb .tb-field {
+  border-top: 1px solid var(--line);
+  padding-top: 0.45rem;
+  min-width: 0;
+}
+.tb .tb-field.changed > .tb-row > span:before {
+  content: '● ';
+  color: #269b83;
+}
+.tb .tb-reset {
+  border: 0;
+  font-size: 1.15rem;
+  padding: 0.15rem 0.4rem;
+}
+.tb .tb-range,
+.tb .tb-color {
+  flex-wrap: nowrap;
+}
+.tb .tb-range input[type='range'],
+.tb .tb-color input[type='text'] {
+  flex: 1;
+  width: 5rem;
+  padding: 0.3rem;
+}
+.tb .tb-range input[type='number'] {
+  width: 5rem;
+}
+.tb input[type='color'] {
+  width: 2.8rem;
+  height: 2.2rem;
+  padding: 0.13rem;
+}
+.tb .tb-field > select,
+.tb .tb-field > input[type='text'] {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+.tb small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.3rem;
+}
+.tb .tb-property {
+  font: 0.74rem/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+.tb .tb-stage {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.15rem 0.35rem 0.9rem 0.15rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tb .tb-surfaces {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sl-color-gray-6);
+}
+.tb .tb-surface {
+  min-width: 0;
+  margin: 0;
+}
+.tb .tb-demo {
+  height: clamp(15rem, 43dvh, 42rem);
+  margin: 0;
+}
+.tb .inspecting .kdg-root * {
+  cursor: crosshair !important;
+}
+.tb .inspecting :is(.kdg-cell, .kdg-header-cell, .kdg-resize-handle):hover {
+  outline: 2px solid #168b77;
+  outline-offset: -2px;
+}
+.tb .tb-pins {
+  gap: 0.8rem;
+}
+.tb details {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.tb summary {
+  font-weight: 600;
+}
+.tb details[open] > * + *,
+.tb dialog > * + * {
+  margin-top: 0.8rem;
+}
+.tb .tb-ok,
+.tb .tb-warn {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  margin-left: 0.5rem;
+}
+.tb .tb-ok {
+  background: #daf4eb;
+  color: #075643;
+}
+.tb .tb-warn {
+  background: #fff0cc;
+  color: #814509;
+}
+.tb pre,
+.tb textarea {
+  width: 100%;
+  overflow: auto;
+  max-height: 45vh;
+  white-space: pre;
+  font: 0.84rem/1.5 monospace;
+  padding: 1rem;
+  background: var(--sl-color-gray-6);
+}
+.tb textarea {
+  height: 37vh;
+}
+.tb dialog {
+  position: fixed;
+  margin: auto;
+  width: min(54rem, 95vw);
+  max-height: 90dvh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.3rem;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 16px 70px #0003;
+}
+.tb dialog::backdrop {
+  background: #0f172a80;
+}
+.tb .tb-title {
+  font-size: 1.25rem;
+}
+.tb .tb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.8rem;
+}
+.tb .tb-card {
+  margin: 0;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem;
+  min-width: 0;
+}
+.tb .tb-card button {
+  margin-top: 0.55rem;
+  font-weight: 650;
+  border: 0;
+  padding: 0.2rem 0;
+}
+.tb .tb-card button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.tb .tb-mini {
+  height: 9rem;
+  pointer-events: none;
+}
+.tb .tb-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tb .tb-options button {
+  flex: 1;
+  font-size: 0.8rem;
+}
+.tb .tb-swatch {
+  display: block;
+  width: 2.8rem;
+  height: 1rem;
+  margin: 0.45rem auto;
+  background: #fafafa;
+  border: 1px solid #bbc1c9;
+  border-radius: 3px;
+}
+.tb .tb-stroke {
+  display: block;
+  margin: 0.5rem auto;
+  width: 2rem;
+  border-top-width: 2px;
+}
+.tb input[role='switch'] {
+  appearance: none;
+  width: 2.45rem;
+  height: 1.35rem;
+  padding: 0.14rem;
+  border-radius: 1rem;
+  background: var(--muted);
+  cursor: pointer;
+}
+.tb input[role='switch']::before {
+  content: '';
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+  background: white;
+  border-radius: 50%;
+}
+.tb input[role='switch']:checked {
+  background: var(--brand);
+}
+.tb input[role='switch']:checked::before {
+  margin-left: auto;
+}
+.tb :is(.tb-mini, .tb-demo) * {
+  margin-block: 0;
+}
+@media (max-width: 54rem) {
+  .tb .tb-work {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    gap: 0.6rem;
+  }
+  .tb .tb-editor,
+  .tb .tb-stage {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  .tb .tb-surfaces {
+    padding: 0.55rem;
+    position: sticky;
+    top: var(--sl-nav-height);
+    z-index: 3;
+  }
+  .tb .tb-demo {
+    height: 26dvh;
+    min-height: 9rem;
+  }
+  .tb .tb-tools {
+    position: static;
+  }
+  .tb .tb-editor {
+    overflow: auto;
+    resize: vertical;
+    height: 44dvh;
+    min-height: 16rem;
+    scroll-padding-top: 1rem;
+  }
+  .tb .tb-stage > small {
+    display: none;
+  }
+  .tb .tb-stage {
+    display: contents;
+  }
+  .tb .tb-editor {
+    order: 4;
+  }
+  .tb .tb-work details {
+    order: 5;
+    width: 100%;
+  }
+  .tb .tb-surfaces,
+  .tb .tb-work > .tb-stage > .tb-row {
+    width: 100%;
+  }
+}
+@media (max-width: 36rem) {
+  .tb .tb-surfaces {
+    grid-auto-flow: row;
+    gap: 0.35rem;
+  }
+  .tb .tb-surface:not(:only-child) .tb-demo {
+    height: 16dvh;
+    min-height: 6rem;
+  }
+}

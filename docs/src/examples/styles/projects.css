@@ -1,0 +1,127 @@
+.projects select {
+  margin: 0 0 14px 10px;
+  padding: 5px 9px;
+  font: inherit;
+}
+
+.projects-grid {
+  height: 444px;
+}
+
+.projects-grid .kdg-root {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.projects-grid .kdg-header-cell {
+  min-height: 51px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.projects-grid .kdg-sort-glyph {
+  font-size: 13px;
+}
+
+.project-name {
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.project-description {
+  display: block;
+  margin-top: 4px;
+  color: light-dark(#535464, #c2c2cf);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.projects-grid .project-owner,
+.projects-grid .project-progress {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+}
+
+.project-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: light-dark(#e3e4ff, #383466);
+  color: light-dark(#393185, #d5ceff);
+  font: 600 12px system-ui, sans-serif;
+}
+
+.project-avatar[data-tone='1'] {
+  background: light-dark(#d6f4ee, #16443e);
+  color: light-dark(#155b52, #a0e9db);
+}
+
+.project-avatar[data-tone='2'] {
+  background: light-dark(#ffe5d4, #543425);
+  color: light-dark(#803d1f, #ffceb0);
+}
+
+.project-avatar[data-tone='3'] {
+  background: light-dark(#dbeafe, #233e5e);
+  color: light-dark(#204978, #b9dbff);
+}
+
+.project-progress {
+  max-width: 160px;
+  font-size: 14px;
+}
+
+.project-track {
+  flex: 0 1 96px;
+  height: 7px;
+  border-radius: 4px;
+  background: light-dark(#e4e4eb, #3b3b47);
+}
+
+.project-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kdg-current-accent-color);
+}
+
+.project-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: light-dark(#514b60, #e3dfea);
+  background: light-dark(#eae7ef, #38353f);
+}
+
+.project-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.project-state[data-state='done'] {
+  color: light-dark(#146044, #95e7c0);
+  background: light-dark(#d8f0e3, #163e31);
+}
+
+.project-state[data-state='active'] {
+  color: light-dark(#22539b, #b1d4ff);
+  background: light-dark(#deebfc, #203956);
+}
+
+.project-state[data-state='risk'] {
+  color: light-dark(#993822, #ffb39d);
+  background: light-dark(#ffdfce, #592e25);
+}

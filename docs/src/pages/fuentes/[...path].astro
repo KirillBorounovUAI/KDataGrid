@@ -1,0 +1,38 @@
+---
+/**
+ * Una página por archivo de los ejemplos: el texto completo y los ejemplos
+ * que lo usan. Es el destino de «archivo completo» de los fragmentos que
+ * muestran las guías.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { EXAMPLES, INTEGRATION_LABEL } from '../../examples/catalog';
+import { SOURCE_FILES, displaySource, languageOf } from '../../lib/sources';
+
+export function getStaticPaths() {
+  return SOURCE_FILES.map((file) => ({ params: { path: file } }));
+}
+
+const file = Astro.params.path as string;
+const code = displaySource(file, Astro.url.pathname);
+const usedBy = EXAMPLES.filter((example) => example.files.includes(file));
+---
+
+<StarlightPage frontmatter={{ title: file, pagefind: false, tableOfContents: false }}>
+  {
+    usedBy.length > 0 && (
+      <p>
+        Archivo de los ejemplos{' '}
+        {usedBy.map((example, index) => (
+          <>
+            {index > 0 && ', '}
+            <a href={`/sandbox/${example.id}/`}>{example.title}</a> ({INTEGRATION_LABEL[example.integration]})
+          </>
+        ))}
+        .
+      </p>
+    )
+  }
+  <p><a href={`/fuentes/${file}.md`}>Versión en texto (Markdown)</a></p>
+  <Code code={code} lang={languageOf(file)} title={file} />
+</StarlightPage>

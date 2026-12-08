@@ -1,0 +1,145 @@
+---
+title: Renderers
+description: Cómo se presenta el contenido de una celda de KDataGrid, con el tipo Renderer y sus miembros render, lifetime, getPreferredWidth y activate, y los renderers incorporados textRenderer, imageRenderer y linkRenderer.
+sidebar:
+  order: 13
+---
+
+import Signature from '../../../components/Signature.astro';
+
+Un renderer es la pieza que presenta el contenido de una celda. Se asigna en la propiedad
+[`renderer`](columndefinition.mdx#renderer) de una columna de datos. La grilla se ocupa de la celda,
+con su tamaño, su fondo y sus estados; el renderer, de lo que hay adentro. Guía:
+[Mostrar contenido propio en una celda](../guias/renderers.mdx).
+
+## `Renderer`
+
+<Signature of="Renderer" />
+
+Un objeto con una función `render` obligatoria y tres miembros opcionales. Lo implementa tu aplicación
+para una columna, o se usa uno de los incorporados. `T` es el tipo de las filas.
+
+### `render`
+
+<Signature of="Renderer.render" />
+
+Pone el contenido en la celda. La grilla la llama cuando la celda empieza a mostrar una fila. Recibe:
+
+- `contentHost`: el elemento donde escribir. Es de la grilla: cambiá sólo su contenido.
+- `displayValue`: lo que devolvió `displayFormatter` para esa fila.
+- `context`: la fila y sus datos ([`RendererContext`](#renderercontext)).
+
+Puede devolver una función. La grilla la llama una vez cuando retira ese contenido: es el lugar para
+quitar listeners, detener temporizadores y cancelar suscripciones que creó `render`. Escribí los
+textos con `textContent`, para que un valor nunca se interprete como HTML.
+
+```ts
+const renderer: Renderer<Producto> = {
+  render(contentHost, displayValue) {
+    contentHost.textContent = `★ ${displayValue}`;
+  },
+};
+```
+
+### `lifetime`
+
+<Signature of="Renderer.lifetime" />
+
+Cuánto dura el contenido que puso `render`: ver [`RendererLifetime`](#rendererlifetime). Vale
+`'slot'` si no se indica. Elegí `'logicalCell'` cuando el contenido tiene un estado que no debe
+perderse al desplazar un poco, como un control.
+
+### `getPreferredWidth`
+
+<Signature of="Renderer.getPreferredWidth" />
+
+Devuelve el ancho, en píxeles, que necesita el contenido para un valor. La grilla la usa al ajustar
+el ancho de la columna al contenido, sin llamar a `render`. Devolver `undefined` quiere decir que
+todavía no se sabe, como con una imagen sin cargar. Si el renderer no la tiene, sus celdas no cuentan
+para el ajuste.
+
+### `activate`
+
+<Signature of="Renderer.activate" />
+
+Qué hace Enter cuando la celda actual está en esta columna. Si el renderer la tiene, Enter la llama
+con el valor y los datos de la fila, en lugar de bajar a la fila siguiente. Sirve para que el
+contenido se pueda usar con el teclado, como abrir un enlace. Un handler de `keyDown` puede evitarlo
+con `preventGridDefault()`.
+
+## `RendererContext`
+
+<Signature of="RendererContext" />
+
+Los datos de la fila que recibe un renderer junto con el valor. Los provee la grilla.
+
+| Campo | Qué es |
+|---|---|
+| `row` | La fila de tus datos. |
+| `sourceIndex` | Su índice de origen. |
+| `columnIndex` | La columna de la celda. |
+| `wrapMode` | Cómo parte el texto esa columna. |
+| `resolvedStyle` | El estilo que le corresponde a la celda. Viene sólo en `getPreferredWidth`, para medir bien un texto en negrita; en `render` es `undefined`. |
+
+## `RendererLifetime`
+
+<Signature of="RendererLifetime" />
+
+Los valores de [`lifetime`](#lifetime):
+
+| Valor | Cuándo se retira el contenido |
+|---|---|
+| `'slot'` | Cada vez que la celda pasa a mostrar otra fila, por ejemplo al desplazar. Es lo más liviano para contenido sin estado. |
+| `'logicalCell'` | Cuando esa fila deja de estar en la página, o al ordenar o reemplazar los datos. Cambiar anchos, reordenar columnas o desplazar un poco lo conserva. |
+
+En los dos casos el contenido también se retira al ocultar la columna y al liberar la grilla.
+
+## `textRenderer`
+
+<Signature of="textRenderer" />
+
+El renderer que se usa cuando una columna no indica otro. Muestra el valor como texto, y `null` y
+`undefined` como vacío. Parte el texto según el `wrapMode` de la columna y sabe medir su ancho para el
+ajuste al contenido. Se puede asignar a mano para dejarlo explícito.
+
+## `imageRenderer`
+
+<Signature of="imageRenderer" />
+
+Muestra una imagen. Espera que `displayFormatter` devuelva un
+[`ImageDisplayValue`](#imagedisplayvalue). La imagen no supera el ancho de la celda y conserva su
+proporción. Si no hay `src`, la celda queda vacía; si la imagen no carga, el problema no pasa de esa
+celda.
+
+```ts
+{
+  header: 'Foto',
+  valueAccessor: (producto) => producto.fotoUrl,
+  displayFormatter: (url) => ({ src: url as string, alt: '', width: 40, height: 40 }),
+  renderer: imageRenderer,
+}
+```
+
+## `linkRenderer`
+
+<Signature of="linkRenderer" />
+
+Muestra un enlace. Espera que `displayFormatter` devuelva un
+[`LinkDisplayValue`](#linkdisplayvalue). Con la celda actual en esa columna, Enter abre el enlace. El
+enlace no es una parada de Tab: el teclado sigue en la grilla.
+
+## `ImageDisplayValue`
+
+<Signature of="ImageDisplayValue" />
+
+Lo que espera [`imageRenderer`](#imagerenderer). `src` es la dirección de la imagen y `alt`, su texto
+alternativo. `width` y `height`, en píxeles, son opcionales: si los das, la celda reserva ese lugar
+antes de que la imagen cargue y la fila no cambia de altura al llegar.
+
+## `LinkDisplayValue`
+
+<Signature of="LinkDisplayValue" />
+
+Lo que espera [`linkRenderer`](#linkrenderer). `text` es lo que se lee y `href`, adónde lleva.
+`target` y `rel` son opcionales y pasan tal cual al enlace: por ejemplo, `target: '_blank'` lo abre
+en otra pestaña.

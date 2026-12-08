@@ -1,0 +1,97 @@
+---
+title: Ancho, orden y ajuste al contenido
+description: Cambiar el ancho de una columna de KDataGrid, reordenarla, ajustar el ancho al contenido con autoSize eligiendo qué filas medir, y guardar el ancho que eligió el usuario.
+sidebar:
+  order: 4
+---
+
+Para que una columna tenga el ancho y el lugar que querés, o para respetar los que eligió el usuario,
+usá [`api.columns`](../referencia/columns.mdx). Las mismas operaciones sirven para restaurar una
+disposición guardada.
+
+## Ancho
+
+```ts
+api.columns.setWidth(1, 300); // queda entre minWidth y maxWidth
+api.columns.getWidth(1);      // 300, también si la columna está oculta
+```
+
+El usuario cambia el ancho arrastrando el borde derecho del encabezado, salvo que la columna tenga
+`resizable: false`. La API lo cambia siempre: `resizable`, `reorderable` y `sortable` limitan lo que
+hace el usuario, no lo que hace tu código. Cada cambio emite `columnWidthChange`.
+
+Para guardar el ancho que eligió el usuario sin reaccionar a cada movimiento del puntero, escuchá
+[`columnResizeEnd`](../referencia/eventos.mdx#columnresizeend): llega una vez, al soltar, con el ancho
+inicial y el final.
+
+`minWidth` y `maxWidth` valen para el arrastre, la API, el ajuste al contenido y el reparto `fill`. Si
+no los definís, una columna mide 120 px y no baja de 40 px.
+
+## Orden
+
+El orden incluye a **todas** las columnas, también las ocultas.
+
+```ts
+api.columns.getOrder();             // por ejemplo [0, 1, 2, 3]
+api.columns.move(3, 0);             // la columna 3 pasa al principio: [3, 0, 1, 2]
+api.columns.setOrder([1, 0, 2, 3]); // el orden completo de una vez
+```
+
+El usuario reordena arrastrando el encabezado, salvo que la columna tenga `reorderable: false`. Mover
+una columna no vuelve a crear sus celdas: un control con estado dentro de una celda lo conserva. Cada
+cambio emite `columnOrderChange` con el orden anterior y el nuevo.
+
+Mientras el usuario arrastra un borde o un encabezado, ese arrastre es el único gesto del encabezado.
+Lo que otro puntero haga ahí al mismo tiempo, como un toque para ordenar, otro arrastre o un doble
+clic para ajustar un ancho, no tiene efecto hasta que el arrastre termina. Tu código puede seguir
+usando la API.
+
+## Ajustar el ancho al contenido
+
+`autoSize` mide el contenido y cambia el ancho. Qué se mide depende de la modalidad: si no pasás una,
+se usa el `autoSizeMode` de la columna, que es también lo que usa el doble clic sobre el borde del
+encabezado.
+
+```ts
+api.columns.autoSize(1);                         // con el autoSizeMode de la columna
+api.columns.autoSize(1, 'displayedCells');       // sólo las filas a la vista, con el encabezado
+api.columns.autoSizeAll('allCellsExceptHeader'); // todas las columnas que lo admiten
+```
+
+Elegí la modalidad según la cantidad de datos:
+
+- `displayedCells` y `displayedCellsExceptHeader` miden sólo las filas del área visible. Son la
+  opción para datos grandes ([cuánto cambia](rendimiento.mdx#qué-lee-todas-las-filas)).
+- `allCells` y `allCellsExceptHeader` miden todas las filas, así que tardan más cuanto más datos hay.
+  `allCellsExceptHeader` es el valor incorporado.
+- `columnHeader` mide sólo el encabezado. `none` y `notSet` no ajustan.
+- `fill` no mide: la columna se reparte el espacio que sobra con las demás columnas `fill`, según su
+  `fillWeight`.
+
+El resultado no pasa del menor entre `maxWidth` y `maxAutoSizeWidth`. Las columnas ocultas, las `fill`
+y las funcionales no se ajustan. Un renderer propio participa si implementa
+[`getPreferredWidth`](../referencia/renderers.mdx#getpreferredwidth); si no, sus celdas no cuentan.
+
+## Aplicar varios cambios juntos
+
+Para restaurar una disposición guardada, aplicá todo dentro de `api.batch`: la grilla se redibuja una
+sola vez, con el resultado final, y cada evento se emite una vez.
+
+```ts
+api.batch(() => {
+  api.columns.setOrder(order);
+  widths.forEach((width, columnIndex) => api.columns.setWidth(columnIndex, width));
+});
+```
+
+`batch` no deshace lo ya aplicado si una operación posterior falla, así que conviene validar los
+valores antes. La receta completa, con orden, ancho, visibilidad y orden de filas, está en
+[Guardar y restaurar la vista](../extensiones/guardar-y-restaurar-la-vista.mdx).
+
+## Ejemplos
+
+- [Barra de herramientas y eventos](/sandbox/vanilla-api/): varios cambios en un `batch` y un registro
+  que muestra cada evento con su causa.
+- [Catálogo de 100.000 productos](/sandbox/vanilla-base/): doble clic sobre el borde de un encabezado
+  con muchos datos.
+- [Probar la grilla](/probar/): cambiar ancho y orden con controles y ver el código que lo reproduce.

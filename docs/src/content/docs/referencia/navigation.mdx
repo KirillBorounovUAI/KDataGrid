@@ -1,0 +1,57 @@
+---
+title: api.navigation
+description: Consultar y mover por programa la celda actual de KDataGrid con getCurrentCell, setCurrentCell y clearCurrentCell, y la opción ensureVisible.
+sidebar:
+  order: 8
+---
+
+import Signature from '../../../components/Signature.astro';
+
+La **celda actual** es la que mueven las flechas del teclado. Hay una sola. Con esta API, moverla no
+cambia la selección; cuando el usuario la lleva a otra fila con el teclado, esa fila queda seleccionada. Ordenar no la cambia: sigue en la misma fila y columna, en su nueva posición. Si se oculta
+su columna, pasa a la columna visible más cercana. Guía:
+[Área visible, desplazamiento y alturas](../guias/navegacion-y-geometria.mdx#celda-actual-y-teclado).
+
+## `GridNavigationApi`
+
+<Signature of="GridNavigationApi" />
+
+La parte de la API que maneja la celda actual. Se llega a ella con `api.navigation`.
+
+### `getCurrentCell`
+
+<Signature of="GridNavigationApi.getCurrentCell" />
+
+Devuelve la celda actual como un [`CellRef`](data.mdx#cellref), o `null` si no hay: cuando no hay
+filas, cuando todas las columnas están ocultas o después de `clearCurrentCell`.
+
+### `setCurrentCell`
+
+<Signature of="GridNavigationApi.setCurrentCell" />
+
+Mueve la celda actual a la celda indicada y, salvo que pidas lo contrario, desplaza la grilla para
+que se vea. No cambia la selección. Devuelve `true` si la celda actual pasó a ser otra, y emite
+`currentCellChange`.
+
+Devuelve `false` si la celda ya era la actual o si su columna está oculta: en ese caso no cambia nada.
+Un índice que no existe lanza `RangeError`. No lleva el foco del teclado a la grilla: para eso está
+[`api.focus()`](gridapi.mdx#focus).
+
+```ts
+api.navigation.setCurrentCell({ sourceIndex: 42, columnIndex: 1 });
+api.focus();
+```
+
+### `clearCurrentCell`
+
+<Signature of="GridNavigationApi.clearCurrentCell" />
+
+Deja la grilla sin celda actual. Devuelve `true` si había una. La próxima vez que el usuario haga clic
+o use el teclado, vuelve a haber celda actual.
+
+## `SetCurrentCellOptions`
+
+<Signature of="SetCurrentCellOptions" />
+
+El segundo argumento de `setCurrentCell`. `ensureVisible` vale `true` si no se indica: la grilla se
+desplaza lo necesario para mostrar la celda. Con `false`, la celda actual cambia sin mover la grilla.

@@ -1,0 +1,86 @@
+---
+title: Conservar la selección por código de producto
+description: Mantener seleccionados los mismos registros de KDataGrid al reemplazar los datos, guardando sus códigos antes del reemplazo y buscándolos en los datos nuevos, con una política clara para códigos ausentes o repetidos.
+sidebar:
+  label: Receta · selección por código
+  order: 4
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Cuando recargás los datos y querés que sigan seleccionados los mismos productos, necesitás algo que
+los identifique en los datos nuevos: un código estable y único. La grilla nombra las filas por su
+lugar en los datos actuales, así que la búsqueda la hace tu aplicación.
+
+<Example id="seleccion-por-codigo" />
+
+## 1. Guardar los códigos antes de reemplazar
+
+Después de reemplazar los datos la selección ya está vacía, así que hay que leerla antes. Se recorren
+sólo las filas seleccionadas:
+
+<Source file="recipes/selection-by-code.ts" region="capture" title="selection-by-code.ts · guardar los códigos" />
+
+## 2. Buscar los códigos en los datos nuevos
+
+Para saber en qué lugar quedó cada código, recorré los datos nuevos una vez. Si tu aplicación ya
+tiene un índice de código a posición, usalo.
+
+<Source file="recipes/selection-by-code.ts" region="index" title="selection-by-code.ts · ubicar los códigos" />
+
+## 3. Seleccionar de una vez
+
+Con las posiciones nuevas, una sola llamada a [`replace`](../referencia/selection.mdx#replace)
+selecciona todos los registros: un cambio y, como mucho, un evento.
+
+<Source file="recipes/selection-by-code.ts" region="restore" title="selection-by-code.ts · seleccionar" />
+
+Los tres pasos juntos, dentro de `batch`, producen un solo cambio de selección, con `reason: 'api'`:
+
+<Source file="recipes/selection-by-code.ts" region="replace" title="selection-by-code.ts · reemplazar conservando la selección" />
+
+## Los casos del ejemplo
+
+Cada botón parte de los datos `[A, B, C]` con **A** y **C** seleccionados, que están en los índices
+0 y 2.
+
+| Datos nuevos | Quedan seleccionados | Por qué |
+|---|---|---|
+| `[C, A, D]` | Los índices 0 y 1 | C está ahora en 0 y A en 1. |
+| `[D, A]` | El índice 1 | Sólo A sigue estando, ahora en 1. C se omite. |
+| `[D, E]` | Ninguno | No hay coincidencias: la selección queda vacía. |
+| `[A, A′, C, sin código]` | El índice 2 | A aparece dos veces, así que no se selecciona ninguna de las dos. C se encuentra. El registro sin código nunca coincide. |
+
+**Qué hacer con un código repetido o ausente.** Un código que aparece más de una vez no identifica un
+registro. La receta no elige uno al azar: no selecciona ninguno y lo informa. Un registro sin código
+no se puede seguir, y se ignora. Podés decidir otra cosa para tu aplicación, pero conviene que la
+decisión esté escrita.
+
+## Cuando otro código reemplaza los datos
+
+Si el reemplazo lo hace otra parte de tu aplicación, o el prop `dataset` en React, restaurá al recibir
+[`datasetChange`](../referencia/eventos.mdx#datasetchange). Los códigos tienen que estar guardados
+**antes** del reemplazo.
+
+<Source file="recipes/selection-by-code.ts" region="on-dataset-change" title="selection-by-code.ts · restaurar en datasetChange" />
+
+Tildá **Restaurar al recibir datasetChange** en el ejemplo y repetí un reemplazo. El registro muestra
+dos avisos de selección: primero el vaciado que causa el reemplazo, con `reason: dataset`, y después
+la restauración, con `reason: api`. Sin la casilla, el `batch` produce uno solo.
+
+## Con React
+
+En React los datos se reemplazan pasando otro arreglo en `dataset`. Los códigos se guardan justo antes
+de cambiar el estado, y se seleccionan en `onDatasetChange`:
+
+<Source file="recipes/SelectionByCodeReact.tsx" region="connect" title="SelectionByCodeReact.tsx · conectar" />
+
+## Cuánto cuesta
+
+Guardar los códigos cuesta según las filas seleccionadas. Ubicarlos en los datos nuevos recorre esos
+datos una vez, salvo que ya tengas un índice: ese trabajo es de tu aplicación. Para la grilla, la
+selección es un solo cambio.
+
+Referencia: [`api.selection`](../referencia/selection.mdx) · [`api.data`](../referencia/data.mdx) ·
+[`batch`](../referencia/gridapi.mdx#batch).

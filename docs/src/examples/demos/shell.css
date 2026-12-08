@@ -1,0 +1,93 @@
+/* Layout de la vista dedicada de un ejemplo: una columna lateral y un área de
+   contenido a pantalla completa. La página de cada demo (encabezado, controles
+   y grilla) está en page.css, que se carga donde corra la demo.
+   Nada de esto pertenece a la grilla. */
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: light-dark(#1a1a1a, #e6e8eb);
+  background: light-dark(#ffffff, #121417);
+}
+
+.kdg-demos-shell {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+}
+
+.kdg-demos-sidebar {
+  flex: 0 0 260px;
+  background: #101828;
+  color: #f2f4f7;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.kdg-demos-sidebar .brand {
+  padding: 0 16px 16px;
+  border-bottom: 1px solid #303541;
+  margin-bottom: 12px;
+}
+
+.kdg-demos-sidebar .brand h1 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.kdg-demos-sidebar .brand p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.kdg-demos-nav-section {
+  margin-bottom: 18px;
+}
+
+.kdg-demos-nav-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7d8aa3;
+  padding: 0 16px 6px;
+}
+
+.kdg-demos-nav-link {
+  display: block;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #cbd5e1;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+
+.kdg-demos-nav-link:hover {
+  background: #1d2433;
+  color: #ffffff;
+}
+
+.kdg-demos-nav-link.active {
+  background: #1d2433;
+  border-left-color: #4f8dfd;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.kdg-demos-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}

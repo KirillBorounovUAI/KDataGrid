@@ -1,0 +1,102 @@
+---
+title: Seleccionar filas
+description: Elegir entre selección simple y múltiple en KDataGrid, qué hace cada clic y cada tecla, agregar la columna de checkbox, leer y cambiar la selección por programa y guardarla para restaurarla.
+sidebar:
+  order: 6
+---
+
+import Example from '../../../components/Example.astro';
+
+Para que el usuario marque uno o varios productos y tu aplicación sepa cuáles son, decidí primero si
+la grilla admite una fila seleccionada o varias. El usuario selecciona con el puntero, el teclado o
+una casilla; tu código lee y cambia la selección con [`api.selection`](../referencia/selection.mdx).
+
+## Simple o múltiple
+
+[`multiSelect`](../referencia/creategrid.mdx#multiselect) vale `true` si no lo indicás. Se lee al
+crear la grilla: para cambiarlo hay que crear otra. También limita a la API.
+
+| Acción | `multiSelect: true` | `multiSelect: false` |
+|---|---|---|
+| Clic en una fila | Selecciona sólo esa fila | Selecciona sólo esa fila |
+| Ctrl+clic o Command+clic | Agrega o quita esa fila | Selecciona sólo esa fila |
+| Ctrl+Shift+clic o Command+Shift+clic | Agrega el rango desde el ancla sin quitar otras filas | Selecciona sólo esa fila |
+| Shift+clic | Selecciona desde la última fila elegida hasta esta | Selecciona sólo esa fila |
+| Flechas, Inicio, Fin, RePág y AvPág hacia otra fila | Mueven la celda actual y seleccionan sólo esa fila | Igual |
+| Shift + una de esas teclas | Extiende la selección hasta la fila nueva | Selecciona sólo la fila nueva |
+| Ctrl+A | Selecciona todas las filas | No hace nada |
+| Clic en la casilla de una fila | Marca o desmarca esa fila sin tocar las demás. Con Shift, hasta esa fila | Selecciona esa fila sola o la desmarca |
+| Casilla del encabezado | Selecciona todo o limpia la selección | No existe |
+| Space con la celda actual en la columna de casillas | Igual que un clic en la casilla. Shift+Space, igual que Shift+clic | Igual que un clic en la casilla |
+
+El rango de Shift+clic se arma con las filas **como se ven**: si ordenaste, van las que están entre
+las dos posiciones en pantalla. Después de reemplazar los datos no hay una «última fila elegida», así
+que el primer Shift+clic selecciona sólo su fila.
+
+## Columna de checkbox
+
+[`createSelectionCheckboxColumn()`](../referencia/extensiones.mdx#createselectioncheckboxcolumn)
+agrega una columna con una casilla por fila y una en el encabezado. Marca y desmarca las mismas filas
+que el clic y que la API: hay una sola selección. Ponela en `columns`, en el lugar que quieras:
+
+```ts
+import { createGrid, createSelectionCheckboxColumn } from 'kdatagrid-core';
+
+createGrid(contenedor, {
+  dataset,
+  columns: [createSelectionCheckboxColumn<Producto>(), ...columnasDeDatos],
+});
+```
+
+Podés cambiar el aspecto de la casilla sin cambiar lo que hace. Ver
+[La columna de checkbox](../extensiones/columna-de-checkbox.mdx).
+
+## Leer y cambiar la selección
+
+Todas las operaciones nombran las filas por su índice de origen, que no cambia al ordenar:
+
+```ts
+api.selection.select([3, 7, 9]); // un solo cambio y, como mucho, un evento
+api.selection.isSelected(7);     // true
+api.selection.getCount();        // 3
+api.selection.getState();        // 'partial': hay filas seleccionadas, pero no todas
+api.selection.replace([4]);      // la selección pasa a ser sólo la fila 4
+api.selection.clear();
+```
+
+Pasar una lista es **un** cambio, aunque tenga cincuenta mil filas: la grilla se actualiza una vez y
+emite, como mucho, un evento. Cada operación devuelve `true` si la selección cambió.
+
+Para reaccionar, escuchá `selectionChange`. El evento trae la selección anterior y la nueva; recorré
+`current.sourceIndices()` sólo si necesitás las filas.
+
+```ts
+api.on('selectionChange', (event) => {
+  const codigos = Array.from(event.current.sourceIndices(), (indice) => api.data.getRow(indice).codigo);
+  console.log(event.reason, codigos); // 'pointer', 'keyboard', 'checkbox', 'api'...
+});
+```
+
+## Guardar una selección y restaurarla
+
+[`getSnapshot()`](../referencia/selection.mdx#getsnapshot) devuelve una copia de la selección que no
+cambia aunque la selección cambie después. Podés restaurarla con `replace(copia)` mientras sigas
+usando esos datos en esa grilla: sirve para un «deshacer» o para volver a una selección anterior.
+
+Al reemplazar los datos, la selección guardada deja de ser válida: `replace(copia)` devuelve `false`
+y no cambia nada, aunque asignes otra vez el mismo arreglo. Para conservar la selección entre un
+conjunto de datos y otro hay dos recetas con ejemplo:
+
+- [Por código de producto](../extensiones/seleccion-por-codigo.mdx): guardar los códigos antes de
+  reemplazar y buscarlos en los datos nuevos.
+- [Sin códigos](../extensiones/seleccion-sin-codigo.mdx): la copia mientras los datos no cambian y,
+  al recargar, por posición cuando sabés que las posiciones se corresponden.
+
+## Al ordenar
+
+Ordenar no cambia la selección: los mismos productos siguen seleccionados, en otras posiciones, y no
+se emite `selectionChange`. Ver [Seguir productos seleccionados al ordenar](seguir-filas-al-ordenar.mdx).
+
+## Ejemplos
+
+<Example id="vanilla-selection" />

@@ -1,0 +1,275 @@
+---
+title: Columnas funcionales
+description: Los tipos para definir una columna funcional de KDataGrid, ExtensionColumnDefinition, ColumnExtensionInstance con bindCell, unbindCell y destroy, los servicios que recibe, y la columna de checkbox incorporada con createSelectionCheckboxColumn y checkboxView.
+sidebar:
+  order: 14
+---
+
+import Signature from '../../../components/Signature.astro';
+
+Una columna funcional no muestra un dato de la fila: muestra algo que depende de la grilla, como la
+posición de la fila o si está seleccionada. Va en el arreglo `columns` junto a las columnas de datos.
+La grilla sigue ocupándose del encabezado y de las celdas; la columna, sólo de su contenido.
+Tutorial: [Crear una columna «#»](../extensiones/crear-una-extension.mdx).
+
+## `ExtensionColumnDefinition`
+
+<Signature of="ExtensionColumnDefinition" />
+
+La definición de una columna funcional. `header`, `width`, `minWidth`, `maxWidth`, `visible`,
+`resizable` y los estilos significan lo mismo que en una
+[columna de datos](columndefinition.mdx). Lo propio es `extension`, que dice cómo se comporta
+([`ColumnExtensionDefinition`](#columnextensiondefinition)).
+
+Diferencias con una columna de datos: no tiene `valueAccessor` ni renderer, no se ordena, no ajusta su
+ancho al contenido y `reorderable` vale `false` si no se indica.
+
+## `ColumnExtensionDefinition`
+
+<Signature of="ColumnExtensionDefinition" />
+
+Un objeto con una función `create`, que escribe tu aplicación. La grilla la llama cuando la columna
+empieza a mostrarse: al crear la grilla y cada vez que la columna vuelve después de estar oculta.
+Recibe los [servicios](#columnextensionservices) que puede usar y el `columnIndex` de la columna, y
+devuelve la [instancia](#columnextensioninstance) que atiende a todas sus celdas.
+
+## `ColumnExtensionInstance`
+
+<Signature of="ColumnExtensionInstance" />
+
+Lo que devuelve `create`: el objeto al que la grilla le avisa lo que pasa con la columna. Hay una
+instancia por columna, no una por celda. `bindCell`, `unbindCell` y `destroy` son obligatorias.
+
+### `mountHeader`
+
+<Signature of="ColumnExtensionInstance.mountHeader" />
+
+Opcional. La grilla la llama una vez, con el elemento del encabezado, para que la columna ponga ahí
+un control, como la casilla de «seleccionar todo». Si no existe, el encabezado muestra el texto de
+`header`. Lo que crees acá se retira en [`destroy`](#destroy).
+
+### `bindCell`
+
+<Signature of="ColumnExtensionInstance.bindCell" />
+
+La grilla la llama cuando una celda de la columna empieza a mostrar una fila. Recibe el elemento de la
+celda, donde escribir, y los datos de la fila ([`RowContext`](#rowcontext)).
+
+Mientras la celda siga mostrando la misma fila no se vuelve a llamar, aunque cambie el ancho, pase el
+puntero o cambie la selección. Al ordenar se vuelve a llamar para cada celda, con la posición nueva.
+
+```ts
+bindCell(cell, rowContext) {
+  cell.textContent = String(rowContext.viewIndex + 1);
+}
+```
+
+### `unbindCell`
+
+<Signature of="ColumnExtensionInstance.unbindCell" />
+
+La grilla la llama cuando la celda deja de mostrar esa fila, porque va a mostrar otra o porque se
+retira. Recibe el mismo elemento que recibió `bindCell`. Acá se quita todo lo que puso `bindCell`:
+contenido, listeners y lo que la instancia haya anotado sobre esa celda. Siempre llega antes del
+`bindCell` de la fila siguiente.
+
+### `activateViaKeyboard`
+
+<Signature of="ColumnExtensionInstance.activateViaKeyboard" />
+
+Opcional. Qué hace Space cuando la celda actual está en esta columna. Recibe los datos de la fila
+actual y si Shift estaba apretado. La columna de checkbox la usa para marcar la fila. Las demás teclas
+siguen moviendo la celda actual.
+
+### `destroy`
+
+<Signature of="ColumnExtensionInstance.destroy" />
+
+La grilla la llama cuando la columna deja de mostrarse: al ocultarla o al liberar la grilla. Antes ya
+llamó a `unbindCell` para todas las celdas. Acá se da de baja lo que queda: suscripciones, el control
+del encabezado y cualquier otro recurso de la instancia.
+
+## `ColumnExtensionServices`
+
+<Signature of="ColumnExtensionServices" />
+
+Lo que una columna funcional puede usar de la grilla. Lo recibe `create`, y la instancia lo puede
+guardar mientras exista.
+
+### `selection`
+
+<Signature of="ColumnExtensionServices.selection" />
+
+La selección de la grilla: la misma que cambia el usuario con un clic y tu código con
+`api.selection`. Ver [`SelectionService`](#selectionservice).
+
+### `currentCell`
+
+<Signature of="ColumnExtensionServices.currentCell" />
+
+Tiene una operación, `moveTo(viewIndex, columnIndex)`, que lleva la celda actual a una celda sin
+cambiar la selección. Recibe la posición de la fila en la vista, la de `rowContext.viewIndex`. Sirve
+para que, al usar un control de la columna, la celda actual pase a esa celda.
+
+## `SelectionService`
+
+<Signature of="SelectionService" />
+
+La selección, vista desde una columna funcional. Tiene todas las operaciones de
+[`api.selection`](selection.mdx), con el mismo comportamiento, y suma las de abajo.
+
+### `multiSelect`
+
+<Signature of="SelectionService.multiSelect" />
+
+Si la grilla admite varias filas seleccionadas: el valor de la opción
+[`multiSelect`](creategrid.mdx#multiselect). No cambia mientras la grilla exista.
+
+### `selectOnly`
+
+<Signature of="SelectionService.selectOnly" />
+
+Deja seleccionada sólo la fila con ese índice de origen. Devuelve `true` si la selección cambió.
+
+### `setAnchor`
+
+<Signature of="SelectionService.setAnchor" />
+
+Marca una posición de la vista como punto de partida de la próxima selección por rango. Es lo que
+hace un clic común sobre una fila.
+
+### `selectRangeTo`
+
+<Signature of="SelectionService.selectRangeTo" />
+
+Selecciona las filas entre el punto de partida y la posición indicada, tal como se ven en pantalla.
+Es lo que hace Shift+clic. Si no hay punto de partida, selecciona sólo esa fila y la toma como punto
+de partida. Con `multiSelect: false`, marca o desmarca sólo esa fila.
+
+### `subscribe`
+
+<Signature of="SelectionService.subscribe" />
+
+Suscribe una función que la grilla llama cada vez que cambia la selección, y devuelve la función que
+la da de baja. Alcanza con **una** suscripción por instancia: la función actualiza las celdas que la
+instancia tiene en pantalla. Dala de baja en [`destroy`](#destroy).
+
+```ts
+const stop = services.selection.subscribe(() => actualizarCeldas());
+// en destroy():
+stop();
+```
+
+## `RowContext`
+
+<Signature of="RowContext" />
+
+Los datos de la fila que recibe `bindCell`.
+
+| Campo | Qué es |
+|---|---|
+| `row` | La fila de tus datos. |
+| `sourceIndex` | Su índice de origen, que no cambia al ordenar. Es el que usan las operaciones de selección. |
+| `viewIndex` | Su posición en la vista en este momento. Cambia al ordenar. |
+
+## `createSelectionCheckboxColumn`
+
+<Signature of="createSelectionCheckboxColumn" />
+
+Devuelve la definición de la columna de checkbox incorporada, lista para poner en `columns`. Usa la
+selección de la grilla, así que coincide siempre con `api.selection`. Las opciones son opcionales
+([`SelectionCheckboxColumnOptions`](#selectioncheckboxcolumnoptions)). Guía:
+[La columna de checkbox](../extensiones/columna-de-checkbox.mdx).
+
+```ts
+columns: [createSelectionCheckboxColumn<Producto>(), ...columnasDeDatos]
+```
+
+## `SelectionCheckboxColumnOptions`
+
+<Signature of="SelectionCheckboxColumnOptions" />
+
+Las opciones de [`createSelectionCheckboxColumn`](#createselectioncheckboxcolumn).
+
+| Opción | Qué controla | Si no se indica |
+|---|---|---|
+| `header` | Texto del encabezado, junto a la casilla | Sin texto |
+| `width`, `minWidth`, `maxWidth` | Ancho de la columna | 40 px de ancho |
+| `resizable` | Si el usuario puede cambiar el ancho | `true` |
+| `reorderable` | Si el usuario puede mover la columna | `false` |
+| `cellClassName`, `cellStyle`, `headerClassName`, `headerStyle` | Estilos, como en una columna de datos | Ninguno |
+| `checkboxView` | Otro aspecto para las casillas | Casillas del navegador |
+
+## `SelectionCheckboxViewOptions`
+
+<Signature of="SelectionCheckboxViewOptions" />
+
+El valor de `checkboxView`: una vista para la casilla de cada fila (`row`), una para la del
+encabezado (`header`), o las dos. Lo que no se indica usa la casilla del navegador. Con
+`multiSelect: false` no hay casilla en el encabezado, así que `header` no se usa.
+
+## `RowCheckboxViewFactory`
+
+<Signature of="RowCheckboxViewFactory" />
+
+Una vista propia para la casilla de las filas. La escribe tu aplicación. La grilla llama a `create`
+por cada celda que aparece, con el elemento donde dibujar y las
+[acciones](#rowcheckboxactions) disponibles, y espera una
+[`CheckboxInstance`](#checkboxinstance).
+
+El elemento que recibe el clic tiene que llevar el atributo `data-kdg-extension-interactive`. Sin él,
+la grilla trata el clic como un clic común sobre la fila. Hay un ejemplo completo en
+[La columna de checkbox](../extensiones/columna-de-checkbox.mdx#otro-aspecto-para-las-casillas).
+
+## `RowCheckboxState`
+
+<Signature of="RowCheckboxState" />
+
+Lo que recibe la vista de una fila en `update`: `checked` dice si la fila está seleccionada. La vista
+no recibe la fila ni su índice.
+
+## `RowCheckboxActions`
+
+<Signature of="RowCheckboxActions" />
+
+Lo que la vista de una fila puede pedir. `activate()` avisa que el usuario usó el control; pasale
+`{ shiftKey: true }` si tenía Shift apretado. La columna decide qué se selecciona. Si la celda ya no
+muestra esa fila, la llamada no hace nada.
+
+## `CheckboxInstance`
+
+<Signature of="CheckboxInstance" />
+
+Lo que devuelve la vista de una fila. La grilla llama a `update` con el estado, al crearla y cada vez
+que cambia, y a `destroy` cuando la celda deja de mostrar esa fila: ahí se quitan el control y sus
+listeners.
+
+## `HeaderCheckboxViewFactory`
+
+<Signature of="HeaderCheckboxViewFactory" />
+
+Una vista propia para la casilla del encabezado. La grilla llama a `create` una vez, con el elemento
+del encabezado y las [acciones](#headercheckboxactions), y espera una
+[`HeaderCheckboxInstance`](#headercheckboxinstance). El elemento que recibe el clic lleva el atributo
+`data-kdg-extension-interactive`, igual que en la vista de las filas.
+
+## `HeaderCheckboxState`
+
+<Signature of="HeaderCheckboxState" />
+
+Lo que recibe la vista del encabezado en `update`: `'checked'` si están todas las filas
+seleccionadas, `'indeterminate'` si hay algunas y `'unchecked'` si no hay ninguna.
+
+## `HeaderCheckboxActions`
+
+<Signature of="HeaderCheckboxActions" />
+
+Lo que la vista del encabezado puede pedir. `activate()` avisa que el usuario usó el control: si
+estaban todas las filas seleccionadas, la columna limpia la selección; si no, las selecciona todas.
+
+## `HeaderCheckboxInstance`
+
+<Signature of="HeaderCheckboxInstance" />
+
+Lo que devuelve la vista del encabezado. La grilla llama a `update` con el estado cada vez que cambia,
+y a `destroy` cuando la columna deja de mostrarse.

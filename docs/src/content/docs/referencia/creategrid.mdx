@@ -1,0 +1,204 @@
+---
+title: createGrid y GridOptions
+description: La función createGrid de kdatagrid-core y las opciones con las que se crea una grilla, dataset, columns, defaultColumn, multiSelect, minRowHeight, className, style, rowClassName, rowStyle y on, con sus valores incorporados y cómo cambiar su efecto después.
+sidebar:
+  order: 1
+---
+
+import Signature from '../../../components/Signature.astro';
+
+Con Vanilla, una grilla se crea con `createGrid(contenedor, opciones)`. Todas las opciones se leen
+**una vez, al crear la grilla**. Lo que cambia después, como la selección, el orden, los anchos o la
+posición, se cambia con la [`GridApi`](gridapi.mdx) que devuelve. En React, las mismas opciones son
+props de [`<KDataGrid>`](react.mdx), y algunas sí se pueden cambiar con un render.
+
+## `createGrid`
+
+<Signature of="createGrid" />
+
+Crea una grilla dentro de `container` y devuelve su `GridApi`, lista para usar: al volver, la grilla
+ya muestra las filas. El evento `ready` se emite antes de que `createGrid` vuelva, así que sólo lo
+recibe un handler declarado en la opción [`on`](#on).
+
+La grilla ocupa el 100 % del ancho y del alto de `container`, que por eso necesita una altura
+([si no se ve ninguna fila](../diagnostico/sintomas.mdx#no-se-ve-ninguna-fila)). La primera grilla de
+una página agrega al documento la hoja de estilos de KDataGrid. Para liberar la grilla, llamá a
+[`api.destroy()`](gridapi.mdx#destroy).
+
+```ts
+const api = createGrid(document.querySelector('#productos')!, { dataset: productos, columns });
+```
+
+## `GridOptions`
+
+<Signature of="GridOptions" />
+
+El objeto de opciones de `createGrid`. Sólo `dataset` y `columns` son obligatorias.
+
+### `dataset`
+
+<Signature of="GridOptions.dataset" />
+
+Los datos: un arreglo de filas o un objeto [`Dataset`](#dataset). La grilla pide cada fila por su
+índice cuando la necesita y no modifica los datos. Para cambiarlos después, usá
+[`api.data.setDataset`](data.mdx#setdataset).
+
+### `columns`
+
+<Signature of="GridOptions.columns" />
+
+Las columnas de la grilla: columnas de datos ([`ColumnDefinition`](columndefinition.mdx)) y columnas
+funcionales ([`ExtensionColumnDefinition`](extensiones.mdx#extensioncolumndefinition)), en cualquier
+orden. La posición de cada definición en este arreglo es su `columnIndex`, el número con el que la API
+nombra a esa columna mientras la grilla exista.
+
+No se pueden agregar, quitar ni reemplazar definiciones después. El ancho, el orden y la visibilidad
+se cambian con [`api.columns`](columns.mdx). Para otras columnas se crea otra grilla. Un arreglo vacío
+es válido: la grilla queda vacía.
+
+### `defaultColumn`
+
+<Signature of="GridOptions.defaultColumn" />
+
+Valores que comparten todas las columnas que no los definen. Cada propiedad se resuelve por separado:
+*valor incorporado → `defaultColumn` → definición de la columna*. Hay un ejemplo con diagrama en
+[Definir columnas](../guias/columnas.mdx#valores-compartidos-y-qué-valor-gana). Ver
+[`DefaultColumnOptions`](#defaultcolumnoptions).
+
+### `multiSelect`
+
+<Signature of="GridOptions.multiSelect" />
+
+Si puede haber más de una fila seleccionada. Vale `true` si no se indica. Con `false`, un clic con
+Ctrl o Shift selecciona sólo esa fila, y la API también queda limitada: `selection.selectAll()`
+devuelve `false` y una operación que dejaría más de una fila seleccionada no cambia nada. Para
+cambiarlo hay que crear otra grilla. Ver [Seleccionar filas](../guias/seleccion.mdx).
+
+### `minRowHeight`
+
+<Signature of="GridOptions.minRowHeight" />
+
+Altura mínima de cada fila, en píxeles. Vale 24 si no se indica. La altura real de una fila sale de su
+contenido y del relleno de sus celdas; este valor es el piso, para que una fila sin contenido igual
+ocupe lugar.
+
+### `wheelRows`
+
+<Signature of="GridOptions.wheelRows" />
+
+Cuántas filas avanza cada paso de la rueda del mouse. Vale 1 si no se indica.
+
+### `wheelAcceleration`
+
+<Signature of="GridOptions.wheelAcceleration" />
+
+Cómo se convierte el movimiento de la rueda o del panel táctil en filas. Con los valores incorporados
+no hay aceleración: cada paso avanza `wheelRows` filas. Ver
+[`WheelAccelerationOptions`](#wheelaccelerationoptions).
+
+### `touch`
+
+<Signature of="GridOptions.touch" />
+
+Cuánto hay que arrastrar el dedo para avanzar una fila en una pantalla táctil. Ver
+[`TouchOptions`](#touchoptions).
+
+### `className`
+
+<Signature of="GridOptions.className" />
+
+Clases que se agregan a la raíz de la grilla, junto a `kdg-root`. Es el lugar de una clase de tema:
+ver [Dar un tema a una grilla](../estilos/index.mdx). También sirve para cambiar o quitar el contorno
+exterior de foco: ver la
+[receta de foco](../estilos/seleccion-celda-actual-y-foco.mdx#la-receta-quitar-el-contorno-exterior).
+
+Puede traer varias clases separadas por espacios. Con Vanilla se lee al crear la grilla; con React, el
+prop `className` se puede cambiar en cualquier render.
+
+### `style`
+
+<Signature of="GridOptions.style" />
+
+Estilo en línea de la raíz de la grilla. Acepta cualquier propiedad CSS escrita en camelCase, como
+`{ fontSize: '12px' }`. Con Vanilla se lee al crear la grilla; con React, el prop se puede cambiar.
+
+### `rowClassName`
+
+<Signature of="GridOptions.rowClassName" />
+
+Clase de las filas: un texto, para todas, o una función que recibe la fila y devuelve la clase o
+`undefined`. El aspecto lo define tu CSS. La función se evalúa cuando una fila aparece y cuando
+llamás a [`api.styles.refresh()`](styles.mdx#refresh). Ver
+[Reglas por fila y por celda](../estilos/reglas-condicionales.mdx).
+
+### `rowStyle`
+
+<Signature of="GridOptions.rowStyle" />
+
+Estilo de las filas: un objeto [`GridVisualStyle`](styles.mdx#gridvisualstyle), para todas, o una
+función que recibe la fila. Se evalúa en los mismos momentos que `rowClassName`. Gana sobre el fondo
+de las filas alternadas y pierde frente a un `cellStyle` escrito como función, al puntero y a la
+selección.
+
+### `on`
+
+<Signature of="GridOptions.on" />
+
+Handlers de [eventos](eventos.mdx) que quedan suscritos desde antes de que ocurra el primero. Cada
+entrada equivale a llamar a `api.on(nombre, handler)`. Es la única forma de recibir `ready`.
+
+```ts
+const api = createGrid(contenedor, {
+  dataset,
+  columns,
+  on: {
+    ready: (event) => event.api.selection.select(0),
+    selectionChange: (event) => console.log(event.current.count), // también recibe la selección hecha en ready
+  },
+});
+```
+
+## `Dataset`
+
+<Signature of="Dataset" />
+
+La forma que tienen que tener los datos cuando no son un arreglo: la cantidad de filas y una función
+que devuelve la fila de un índice. La implementa tu aplicación. `getRow` tiene que responder en el
+momento y devolver siempre la misma fila para el mismo índice mientras esos datos estén asignados.
+
+La grilla llama a `getRow` para las filas que muestra; para ordenar, las pide todas. Un arreglo común
+sirve sin envolverlo.
+
+## `DefaultColumnOptions`
+
+<Signature of="DefaultColumnOptions" />
+
+Las propiedades de columna que se pueden compartir con [`defaultColumn`](#defaultcolumn). Cada una
+significa lo mismo que en [`ColumnDefinition`](columndefinition.mdx). En una columna funcional no
+valen `sortable` ni `autoSizeMode`, porque no se ordena ni ajusta su ancho, y `reorderable` sigue
+siendo `false` salvo que su definición diga otra cosa.
+
+## `WheelAccelerationOptions`
+
+<Signature of="WheelAccelerationOptions" />
+
+Se usa en [`wheelAcceleration`](#wheelacceleration). Todos los campos son opcionales.
+
+| Campo | Qué controla | Valor incorporado |
+|---|---|---|
+| `pixelThreshold` | Píxeles de movimiento que equivalen a un paso, en paneles táctiles y ruedas de precisión | 100 |
+| `fastThreshold` | Movimiento en un solo evento a partir del cual se considera un desplazamiento rápido | 300 |
+| `fastMultiplier` | Por cuánto se multiplican los pasos en un desplazamiento rápido | 1, sin aceleración |
+| `maxRowsPerEvent` | Máximo de filas que puede avanzar un solo evento | 50 |
+
+## `TouchOptions`
+
+<Signature of="TouchOptions" />
+
+Se usa en [`touch`](#touch). Todos los campos son opcionales.
+
+| Campo | Qué controla | Valor incorporado |
+|---|---|---|
+| `pixelThreshold` | Píxeles de arrastre que equivalen a un paso | 40 |
+| `rowsPerStep` | Filas que avanza cada paso | 1 |
+| `activationThreshold` | Píxeles que hay que mover el dedo para que cuente como arrastre y no como un toque | 8 |

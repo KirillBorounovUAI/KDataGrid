@@ -1,0 +1,22 @@
+/* Panel de mediciones de la demo de rendimiento. No es parte de la grilla. */
+.performance-panel {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px 20px;
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid light-dark(#eaecf0, #2c3036);
+  font-size: 13px;
+}
+
+.performance-panel dt {
+  color: light-dark(#475467, #a0a8b4);
+}
+
+.performance-panel dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  /* Los números ocupan el mismo ancho: el valor no baila mientras cambia. */
+  font-variant-numeric: tabular-nums;
+}

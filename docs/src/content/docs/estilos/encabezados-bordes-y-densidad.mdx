@@ -1,0 +1,100 @@
+---
+title: Encabezados, bordes y densidad
+description: Personalizar los encabezados, la separación entre celdas, los bordes y la densidad de una grilla de KDataGrid con CSS, y ver cómo cambian las alturas cuando el texto largo tiene menos lugar.
+sidebar:
+  label: 2. Encabezados, bordes y densidad
+  order: 2
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que la grilla tenga encabezados en mayúsculas, sólo líneas horizontales o filas más apretadas,
+escribí reglas CSS sobre las clases de sus partes. En el ejemplo podés cambiar la densidad y el ancho
+disponible mientras mirás qué pasa con las descripciones largas.
+
+<Example id="densidad-vanilla" />
+
+## Las partes que podés nombrar en tu CSS
+
+| Clase | Parte de la grilla |
+|---|---|
+| `.kdg-root` | La grilla completa. Acá quedan tu `className` y el foco del teclado. |
+| `.kdg-header-cell` | Cada encabezado de columna. |
+| `.kdg-resize-handle` | La franja que se arrastra para cambiar el ancho de una columna, sobre el borde derecho de su encabezado. |
+| `.kdg-sort-glyph` | El indicador de orden de un encabezado. |
+| `.kdg-header-spacer` | El hueco del encabezado que queda sobre la barra de desplazamiento vertical. |
+| `.kdg-row` | Cada fila. |
+| `.kdg-cell` | Cada celda. |
+| `.kdg-row-selected`, `.kdg-row-current`, `.kdg-cell-current` | Fila seleccionada, fila de la celda actual y celda actual. |
+| `.kdg-vscrollbar-track` | La pista de la barra de desplazamiento vertical. |
+| `.kdg-selection-checkbox` | La casilla de la [columna de checkbox](../extensiones/columna-de-checkbox.mdx), en el encabezado y en cada fila. |
+
+Estos nombres se mantienen entre versiones compatibles, igual que las
+[doce variables de color](index.mdx#el-css-del-tema). El pulgar de la barra de
+desplazamiento vertical no tiene una clase para tu CSS: su color se cambia con
+`--kdg-scrollbar-thumb-color` y `--kdg-scrollbar-thumb-hover-color`.
+
+## Encabezados y separación
+
+Con la clase `tabla-densidad` en `className`, estas reglas cambian la tipografía de los encabezados,
+quitan las líneas verticales y marcan más la línea entre filas:
+
+<Source file="styles/density.css" region="surface" title="density.css · encabezados y bordes" />
+
+## El borde que se arrastra para cambiar el ancho
+
+El ancho de una columna se cambia arrastrando el borde derecho de su encabezado. La zona que responde
+es `.kdg-resize-handle`: una franja angosta sobre ese borde, donde el puntero pasa a ser el de cambiar
+el ancho. En reposo la franja no dibuja nada: lo que se ve es la línea vertical del encabezado. Con el
+puntero encima, la grilla resalta el borde con el color de acento (`--kdg-current-accent-color`), y
+lo deja resaltado mientras se arrastra, aunque el puntero se aleje del encabezado.
+
+Las columnas que no se pueden redimensionar (`resizable: false`) y las que ocupan el ancho que sobra
+(`autoSizeMode: 'fill'`) no tienen franja.
+
+### Mostrar dónde agarrar la columna
+
+Si tu CSS quita la línea, como acá, en reposo no queda ninguna señal de dónde agarrar. Ponele a la
+franja un fondo centrado que dibuje una línea corta:
+
+<Source file="styles/density.css" region="resize" title="density.css · marca en reposo" />
+
+El fondo se centra solo, sin que tengas que conocer el ancho de la franja. Al apuntar o arrastrar, el
+resaltado de la grilla se dibuja encima.
+
+### Cambiar u ocultar el resaltado
+
+Para que el resaltado tenga otro color, declará `--kdg-current-accent-color` sobre la franja. Con
+`transparent` deja de verse. Como la declaración vale sólo para la franja, el contorno de foco y el
+de la celda actual conservan su color:
+
+<Source file="styles/density.css" region="signal" title="density.css · resaltado del borde" />
+
+En el ejemplo, elegí **Color propio** u **Oculto** en «Resaltado al cambiar un ancho». En los dos
+casos el borde se sigue pudiendo arrastrar, y el doble clic sigue ajustando la columna a su
+contenido.
+
+## Densidad
+
+La altura de una fila no se configura con un número: sale de su contenido y del relleno de sus
+celdas. Para una grilla más compacta o más aireada, cambiá el relleno. Acá la clase de densidad está
+en un elemento que contiene a la grilla, así que se puede cambiar en el momento, también con Vanilla:
+
+<Source file="styles/density.css" region="density" title="density.css · densidad" />
+
+La altura mínima de una fila se fija al crear la grilla, con
+[`minRowHeight`](../referencia/creategrid.mdx#minrowheight). Vale 24 px si no la indicás.
+
+## Texto largo y alturas
+
+La columna Descripción parte el texto en líneas y ocupa el ancho que sobra (`autoSizeMode: 'fill'`).
+Al achicar el contenedor, tiene menos lugar: el mismo texto ocupa más líneas y esas filas crecen. La
+grilla vuelve a completar el área visible sin cambiar la primera fila. Para que una columna no parta
+el texto y lo corte con puntos suspensivos, usá `wrapMode: 'none'`.
+
+<Source file="styles/density-vanilla.ts" region="controls" title="density-vanilla.ts · controles" />
+
+## Siguiente paso
+
+[Reglas por fila y por celda](reglas-condicionales.mdx).

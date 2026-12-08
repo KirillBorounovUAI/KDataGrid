@@ -1,0 +1,51 @@
+---
+/**
+ * Índice de ejemplos: sólo enlaces y metadatos del catálogo. No importa ni
+ * monta ningún ejemplo. Una tarea con dos integraciones se lista una vez, con
+ * un enlace por integración.
+ */
+import { EXAMPLES, INTEGRATION_LABEL, TASKS, variantsOf } from '../examples/catalog';
+---
+
+<div class="kdg-gallery not-content">
+  {
+    TASKS.map((task) => {
+      const items = EXAMPLES.filter((example) => example.task === task.id && (!example.pair || example.integration === 'vanilla'));
+      if (items.length === 0) return null;
+      return (
+        <section class="kdg-gallery-group" aria-labelledby={`tarea-${task.id}`}>
+          <h2 id={`tarea-${task.id}`}>{task.title}</h2>
+          <p>{task.description}</p>
+          <ul>
+            {items.map((example) => {
+              const variants = variantsOf(example);
+              return (
+                <li class="kdg-gallery-item">
+                  <strong class="kdg-gallery-title">{example.title}</strong>
+                  <span class="kdg-gallery-summary">{example.summary}</span>
+                  <span class="kdg-gallery-links">
+                    {variants.map((variant, index) => (
+                      <>
+                        {index > 0 && ' · '}
+                        <a href={`/sandbox/${variant.id}/`}>
+                          Abrir con {INTEGRATION_LABEL[variant.integration]}
+                        </a>
+                      </>
+                    ))}
+                    {variants.length === 1 && <span class="kdg-gallery-only"> (sólo {INTEGRATION_LABEL[example.integration]})</span>}
+                    {example.guide !== undefined && (
+                      <>
+                        {' · '}
+                        <a href={`/${example.guide}/`}>Guía</a>
+                      </>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    })
+  }
+</div>

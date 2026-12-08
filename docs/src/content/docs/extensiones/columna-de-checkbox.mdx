@@ -1,0 +1,69 @@
+---
+title: La columna de checkbox
+description: Agregar la columna de checkbox de KDataGrid con createSelectionCheckboxColumn, operarla con el puntero y el teclado y cambiar el aspecto de las casillas con checkboxView sin cambiar cómo se selecciona.
+sidebar:
+  label: Columna de checkbox
+  order: 3
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que el usuario marque filas con una casilla, agregá la columna que devuelve
+[`createSelectionCheckboxColumn()`](../referencia/extensiones.mdx#createselectioncheckboxcolumn). Es
+una columna funcional como la del [tutorial](crear-una-extension.mdx), ya hecha.
+
+<Example id="vanilla-selection" />
+
+## Agregarla
+
+Va en el arreglo `columns`, en la posición que quieras:
+
+<Source file="demos/selection/selection-vanilla.ts" region="create" title="selection-vanilla.ts · crear la grilla" />
+
+No guarda una selección propia: usa la de la grilla. Por eso una fila marcada con la casilla es la
+misma que devuelve `api.selection`, y seleccionar con un clic o con la API tilda la casilla.
+
+## Con el puntero y con el teclado
+
+- Un clic en una casilla marca o desmarca esa fila sin tocar las demás, y lleva la celda actual a esa
+  celda. Con Shift, marca desde la última fila elegida hasta esa.
+- La casilla del encabezado selecciona todas las filas o limpia la selección. Queda en un estado
+  intermedio cuando hay algunas filas seleccionadas.
+- Con la celda actual en la columna de casillas, Space hace lo mismo que un clic y Shift+Space, lo
+  mismo que Shift+clic.
+- Con `multiSelect: false` no hay casilla en el encabezado, y la casilla de una fila la selecciona
+  sola o la desmarca.
+
+Las opciones de `createSelectionCheckboxColumn` permiten cambiar el texto del encabezado, el ancho y
+los estilos de la columna.
+
+## Otro aspecto para las casillas
+
+`checkboxView` reemplaza el control que se dibuja, sin cambiar qué hace. En la demo, activá
+«Interruptores en lugar de casillas». Una vista es un objeto con `create`, que recibe el elemento
+donde dibujar y las acciones disponibles, y devuelve cómo actualizarla y cómo retirarla:
+
+<Source file="demos/selection/switchView.ts" region="row" title="switchView.ts · vista de una fila" />
+
+La vista no sabe qué fila le toca ni decide qué se selecciona. Sólo hace dos cosas: dibuja el estado
+que recibe en `update`, y llama a `actions.activate` cuando el usuario la usa, avisando si tenía Shift
+apretado. Con el teclado no tiene que hacer nada: Space lo procesa la grilla y la vista recibe el
+estado nuevo.
+
+El elemento que recibe el clic lleva el atributo `data-kdg-extension-interactive`. Sin ese atributo,
+la grilla trata el clic como un clic común sobre la fila, la selecciona, y la casilla no cambia como
+se espera.
+
+La vista del encabezado recibe uno de tres estados: todas, algunas o ninguna.
+
+<Source file="demos/selection/switchView.ts" region="header" title="switchView.ts · vista del encabezado" />
+
+El aspecto del interruptor es CSS de la aplicación, a partir de `aria-checked`.
+
+## Siguiente paso
+
+- [Seleccionar filas](../guias/seleccion.mdx): qué hace cada clic y cada tecla, y cómo leer la
+  selección.
+- Referencia: [`SelectionCheckboxColumnOptions`](../referencia/extensiones.mdx#selectioncheckboxcolumnoptions) ·
+  [`RowCheckboxViewFactory`](../referencia/extensiones.mdx#rowcheckboxviewfactory).

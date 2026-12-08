@@ -1,0 +1,11 @@
+node_modules/
+dist/
+!/dist/
+/dist/*
+!/dist/kdatagrid-core-*.tgz
+!/dist/kdatagrid-react-*.tgz
+.vite/
+*.log
+.DS_Store
+.claude/
+.astro/

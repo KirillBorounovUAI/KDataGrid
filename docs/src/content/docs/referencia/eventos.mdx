@@ -1,0 +1,411 @@
+---
+title: Eventos
+description: Los eventos de KDataGrid, click, doubleClick, contextMenu, keyDown, selectionChange, currentCellChange, sortChange, firstVisibleRowChange, columnWidthChange, columnResizeEnd, columnOrderChange, columnVisibilityChange, datasetChange, ready y destroy, con qué los dispara, cuándo llegan y qué datos trae cada uno.
+sidebar:
+  order: 12
+---
+
+import Signature from '../../../components/Signature.astro';
+
+Con Vanilla, un evento se escucha con [`api.on(nombre, handler)`](gridapi.mdx#on) o con la opción
+[`on`](creategrid.mdx#on) de `createGrid`. Con React, con el prop `on<Evento>`: `selectionChange` es
+`onSelectionChange`. El handler recibe un objeto con los datos del evento y con `api`, la grilla que
+lo emitió.
+
+Hay tres clases:
+
+- **De entrada** (`click`, `doubleClick`, `contextMenu`, `keyDown`): llegan **antes** de que la grilla
+  actúe, y se puede evitar esa acción.
+- **Avisos de cambio** (`selectionChange` y los demás terminados en `Change`, más `columnResizeEnd`):
+  llegan **después** del cambio y traen el valor anterior, el nuevo y la causa.
+- **De vida de la grilla**: `ready` y `destroy`.
+
+Un cambio que deja todo como estaba no emite su evento. Si un handler usa la API, el cambio vale en
+el momento y su aviso llega después de los que ya estaban en camino. Guía:
+[Operar la grilla y reaccionar a sus eventos](../guias/api-y-eventos.mdx).
+
+## `GridEventMap`
+
+<Signature of="GridEventMap" />
+
+La lista de eventos: cada nombre con el tipo del dato que recibe su handler.
+
+### `click`
+
+<Signature of="GridEventMap.click" />
+
+**Lo dispara** un clic en una celda, una fila, un encabezado o el resto de la grilla. **Llega** antes
+de que la grilla actúe: seleccionar la fila, ordenar por la columna, mover la celda actual. **Trae**
+`target`, que dice dónde fue el clic ([`GridPointerTarget`](#gridpointertarget)), y `nativeEvent`.
+`preventGridDefault()` evita la acción de la grilla.
+
+```ts
+api.on('click', (event) => {
+  if (event.target.kind === 'cell' && event.target.columnIndex === 0) {
+    event.preventGridDefault(); // un clic en la primera columna no selecciona la fila
+    abrirDetalle(event.target.sourceIndex);
+  }
+});
+```
+
+### `doubleClick`
+
+<Signature of="GridEventMap.doubleClick" />
+
+**Lo dispara** un doble clic. **Llega** antes de la acción de la grilla y **trae** los mismos datos
+que `click`. Sirve para abrir un detalle o empezar una edición propia sobre la fila de
+`event.target`.
+
+### `contextMenu`
+
+<Signature of="GridEventMap.contextMenu" />
+
+**Lo dispara** el clic derecho sobre la grilla. **Trae** `target` y
+`nativeEvent`. Para mostrar un menú propio, llamá a `nativeEvent.preventDefault()`, que evita el menú
+del navegador, y usá `nativeEvent.clientX` y `clientY` para ubicarlo.
+
+```ts
+api.on('contextMenu', (event) => {
+  if (event.target.kind !== 'columnHeader') return;
+  event.nativeEvent.preventDefault();
+  abrirMenuDeColumna(event.nativeEvent.clientX, event.nativeEvent.clientY, event.target.columnIndex);
+});
+```
+
+### `keyDown`
+
+<Signature of="GridEventMap.keyDown" />
+
+**Lo dispara** una tecla con el foco en la grilla. **Llega** antes de que la grilla la procese.
+**Trae** `currentCell`, la celda actual en ese momento, y `nativeEvent`, de donde se leen la tecla y
+los modificadores. Sirve para atajos propios: `preventGridDefault()` evita lo que la grilla iba a
+hacer con esa tecla.
+
+```ts
+api.on('keyDown', (event) => {
+  if (event.nativeEvent.key === 'Delete') {
+    event.preventGridDefault();
+    borrar(Array.from(api.selection.getSnapshot().sourceIndices()));
+  }
+});
+```
+
+### `selectionChange`
+
+<Signature of="GridEventMap.selectionChange" />
+
+**Lo dispara** cualquier cambio en las filas seleccionadas: un clic, el teclado, una casilla, la API o
+un reemplazo de datos. **Trae** `previous` y `current`, dos
+[`SelectionSnapshot`](selection.mdx#selectionsnapshot), y `reason`. Ordenar no lo dispara, porque las
+filas seleccionadas son las mismas.
+
+```ts
+api.on('selectionChange', (event) => {
+  botonBorrar.disabled = event.current.count === 0;
+});
+```
+
+### `currentCellChange`
+
+<Signature of="GridEventMap.currentCellChange" />
+
+**Lo dispara** que la celda actual pase a ser otra celda, o que deje de haber una. **Trae** `previous`
+y `current`, cada uno un [`CellRef`](data.mdx#cellref) o `null`, y `reason`. Ordenar no lo dispara:
+la celda actual es la misma, en otra posición. Sirve para mostrar el detalle de la fila actual.
+
+### `sortChange`
+
+<Signature of="GridEventMap.sortChange" />
+
+**Lo dispara** un cambio en el orden de las filas, por un clic en un encabezado o por
+`api.sorting`. **Trae** `previous` y `current`, dos [`SortModel`](sorting.mdx#sortmodel), y `reason`.
+Sirve para guardar el orden elegido o para actualizar un indicador propio.
+
+### `firstVisibleRowChange`
+
+<Signature of="GridEventMap.firstVisibleRowChange" />
+
+**Lo dispara** que cambie la fila que está arriba en el área visible: al desplazar, al ordenar o al
+cambiar alturas. **Trae** `previous` y `current`, cada uno un
+[`VisibleRowRef`](viewport.mdx#visiblerowref) o `null` si no hay filas a la vista, y `reason`. Sirve
+para recordar por dónde iba leyendo el usuario.
+
+```ts
+api.on('firstVisibleRowChange', (event) => {
+  if (event.reason !== 'api') guardarPosicion(event.current?.sourceIndex);
+});
+```
+
+### `columnWidthChange`
+
+<Signature of="GridEventMap.columnWidthChange" />
+
+**Lo dispara** un cambio en el ancho de una columna. Mientras el usuario arrastra el borde de un
+encabezado llega una vez por cada cambio. **Trae** `columnIndex`, el ancho anterior en `previous`, el
+nuevo en `current` y `reason`. Para guardar el ancho final de un arrastre conviene `columnResizeEnd`.
+
+### `columnResizeEnd`
+
+<Signature of="GridEventMap.columnResizeEnd" />
+
+**Lo dispara** que el usuario termine de cambiar un ancho con el puntero: al soltar el borde de un
+encabezado o con el doble clic que lo ajusta al contenido. **Llega** una vez por gesto. **Trae**
+`columnIndex`, `initialWidth` y `finalWidth`. No trae `reason`: siempre lo causa el usuario.
+
+Si el arrastre se interrumpe sin soltar, el aviso llega igual, con el último ancho que quedó
+aplicado. Pasa cuando tu código oculta la columna mientras el usuario la arrastra, y entonces llega
+en ese momento, sin esperar a que suelte. También cuando el navegador cancela el gesto, por ejemplo
+porque el sistema toma el control de un toque.
+
+```ts
+api.on('columnResizeEnd', (event) => guardarAncho(event.columnIndex, event.finalWidth));
+```
+
+### `columnOrderChange`
+
+<Signature of="GridEventMap.columnOrderChange" />
+
+**Lo dispara** un cambio en el orden de las columnas, por un arrastre o por `api.columns`. **Trae**
+`previous` y `current`, dos listas con el `columnIndex` de todas las columnas, con las ocultas en su
+lugar, y `reason`.
+
+### `columnVisibilityChange`
+
+<Signature of="GridEventMap.columnVisibilityChange" />
+
+**Lo dispara** que una columna se oculte o se muestre. **Trae** `columnIndex`, `previous` y `current`
+como `true` o `false`, y `reason`. Sirve para mantener al día un selector de columnas.
+
+```ts
+api.on('columnVisibilityChange', (event) => {
+  casillas[event.columnIndex].checked = event.current;
+});
+```
+
+### `datasetChange`
+
+<Signature of="GridEventMap.datasetChange" />
+
+**Lo dispara** un reemplazo de los datos, con `api.data.setDataset` o con otro arreglo en el prop
+`dataset` de React. **Llega** antes que los avisos de lo que el reemplazo cambia: selección vacía, sin
+orden, primera fila. **Trae** los datos anteriores en `previous` y los nuevos en `current`, cada uno
+un [`Dataset`](creategrid.mdx#dataset). Sirve para restaurar una selección sobre los datos nuevos
+([receta](../extensiones/seleccion-por-codigo.mdx#cuando-otro-código-reemplaza-los-datos)).
+
+### `ready`
+
+<Signature of="GridEventMap.ready" />
+
+**Lo dispara** el final de la creación de la grilla. **Llega** una vez, antes de que `createGrid`
+vuelva; por eso sólo lo recibe un handler declarado en la opción [`on`](creategrid.mdx#on), o el prop
+`onReady` en React. **Trae** `api`. Sirve para dejar la grilla en un estado inicial, como una fila
+seleccionada.
+
+### `destroy`
+
+<Signature of="GridEventMap.destroy" />
+
+**Lo dispara** la liberación de la grilla, con `api.destroy()` o al desmontar `<KDataGrid>`. **Llega**
+una vez, cuando la grilla todavía se puede consultar. **Trae** `api`. Sirve para liberar lo que tu
+código creó para esa grilla, como un temporizador.
+
+## `GridEventName`
+
+<Signature of="GridEventName" />
+
+El nombre de un evento. Sirve para tipar una función que recibe cualquier nombre de evento, como un
+registro que se suscribe a varios.
+
+## `GridEventHandler`
+
+<Signature of="GridEventHandler" />
+
+El tipo de un handler: recibe el tipo de las filas y el nombre del evento. Sirve para declarar un
+handler fuera del lugar donde se suscribe.
+
+```ts
+const alSeleccionar: GridEventHandler<Producto, 'selectionChange'> = (event) => console.log(event.current.count);
+```
+
+## `GridEventHandlers`
+
+<Signature of="GridEventHandlers" />
+
+Un objeto con un handler opcional por evento. Es el tipo de la opción [`on`](creategrid.mdx#on) de
+`createGrid`.
+
+## `GridInputEvent`
+
+<Signature of="GridInputEvent" />
+
+Lo que tienen en común los eventos de entrada.
+
+| Miembro | Qué es |
+|---|---|
+| `api` | La grilla que emitió el evento. |
+| `nativeEvent` | El evento del navegador. `nativeEvent.preventDefault()` evita lo que iba a hacer el navegador. |
+| `preventGridDefault()` | Evita lo que iba a hacer la grilla. Hay que llamarla dentro del handler, no más tarde. |
+
+Las dos cancelaciones son independientes: se puede evitar una, la otra o las dos.
+
+## `GridPointerEvent`
+
+<Signature of="GridPointerEvent" />
+
+El dato de `click`, `doubleClick` y `contextMenu`. Suma `target` a lo de
+[`GridInputEvent`](#gridinputevent): dónde ocurrió, como un
+[`GridPointerTarget`](#gridpointertarget).
+
+## `GridKeyEvent`
+
+<Signature of="GridKeyEvent" />
+
+El dato de `keyDown`. Suma `currentCell` a lo de [`GridInputEvent`](#gridinputevent): la celda actual
+cuando se apretó la tecla, o `null`. La tecla se lee de `nativeEvent.key`.
+
+## `GridPointerTarget`
+
+<Signature of="GridPointerTarget" />
+
+Dónde ocurrió un clic. Se distingue por `kind`:
+
+| `kind` | Dónde fue | Datos |
+|---|---|---|
+| `'cell'` | En una celda | `sourceIndex` y `columnIndex` |
+| `'row'` | En una fila, sin caer en una celda | `sourceIndex` |
+| `'columnHeader'` | En un encabezado | `columnIndex` |
+| `'grid'` | En el resto de la grilla | Ninguno |
+
+## `CellTarget`
+
+<Signature of="CellTarget" />
+
+Un clic en una celda: trae el índice de origen de la fila y el `columnIndex` de la columna. Con esos
+dos datos se puede leer el valor con [`api.data.getValue`](data.mdx#getvalue).
+
+## `RowTarget`
+
+<Signature of="RowTarget" />
+
+Un clic sobre una fila que no cae en ninguna de sus celdas. Trae el índice de origen de la fila, que
+alcanza para seleccionarla o abrir su detalle.
+
+## `ColumnHeaderTarget`
+
+<Signature of="ColumnHeaderTarget" />
+
+Un clic en el encabezado de una columna. Trae su `columnIndex`, que sirve para ordenar por esa columna
+u ocultarla desde un menú.
+
+## `GridTarget`
+
+<Signature of="GridTarget" />
+
+Un clic en una parte de la grilla que no es una fila ni un encabezado, como el espacio vacío debajo de
+la última fila. No trae más datos.
+
+## `ChangeEvent`
+
+<Signature of="ChangeEvent" />
+
+Lo que tienen en común los avisos de cambio.
+
+| Miembro | Qué es |
+|---|---|
+| `api` | La grilla que emitió el evento. |
+| `previous` | El valor antes del cambio. Dentro de un `batch`, el que había antes del grupo. |
+| `current` | El valor después del cambio. |
+| `reason` | Quién lo causó: ver [`ChangeReason`](#changereason). |
+
+## `ChangeReason`
+
+<Signature of="ChangeReason" />
+
+Quién causó un cambio.
+
+| Valor | Quiere decir |
+|---|---|
+| `'pointer'`, `'keyboard'`, `'wheel'`, `'touch'` | El usuario, con el puntero, el teclado, la rueda o un gesto táctil. |
+| `'checkbox'` | El usuario, con una casilla de la columna de checkbox. |
+| `'extension'` | Una columna funcional propia. |
+| `'api'` | Tu código, con una operación de `GridApi`. |
+| `'sort'` | Consecuencia de ordenar. |
+| `'dataset'` | Consecuencia de reemplazar los datos. |
+| `'columns'` | Consecuencia de un cambio en las columnas. Por ejemplo, la celda actual que se mueve porque se ocultó su columna. |
+| `'layout'` | Consecuencia de un cambio de tamaño. Por ejemplo, la primera fila que se reacomoda porque la grilla creció. |
+| `'filter'` | No se emite en esta versión. |
+
+Cuando un aviso reúne varios cambios, como dentro de un `batch`, `reason` es la causa del último que
+tuvo efecto.
+
+## `SelectionChangeEvent`
+
+<Signature of="SelectionChangeEvent" />
+
+El dato de [`selectionChange`](#selectionchange): un [`ChangeEvent`](#changeevent) cuyos `previous` y
+`current` son copias de la selección.
+
+## `CurrentCellChangeEvent`
+
+<Signature of="CurrentCellChangeEvent" />
+
+El dato de [`currentCellChange`](#currentcellchange): un [`ChangeEvent`](#changeevent) cuyos
+`previous` y `current` son una celda o `null`.
+
+## `SortChangeEvent`
+
+<Signature of="SortChangeEvent" />
+
+El dato de [`sortChange`](#sortchange): un [`ChangeEvent`](#changeevent) cuyos `previous` y `current`
+son listas de criterios de orden.
+
+## `FirstVisibleRowChangeEvent`
+
+<Signature of="FirstVisibleRowChangeEvent" />
+
+El dato de [`firstVisibleRowChange`](#firstvisiblerowchange): un [`ChangeEvent`](#changeevent) cuyos
+`previous` y `current` son la fila de arriba, o `null` si no hay filas a la vista.
+
+## `ColumnWidthChangeEvent`
+
+<Signature of="ColumnWidthChangeEvent" />
+
+El dato de [`columnWidthChange`](#columnwidthchange): un [`ChangeEvent`](#changeevent) con anchos en
+píxeles, más el `columnIndex` de la columna.
+
+## `ColumnResizeEndEvent`
+
+<Signature of="ColumnResizeEndEvent" />
+
+El dato de [`columnResizeEnd`](#columnresizeend). `initialWidth` es el ancho al empezar el gesto y
+`finalWidth`, el último que aplicó. Si un handler tuyo cambió el ancho mientras tanto, el ancho real
+se consulta con [`columns.getWidth`](columns.mdx#getwidth).
+
+## `ColumnOrderChangeEvent`
+
+<Signature of="ColumnOrderChangeEvent" />
+
+El dato de [`columnOrderChange`](#columnorderchange): un [`ChangeEvent`](#changeevent) cuyos
+`previous` y `current` son el orden completo de las columnas.
+
+## `ColumnVisibilityChangeEvent`
+
+<Signature of="ColumnVisibilityChangeEvent" />
+
+El dato de [`columnVisibilityChange`](#columnvisibilitychange): un [`ChangeEvent`](#changeevent) con
+`true` o `false`, más el `columnIndex` de la columna.
+
+## `DatasetChangeEvent`
+
+<Signature of="DatasetChangeEvent" />
+
+El dato de [`datasetChange`](#datasetchange): un [`ChangeEvent`](#changeevent) cuyos `previous` y
+`current` son los datos anteriores y los nuevos. Pueden ser el mismo objeto, si se volvieron a asignar
+los mismos datos.
+
+## `GridLifecycleEvent`
+
+<Signature of="GridLifecycleEvent" />
+
+El dato de [`ready`](#ready) y de [`destroy`](#destroy): trae sólo `api`, la grilla que se creó o que
+se está liberando.

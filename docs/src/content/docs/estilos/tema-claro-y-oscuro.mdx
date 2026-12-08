@@ -1,0 +1,263 @@
+---
+title: Tema claro y tema oscuro
+description: Hacer que KDataGrid acompañe el tema claro u oscuro de tu aplicación, tenga un selector propio, siga al sistema operativo o use un solo tema, declarando color-scheme en la página, y darle otros colores con las doce variables, los colores de la aplicación, reglas y temas con sus dos versiones.
+sidebar:
+  label: 6. Tema claro y tema oscuro
+  order: 6
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+La grilla usa colores claros u oscuros según el esquema de color de la página donde está. Ese esquema
+se declara en CSS, con la propiedad `color-scheme`: si tu página ya la declara para su tema claro y
+oscuro, la grilla la acompaña sin hacer nada más. No tiene una opción de tema y no hay que avisarle
+nada: cambiar de tema no la crea de nuevo ni toca su selección.
+
+<Example id="claro-oscuro-vanilla" />
+
+El ejemplo es una aplicación chica con su propio selector de tema. Las dos grillas lo siguen: la
+primera no tiene clase de tema y la segunda usa los colores de la aplicación.
+
+## Declará en tu CSS qué esquema usa la página
+
+`color-scheme` es la propiedad CSS con la que una página dice si se ve clara u oscura. Se hereda, así
+que alcanza con declararla una vez, para `<html>`. La grilla usa el esquema que le llega:
+
+| Qué declara la página | Cómo se ve la grilla |
+|---|---|
+| Nada | Clara, también con el sistema operativo en oscuro |
+| `color-scheme: light dark` | Como el sistema operativo |
+| `color-scheme: light` o `dark` | Siempre clara, o siempre oscura |
+| `light` o `dark` según el selector de tema de la aplicación | Como el selector |
+
+Elegí el caso de tu aplicación:
+
+```css
+/* Sigue al sistema operativo. */
+:root {
+  color-scheme: light dark;
+}
+```
+
+```css
+/* Tiene un selector de tema que escribe un atributo o una clase en <html>.
+   Usá tu selector: [data-theme='dark'], .dark, .tema-oscuro... */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+```
+
+```css
+/* Tiene un solo tema. */
+:root {
+  color-scheme: light; /* o dark */
+}
+```
+
+Poné la declaración en **una hoja de estilos de tu aplicación**, la que importás junto con el resto
+de tu CSS, y no con JavaScript ni en un atributo `style`. Para la grilla sin tema da lo mismo, pero
+un tema con clase o tu propio CSS [pueden necesitarla ahí](#si-tu-herramienta-de-build-reescribe-light-dark).
+Para cambiar de esquema, cambiá una clase o un atributo y dejá que la regla CSS haga el resto.
+
+Si usás una biblioteca de componentes o de estilos con modo oscuro, revisá si su CSS ya declara
+`color-scheme`: en ese caso no hay nada que hacer.
+
+La misma propiedad cambia las partes de la grilla que dibuja el navegador: las casillas de la
+[columna de checkbox](../extensiones/columna-de-checkbox.mdx) y la barra de desplazamiento
+horizontal.
+
+Este manual hace exactamente esto: declara `color-scheme` según el tema que elegís arriba a la
+derecha. Por eso las grillas de todos los ejemplos cambian con ese selector sin que su código lo
+mencione.
+
+## Otros colores
+
+Los colores de la grilla son [doce variables CSS](index.mdx#el-css-del-tema). La grilla no las
+declara: las lee, y si no están usa sus colores predeterminados. Por eso podés declararlas donde te
+quede cómodo, y valen para todas las grillas que estén adentro:
+
+```css
+/* Para todas las grillas de la aplicación. */
+:root {
+  --kdg-current-accent-color: light-dark(#0e7490, #67e8f9);
+}
+
+/* Para las grillas de una parte de la página. */
+.panel-de-ventas {
+  --kdg-header-bg-color: light-dark(#eef6ff, #172554);
+}
+
+/* Para las grillas que reciben esta clase en `className`. */
+.grilla-compacta {
+  --kdg-row-alternate-bg: transparent;
+}
+```
+
+`light-dark(claro, oscuro)` es una función de CSS que elige el primer valor o el segundo según
+`color-scheme`: con ella, un color que definís vos también tiene sus dos versiones. Las variables que
+no declarás siguen con el color predeterminado del esquema.
+
+Como la grilla no declara las variables, en tu propio CSS `var(--kdg-current-accent-color)` sólo
+tiene valor si vos la declaraste. Si querés usar ahí un color de la grilla, declaralo o dale un valor
+de reserva: `var(--kdg-current-accent-color, #2563eb)`.
+
+## Si tu aplicación ya tiene sus colores
+
+Cuando tu aplicación ya tiene variables de color que cambian con el tema, no hace falta repetir los
+colores: apuntá cada variable de la grilla a una tuya. La grilla cambia cuando cambian ellas, sea cual
+sea el mecanismo que las cambia.
+
+En el ejemplo, la aplicación define sus colores así:
+
+<Source file="styles/color-scheme.css" region="tokens" title="color-scheme.css · colores de la aplicación" />
+
+Y la segunda grilla los usa con una clase que va en `className`:
+
+<Source file="styles/color-scheme.css" region="grid-tokens" title="color-scheme.css · la grilla con esos colores" />
+
+`color-mix()` deriva un color de otros dos: acá, el fondo de la selección es el color de acento
+mezclado con el de la superficie, y sigue a los dos.
+
+## El selector de tema no llama a la grilla
+
+El selector de la aplicación sólo cambia un atributo. Con Vanilla:
+
+<Source file="styles/color-scheme-vanilla.ts" region="switch" title="Vanilla" />
+
+Con React:
+
+<Source file="styles/ColorSchemeReact.tsx" region="switch" title="React" />
+
+El CSS traduce ese atributo a un esquema de color:
+
+<Source file="styles/color-scheme.css" region="scheme" title="color-scheme.css · del selector al esquema" />
+
+Las grillas se crean sin ninguna opción de tema:
+
+<Source file="styles/color-scheme-vanilla.ts" region="grids" title="Vanilla" />
+
+Cambiar de tema es trabajo del navegador. La grilla no vuelve a crear filas ni contenido, y conserva
+la selección, la celda actual y la posición. Si guardás la elección del usuario, aplicá el atributo
+antes de que la página se dibuje, para que no se vea un instante con el otro tema.
+
+## Los colores de tus reglas
+
+Un color escrito en una regla, como `rowStyle: () => ({ backgroundColor: '#fff4ed' })`, es el mismo
+en los dos esquemas: un fondo claro pensado para texto oscuro queda ilegible cuando el texto pasa a
+ser claro. En lugar del color, devolvé el nombre de una variable de tu CSS:
+
+<Source file="styles/color-scheme-columns.ts" region="rules" title="color-scheme-columns.ts · reglas" />
+
+Los valores de [`rowStyle`, `cellStyle` y `headerStyle`](../referencia/styles.mdx#gridvisualstyle)
+son texto CSS: aceptan `var(--mi-color)` y también `light-dark(#fff4ed, #3b1d0f)`. Cuando cambia el
+esquema, las filas que están en pantalla toman el color nuevo solas. No hace falta
+`api.styles.refresh()`, porque la regla devuelve lo mismo que antes.
+
+Lo mismo vale para lo demás que agregás a la grilla:
+
+- **Clases de `rowClassName`, `cellClassName` y `headerClassName`**: sus colores están en tu CSS;
+  escribilos con tus variables o con `light-dark()`.
+- **Contenido de un [renderer](../guias/renderers.mdx)**: hereda el color de texto de la celda. Si le
+  ponés colores propios, que salgan de tus variables o de `light-dark()`.
+
+## Un tema con sus dos versiones
+
+Un tema con clase lleva los dos valores de cada color en el mismo lugar. Así el tema se copia a
+cualquier aplicación y usa uno u otro según `color-scheme`:
+
+<Source file="themes/tema-arena.css" region="theme" title="tema-arena.css" />
+
+Un tema puede definir sólo algunas variables: las demás quedan con el color predeterminado del mismo
+esquema.
+
+En [Temas de ejemplo](temas-de-ejemplo.mdx) hay seis temas escritos así, listos para copiar.
+
+## Una grilla o una región con un esquema fijo
+
+`color-scheme` se puede declarar en cualquier elemento, y vale para lo que contiene.
+
+Para una **región** de la página, por ejemplo un panel oscuro dentro de una aplicación clara,
+declaralo en el contenedor. Las grillas de adentro usan ese esquema:
+
+<Source file="styles/theme-gallery.css" region="regions" title="theme-gallery.css · dos regiones" />
+
+Para una **grilla** que es siempre oscura, declaralo en su clase de tema. Como el tema ya decide el
+esquema, puede escribir sus colores sin `light-dark()`:
+
+<Source file="demos/styling/styling.css" region="theme" title="styling.css · tema Noche" />
+
+## Si tu herramienta de build reescribe `light-dark()`
+
+Algunas herramientas de build reescriben `light-dark()` para que funcione en navegadores que no lo
+tienen. Vite 8 lo hace con su configuración inicial al construir para producción. No afecta a los
+colores predeterminados de la grilla, que la grilla trae consigo. Afecta al CSS que pasa por tu
+build: un tema copiado de este manual o tus propias reglas con `light-dark()`.
+
+En una aplicación nueva hecha con la plantilla de Vite, construida:
+
+| Cómo declara `color-scheme` la aplicación | Grilla sin tema | Grilla con el tema Material copiado de [Probar la grilla](/probar/) |
+|---|---|---|
+| No lo declara | Clara | **Queda sin fondo**, con el texto en negro |
+| En una hoja de estilos, con `light dark` | Sigue al sistema operativo | Sigue al sistema operativo |
+| En una hoja de estilos, con un selector de tema | Sigue al selector | Sigue al selector |
+| En un atributo `style` de `<html>` | Sigue esa declaración | Queda sin fondo |
+
+La versión reescrita necesita encontrar la declaración de `color-scheme` en el CSS que pasa por el
+build. Por eso conviene declararla en una hoja de estilos. El problema no se ve mientras desarrollás:
+aparece recién en la aplicación construida.
+
+Hay dos formas de quedar a salvo:
+
+- **Declarar `color-scheme` en una hoja de estilos de la aplicación.** Alcanza.
+- **Pedirle a la herramienta que no reescriba**, si tu aplicación sólo admite navegadores que tienen
+  `light-dark()`. En Vite, con `build.cssTarget`:
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  build: { cssTarget: ['chrome123', 'firefox120', 'safari17.5'] },
+});
+```
+
+## Navegadores sin `light-dark()`
+
+`light-dark()` existe desde Chrome 123, Firefox 120 y Safari 17.5, las versiones de 2024. `color-mix()`
+es anterior: Chrome 111, Firefox 113 y Safari 16.2. En un navegador sin `light-dark()` la grilla
+funciona igual y usa siempre sus colores claros. Si tu aplicación tiene que verse oscura también ahí,
+declará los colores oscuros con el selector de tema de tu aplicación:
+
+<Source file="themes/claro-oscuro-por-selector.css" title="claro-oscuro-por-selector.css" />
+
+Un tema con clase se escribe igual: un bloque con los colores claros (`.mi-tema`) y otro con los
+oscuros (`html[data-theme='dark'] .mi-tema`).
+
+## Qué cambia cada parte
+
+| Parte de la grilla | Qué la cambia |
+|---|---|
+| Fondo, texto, encabezados, bordes, filas alternadas, puntero, selección, celda actual, foco y barra vertical | `color-scheme`, entre el valor claro y el oscuro. Las [doce variables](index.mdx#el-css-del-tema), para otros colores |
+| Casillas de la columna de checkbox y barra de desplazamiento horizontal | `color-scheme`. El color de las casillas marcadas, además, con `accent-color` sobre `.kdg-selection-checkbox` |
+| Colores de `rowStyle`, `cellStyle` y `headerStyle` | Lo que devuelve tu regla: una variable o `light-dark()` |
+| Clases de tus reglas y contenido de tus renderers | Tu CSS |
+
+## Antes de darlo por terminado
+
+Probá las cuatro combinaciones: sistema operativo en claro y en oscuro, con tu aplicación en claro y
+en oscuro. Las que muestran los errores son las dos cruzadas, como **sistema en oscuro con la
+aplicación en claro**: si la página no declara `color-scheme`, o un color tuyo quedó fijo, ahí se nota. En las herramientas del navegador podés cambiar la
+preferencia del sistema sin tocar el sistema operativo.
+
+Probalo también en la **aplicación construida**, no sólo con el servidor de desarrollo.
+
+Si algo no cambia, mirá [Diagnóstico](../diagnostico/sintomas.mdx#la-grilla-queda-clara-en-una-página-oscura).
+
+## Siguiente paso
+
+[Temas de ejemplo](temas-de-ejemplo.mdx).

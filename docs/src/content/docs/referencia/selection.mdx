@@ -1,0 +1,141 @@
+---
+title: api.selection
+description: Consultar y cambiar por programa las filas seleccionadas de KDataGrid con isSelected, getCount, getState, getSnapshot, select, deselect, toggle, selectAll, clear y replace, y los tipos SelectionSnapshot y SelectionState.
+sidebar:
+  order: 6
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.selection` trabaja con las filas seleccionadas. Las nombra siempre por su índice de origen, que
+no cambia al ordenar. Reglas que valen para todas sus operaciones:
+
+- Un índice que no existe en los datos lanza `RangeError`.
+- Devuelven `true` si la selección cambió. Si quedó igual, devuelven `false` y no emiten
+  `selectionChange`.
+- Las que reciben una lista hacen **un** cambio: la grilla se actualiza una vez y emite, como mucho,
+  un evento. Los índices repetidos cuentan una vez.
+- Con [`multiSelect: false`](creategrid.mdx#multiselect), seleccionar una fila reemplaza la selección,
+  y una operación que dejaría más de una fila seleccionada devuelve `false` sin cambiar nada.
+
+Guía: [Seleccionar filas](../guias/seleccion.mdx).
+
+## `GridSelectionApi`
+
+<Signature of="GridSelectionApi" />
+
+La parte de la API que maneja la selección. Se llega a ella con `api.selection`.
+
+### `isSelected`
+
+<Signature of="GridSelectionApi.isSelected" />
+
+Devuelve si la fila con ese índice de origen está seleccionada. La respuesta no cambia al ordenar: la
+fila sigue seleccionada aunque se muestre en otra posición.
+
+### `getCount`
+
+<Signature of="GridSelectionApi.getCount" />
+
+Devuelve cuántas filas hay seleccionadas. No recorre las filas: después de `selectAll()` sobre un
+millón de filas responde igual de rápido.
+
+### `getState`
+
+<Signature of="GridSelectionApi.getState" />
+
+Devuelve si no hay filas seleccionadas, si hay algunas o si están todas: ver
+[`SelectionState`](#selectionstate). Es lo que muestra la casilla del encabezado de la columna de
+checkbox. Sirve para un control propio de «seleccionar todo».
+
+### `getSnapshot`
+
+<Signature of="GridSelectionApi.getSnapshot" />
+
+Devuelve una copia de la selección actual que no cambia aunque la selección cambie después: ver
+[`SelectionSnapshot`](#selectionsnapshot). No recorre las filas. Sirve para saber qué filas hay
+seleccionadas y para volver a esta selección más tarde con [`replace`](#replace), mientras la grilla
+siga con los mismos datos.
+
+### `select`
+
+<Signature of="GridSelectionApi.select" />
+
+Agrega a la selección una fila o una lista de filas. Con `multiSelect: false`, una fila reemplaza la
+selección y una lista con más de una fila no cambia nada.
+
+```ts
+api.selection.select(3);
+api.selection.select([7, 9, 12]);
+```
+
+### `deselect`
+
+<Signature of="GridSelectionApi.deselect" />
+
+Quita de la selección una fila o una lista de filas. Las que no estaban seleccionadas se ignoran.
+
+### `toggle`
+
+<Signature of="GridSelectionApi.toggle" />
+
+Selecciona la fila si no lo estaba, y la quita si lo estaba. Con `multiSelect: false`, al seleccionar
+queda sólo esa fila.
+
+### `selectAll`
+
+<Signature of="GridSelectionApi.selectAll" />
+
+Selecciona todas las filas, sin recorrerlas. Con `multiSelect: false` devuelve `false` y no cambia
+nada.
+
+### `clear`
+
+<Signature of="GridSelectionApi.clear" />
+
+Deja la selección vacía. Devuelve `false` si ya lo estaba; en ese caso no emite `selectionChange`.
+
+### `replace`
+
+<Signature of="GridSelectionApi.replace" />
+
+Cambia la selección entera por otra, en un solo cambio. Acepta dos cosas:
+
+- **Una lista de índices de origen.** Quedan seleccionadas esas filas de los datos actuales. Es la
+  forma de seleccionar filas después de reemplazar los datos, por ejemplo tras buscar sus códigos.
+- **Una copia devuelta por `getSnapshot()`.** Vuelve a esa selección. Vale mientras la grilla siga con
+  los datos que tenía cuando se guardó. Si los datos se reemplazaron, aunque sea asignando otra vez el
+  mismo arreglo, o si la copia es de otra grilla, devuelve `false`, no cambia nada y no emite
+  `selectionChange`. Tiene que ser un objeto devuelto por `getSnapshot()` o recibido en un evento:
+  uno armado a mano con la misma forma también se rechaza.
+
+`false` también puede querer decir que la selección ya era la pedida.
+
+```ts
+const copia = api.selection.getSnapshot();
+api.selection.replace([4]);     // true: ahora sólo la fila 4
+api.selection.replace(copia);   // true: vuelve la selección guardada
+```
+
+## `SelectionSnapshot`
+
+<Signature of="SelectionSnapshot" />
+
+Una copia de la selección en un momento. La devuelve `getSnapshot()` y llega en `previous` y
+`current` de `selectionChange`.
+
+| Miembro | Qué da |
+|---|---|
+| `count` | Cuántas filas tiene. |
+| `isSelected(sourceIndex)` | Si esa fila está en la copia. |
+| `sourceIndices()` | Los índices de origen, uno por uno. Recorrerlos cuesta según la cantidad de filas seleccionadas. |
+
+No hay nada que liberar. Para guardar una selección más allá de un reemplazo de datos, guardá los
+códigos de tus registros o sus índices de origen, no la copia.
+
+## `SelectionState`
+
+<Signature of="SelectionState" />
+
+Lo que devuelve [`getState`](#getstate): `'none'` si no hay filas seleccionadas, `'partial'` si hay
+algunas y `'all'` si están todas. Sin filas es `'none'`.

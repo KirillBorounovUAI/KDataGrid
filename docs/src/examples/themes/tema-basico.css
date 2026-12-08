@@ -1,0 +1,28 @@
+/* Tema básico: sólo colores. Define las doce variables de la grilla, cada una
+   con su valor claro y su valor oscuro, y nada más. Es el punto de partida
+   para un tema propio: copialo, cambiá el nombre de la clase y los colores.
+
+   La clase va en `className`. El tema usa el valor claro o el oscuro según
+   `color-scheme`, la propiedad CSS que dice qué esquema usa esa parte de la
+   página. Tu aplicación tiene que declararla en una hoja de estilos, por
+   ejemplo `:root { color-scheme: light dark; }`. */
+.kdg-root.tema-basico {
+  /* Fondo y texto */
+  --kdg-bg-color: light-dark(#ffffff, #1b1f24);
+  --kdg-fg-color: light-dark(#1f2933, #e4e7eb);
+  /* Encabezados */
+  --kdg-header-bg-color: light-dark(#e9edf2, #262c33);
+  /* Borde exterior y de encabezados; líneas entre filas y celdas */
+  --kdg-border-color: light-dark(#b8c2cc, #46505a);
+  --kdg-border-color-soft: light-dark(#dde3ea, #323a43);
+  /* Filas alternadas, fila bajo el puntero y filas seleccionadas */
+  --kdg-row-alternate-bg: light-dark(#f5f7fa, #20252b);
+  --kdg-row-hover-bg: light-dark(#e6f0fa, #2a3540);
+  --kdg-row-selected-bg: light-dark(#cfe4f9, #1f4468);
+  /* Celda actual, barra de la fila actual y contorno de foco */
+  --kdg-current-accent-color: light-dark(#0b69c7, #6cb6ff);
+  /* Barra de desplazamiento vertical */
+  --kdg-scrollbar-track-color: light-dark(#e9edf2, #262c33);
+  --kdg-scrollbar-thumb-color: light-dark(#9aa5b1, #56616c);
+  --kdg-scrollbar-thumb-hover-color: light-dark(#7b8794, #7b8794);
+}

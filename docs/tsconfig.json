@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "paths": {
+      "kdatagrid-core": ["../packages/kdatagrid-core/src/index.ts"],
+      "kdatagrid-react": ["../packages/kdatagrid-react/src/index.tsx"],
+      "kdg-core-real": ["../packages/kdatagrid-core/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/content.config.ts", "src/pages", "src/lib/markdown.ts", "src/lib/install.ts"]
+}

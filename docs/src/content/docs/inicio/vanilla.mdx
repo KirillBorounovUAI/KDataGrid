@@ -1,0 +1,121 @@
+---
+title: Empezar con Vanilla
+description: Instalar kdatagrid-core en una aplicación propia sin framework, montar una grilla con createGrid, leer la selección y liberarla con destroy().
+sidebar:
+  label: Con Vanilla
+  order: 1
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+import InstallCommands from '../../../components/InstallCommands.astro';
+
+Para mostrar una lista de productos que se desplaza, se ordena y se selecciona en una página sin
+framework, creá la grilla con `createGrid` dentro de un elemento de tu página. Al terminar vas a
+tener esta grilla en tu aplicación: un clic selecciona una fila, el texto de abajo cuenta las filas
+seleccionadas y un botón libera la grilla.
+
+<Example id="primera-grilla-vanilla" only />
+
+## 1. Preparar tu aplicación
+
+Si ya tenés una aplicación con TypeScript, abrí una terminal en su carpeta y pasá al paso 2.
+Para crear una aplicación mínima con Vite, usá Node.js y npm y ejecutá estos comandos.
+
+<InstallCommands integration="vanilla" part="app" />
+
+## 2. Instalar desde GitHub
+
+La serie `0.x` es experimental. La URL fija la versión. Antes de actualizar, revisá si hay cambios incompatibles en la API.
+
+Instalá el motor ya compilado. Podés usarlo sin React ni otro framework.
+
+<InstallCommands integration="vanilla" part="github" />
+
+**Para actualizar**, repetí el comando de la nueva entrega. Cada URL fija una versión y `npm update` no busca otras etiquetas en GitHub.
+Guardá `package.json` y `package-lock.json` en el control de versiones para reproducir la instalación con `npm ci`.
+
+<details>
+<summary>Alternativa por descarga manual</summary>
+
+Descargá el archivo y copialo sin descomprimir junto al `package.json` de tu aplicación.
+También lo encontrás en `dist/` en la raíz del repositorio de KDataGrid.
+
+<InstallCommands integration="vanilla" part="download" />
+
+<InstallCommands integration="vanilla" part="local" />
+
+Conservá el archivo en el proyecto para poder reinstalar en otro equipo. Si usás otra carpeta, ajustá la ruta del comando.
+
+</details>
+
+## 3. Un elemento con altura
+
+La grilla ocupa todo el alto y el ancho del elemento que la recibe. Si ese elemento tiene
+`height: auto`, la grilla queda sin altura y no se ve ninguna fila. Reemplazá el `index.html` de la
+aplicación por este:
+
+<Source file="first-grid/vanilla/index.html" title="index.html" />
+
+Creá `src/styles.css` con una altura para el contenedor:
+
+<Source file="first-grid/vanilla/src/styles.css" title="src/styles.css" />
+
+## 4. Datos y columnas
+
+Un arreglo ya sirve como datos: la grilla pide cada fila por su índice y no modifica el arreglo.
+Guardá los productos en `src/products.ts`:
+
+<Source file="first-grid/vanilla/src/products.ts" title="src/products.ts" />
+
+Cada columna lee su valor con `valueAccessor` y, si hace falta, lo presenta con `displayFormatter`;
+acá el precio se muestra como moneda. Las columnas se fijan al crear la grilla
+([por qué](../guias/columnas.mdx#el-esquema-se-fija-al-crear-la-grilla)). Este fragmento abre
+`src/grid.ts`:
+
+<Source file="first-grid/vanilla/src/grid.ts" region="columns" title="src/grid.ts · columnas" />
+
+## 5. Crear la grilla y consultar la selección
+
+`createGrid` devuelve la [`GridApi`](../referencia/gridapi.mdx) de la grilla, ya lista para usar.
+Con `api.on('selectionChange', ...)` el texto se actualiza cada vez que cambia la selección, y
+[`api.selection`](../referencia/selection.mdx) responde cuántas filas hay y cuáles son. La función
+que devuelve `api.on` da de baja la suscripción. Cada cosa que se crea anota en `cleanups` cómo
+liberarse, y la grilla lo anota antes de crearse; el paso siguiente muestra esa lista y explica por qué.
+
+<Source file="first-grid/vanilla/src/grid.ts" region="mount" title="src/grid.ts · crear la grilla" />
+
+## 6. Liberar la grilla
+
+Cuando la pantalla deja de mostrar la grilla, llamá a [`api.destroy()`](../referencia/gridapi.mdx#destroy):
+retira su DOM y libera los observadores, los listeners y las extensiones. Llamarla otra vez no hace
+nada. Las suscripciones también se liberan con la grilla; darlas de baja antes, como acá, no cambia el
+resultado.
+
+El ejemplo anota esa llamada antes de crear la grilla, y `unmount` recorre lo anotado:
+
+<Source file="first-grid/vanilla/src/grid.ts" region="unmount" title="src/grid.ts · liberar" />
+
+El montaje completo está dentro de un `try`. Si un paso posterior a `createGrid` falla, el `catch`
+llama a `unmount()` y vuelve a lanzar el error: no queda una grilla creada que nadie pueda destruir.
+Por eso la liberación se anota antes de crearla: desde que `createGrid` devuelve la grilla, no hay
+ningún paso del montaje en el que un fallo la deje sin destruir. Si el que falla es `createGrid`, no
+hay grilla y `api?.destroy()` no hace nada. Lo ves en el archivo completo, con **Ver código**.
+
+## 7. Arrancar la aplicación
+
+Reemplazá `src/main.ts` por este archivo, que carga los estilos y monta la grilla. Podés borrar
+`src/counter.ts` y `src/style.css` de la plantilla.
+
+<Source file="first-grid/vanilla/src/main.ts" title="src/main.ts" />
+
+Con `npm run dev` Vite muestra la dirección local de la aplicación. Abrila: vas a ver la misma grilla
+que arriba. `mountFirstGrid` recibe el elemento donde va la grilla y devuelve la función que la
+libera, así que la podés llamar desde cualquier pantalla propia.
+
+## Siguiente paso
+
+- [Cómo piensa la grilla](../guias/modelo-mental.mdx): filas, posiciones en la vista y celda actual.
+- [Seguir productos seleccionados al ordenar](../guias/seguir-filas-al-ordenar.mdx).
+- [Probar la grilla](/probar/): cambiar tema, columnas y selección sin escribir código.
+- [Empezar con React](react.mdx).

@@ -1,0 +1,53 @@
+/* Aspecto general de esta grilla: la clase va en `className`, sobre la raíz. */
+.kdg-root.tabla-productos {
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
+}
+
+/* Colores de las reglas rowStyle y cellStyle: rules.ts los nombra con var().
+   Cada uno tiene su valor claro y su valor oscuro. */
+/* #region rule-colors */
+.kdg-root.tabla-productos {
+  --poco-stock-fondo: light-dark(#fff4ed, #3b1d0f);
+  --poco-stock-texto: light-dark(#b42318, #fda29b);
+}
+/* #endregion rule-colors */
+
+/* Tema Noche: una grilla siempre oscura, también en una página clara. Fija
+   su esquema de color y redefine las variables de color de la grilla. */
+/* #region theme */
+.kdg-root.tema-noche {
+  color-scheme: dark;
+  --kdg-bg-color: #101828;
+  --kdg-fg-color: #e5e9f0;
+  --kdg-border-color: #303541;
+  --kdg-border-color-soft: #232a36;
+  --kdg-header-bg-color: #1d2433;
+  --kdg-row-alternate-bg: #172032;
+  --kdg-row-hover-bg: #212b3d;
+  --kdg-row-selected-bg: #3b4c6b;
+  --kdg-current-accent-color: #7aa2f7;
+  --kdg-scrollbar-track-color: #1d2433;
+  --kdg-scrollbar-thumb-color: #3d4759;
+  --kdg-scrollbar-thumb-hover-color: #55637a;
+}
+/* #endregion theme */
+
+/* Clases que agregan las reglas: rowClassName, cellClassName y headerClassName
+   sólo ponen la clase; el aspecto lo decide este CSS. Cada selector nombra
+   también la parte de la grilla (.kdg-cell, .kdg-header-cell): así pesa más
+   que los estilos propios de la grilla para esa parte. */
+/* #region classes */
+.sin-stock .kdg-cell:first-child {
+  box-shadow: inset 3px 0 0 #d92d20;
+}
+
+.kdg-cell.agotado {
+  text-decoration: line-through;
+}
+
+.kdg-header-cell.encabezado-precio {
+  background: light-dark(#eff6ff, #1e3a5f);
+  border-bottom: 2px solid light-dark(#2563eb, #7aa2f7);
+}
+/* #endregion classes */

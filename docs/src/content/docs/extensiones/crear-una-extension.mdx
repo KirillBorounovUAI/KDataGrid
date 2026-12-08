@@ -1,0 +1,104 @@
+---
+title: Crear una columna «#»
+description: Tutorial para crear una columna funcional de KDataGrid que numera las filas por su posición, con una sola definición para Vanilla y React, usando bindCell, unbindCell, destroy y la selección de la grilla.
+sidebar:
+  label: Tutorial · columna «#»
+  order: 2
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Vas a agregar a un catálogo una columna «#» que muestra 1, 2, 3... según la posición de cada fila. Al
+ordenar, los números siguen a las posiciones, no a los productos. La misma definición sirve para
+Vanilla y para React.
+
+## 1. Agregar la columna a una grilla
+
+Una columna funcional es un elemento más del arreglo `columns`. `createRowNumberColumn()` devuelve su
+definición, que escribimos en el paso siguiente. Con Vanilla:
+
+<Source file="extensions/row-number-vanilla.ts" region="insert" title="Vanilla · agregar la columna" />
+
+Con React:
+
+<Source file="extensions/RowNumbersReact.tsx" region="insert" title="React · agregar la columna" />
+
+Ejecutá el ejemplo. La primera columna es «#».
+
+<Example id="numero-de-fila-vanilla" />
+
+## 2. Mostrar la posición
+
+Cuando una celda de la columna empieza a mostrar una fila, la grilla llama a
+[`bindCell`](../referencia/extensiones.mdx#bindcell) con el elemento de la celda y los datos de esa
+fila: el registro, su índice de origen y su índice de vista
+([`RowContext`](../referencia/extensiones.mdx#rowcontext)). El número es `rowContext.viewIndex + 1`:
+
+<Source file="extensions/rowNumberColumn.ts" region="number" title="rowNumberColumn.ts · bindCell" />
+
+Probalo en el ejemplo:
+
+- **Ordená por nombre.** La primera fila sigue diciendo «1», aunque ahora sea otro producto: el número
+  es la posición.
+- **Desplazá 5 filas.** Las celdas que salen por arriba pasan a mostrar las filas que entran por
+  abajo. Los contadores de `bindCell` y `unbindCell` suben juntos.
+
+Mientras una celda sigue mostrando la misma fila, cambiar un ancho, pasar el puntero o seleccionar no
+vuelve a llamar a `bindCell`.
+
+## 3. Qué hay alrededor de `bindCell`
+
+Con el número ya funcionando, este es el resto de la definición.
+
+<Source file="extensions/rowNumberColumn.ts" region="definition" title="rowNumberColumn.ts · definición completa" />
+
+**La definición.** Es un [`ExtensionColumnDefinition`](../referencia/extensiones.mdx#extensioncolumndefinition):
+encabezado, ancho y permisos como cualquier columna, más `extension`, que dice cómo se comporta.
+
+**El encabezado.** Acá es un texto fijo, `'#'`. Una columna que necesita un control en el encabezado,
+como la casilla de «seleccionar todo», lo crea en
+[`mountHeader`](../referencia/extensiones.mdx#mountheader).
+
+**La instancia.** [`create`](../referencia/extensiones.mdx#columnextensiondefinition) no se llama una
+vez por fila, sino cada vez que la columna empieza a mostrarse: al crear la grilla y cuando la columna
+vuelve después de estar oculta. Devuelve el objeto que atiende a todas las celdas de la columna.
+
+**Los servicios.** `create` recibe lo que la columna puede usar de la grilla
+([`ColumnExtensionServices`](../referencia/extensiones.mdx#columnextensionservices)).
+`services.selection` es la selección de la grilla. La columna «#» la usa para resaltar el número de
+las filas seleccionadas, con **una** suscripción para todas sus celdas:
+
+<Source file="extensions/rowNumberColumn.ts" region="services" title="rowNumberColumn.ts · usar la selección" />
+
+Seleccioná una fila en el ejemplo: su número se resalta y «Avisos de selección» sube de a uno.
+
+## 4. Retirar el contenido y la suscripción
+
+Cuando la celda pasa a mostrar otra fila, retirás el contenido anterior: eso es
+[`unbindCell`](../referencia/extensiones.mdx#unbindcell). Cuando la columna deja de mostrarse,
+[`destroy`](../referencia/extensiones.mdx#destroy) da de baja lo que quede, como la suscripción a la
+selección. La grilla llama a `unbindCell` para todas las celdas antes de llamar a `destroy`.
+
+<Source file="extensions/rowNumberColumn.ts" region="cleanup" title="rowNumberColumn.ts · unbindCell y destroy" />
+
+Comprobalo con los contadores:
+
+1. **Ocultá «#».** Sube `destroy` y la instancia en uso pasa a «ninguna». Seleccioná una fila:
+   «Avisos de selección» ya no sube, porque la suscripción se dio de baja.
+2. **Mostrala de nuevo.** Sube `create`, hay otra instancia y las celdas vuelven a numerarse. Hay una
+   sola columna «#».
+3. **Desmontá la grilla y montala otra vez.** Se libera la instancia y se crea otra. Seleccioná una
+   fila: «Avisos de selección» sube de a uno, no de a dos. No quedó ninguna suscripción vieja.
+
+## La misma columna con React
+
+No cambia nada en la definición. Cambia cómo llegás a la API para ordenar u ocultar la columna desde
+tus botones: con `apiRef`. Usá el selector Vanilla / React del ejemplo de arriba para ver las dos.
+
+## Siguiente paso
+
+- [Ficha, favoritos y subtotal](acciones-y-subtotal.mdx) muestra botones por fila, estado por clave y un encabezado que se actualiza.
+- [La columna de checkbox](columna-de-checkbox.mdx): una columna funcional que ya viene hecha y que
+  actúa sobre la selección.
+- Referencia: [Columnas funcionales](../referencia/extensiones.mdx).

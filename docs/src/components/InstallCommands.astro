@@ -1,0 +1,22 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import { installCommands, tarballNames } from '../lib/install';
+import type { InstallIntegration, InstallPart } from '../lib/install';
+
+interface Props {
+  integration: InstallIntegration;
+  part: InstallPart;
+}
+
+const { integration, part } = Astro.props;
+---
+
+{part === 'download' ? (
+  <ul>
+    {tarballNames(integration).map(file => (
+      <li><a href={`/paquetes/${file}`} download={file}>Descargar {file}</a></li>
+    ))}
+  </ul>
+) : (
+  <Code code={installCommands(integration, part)} lang="sh" title={part === 'app' ? 'Crear una aplicación' : 'En la raíz de tu aplicación'} />
+)}

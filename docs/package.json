@@ -1,0 +1,30 @@
+{
+  "name": "kdatagrid-docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Manual, ejemplos ejecutables y sandbox local de KDataGrid. Consume kdatagrid-core y kdatagrid-react por sus entradas públicas; no se publica.",
+  "type": "module",
+  "engines": {
+    "node": "18.20.8 || ^20.3.0 || >=22.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check-docs.mjs",
+    "preview": "astro preview",
+    "check": "node scripts/check-docs.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "kdatagrid-core": "*",
+    "kdatagrid-react": "*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/react": "~4.4.2",
+    "@astrojs/starlight": "~0.37.7",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "astro": "~5.18.2"
+  }
+}

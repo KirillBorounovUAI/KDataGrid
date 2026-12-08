@@ -1,0 +1,121 @@
+---
+title: Área visible, desplazamiento y alturas
+description: Cómo se desplaza KDataGrid, cómo llevar una fila o una celda al área visible, cómo mover la celda actual con el teclado o la API y cómo saber qué filas ve el usuario cuando las alturas cambian.
+sidebar:
+  order: 8
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para llevar al usuario hasta un producto, saber qué filas tiene a la vista o ubicar un menú junto a
+una celda, usá [`api.viewport`](../referencia/viewport.mdx) y
+[`api.navigation`](../referencia/navigation.mdx).
+
+## La grilla se desplaza por filas
+
+La grilla muestra las filas **a partir de una primera fila**, alineada con el borde superior: nunca
+queda una fila cortada arriba. La rueda, el gesto táctil, la barra de desplazamiento y el teclado
+cambian cuál es esa primera fila. Por programa:
+
+```ts
+api.viewport.setFirstVisibleRow(500); // la fila 500 de los datos pasa arriba
+api.viewport.scrollRows(10);          // diez posiciones hacia el final
+api.viewport.scrollPage('down');      // como AvPág
+api.viewport.getFirstVisibleRow();    // { sourceIndex, viewIndex } o null
+```
+
+Ir a una fila lejana es inmediato: la grilla no pasa por las filas intermedias.
+
+### Por qué la última fila no queda arriba
+
+Al final de la lista, la grilla no deja espacio vacío debajo de la última fila. Si pedís
+`setFirstVisibleRow` con la última fila, queda arriba la fila desde la que entran completas todas las
+que siguen, y la última termina justo en el borde inferior. Por ejemplo, con 100 filas iguales y
+lugar para 6, pedir la fila 99 deja arriba la 94: se ven de la 94 a la 99.
+
+## Llevar una fila o una celda a la vista
+
+```ts
+api.viewport.ensureRowVisible(1234);
+api.viewport.ensureCellVisible({ sourceIndex: 1234, columnIndex: 5 }); // también hacia los costados
+```
+
+`ensureRowVisible` desplaza lo mínimo para que la fila se vea completa; si ya se veía, no mueve nada.
+Devuelve `true` cuando la fila queda completa a la vista, o cuando es más alta que el área y queda
+ocupándola.
+
+## Celda actual y teclado
+
+Con el foco en la grilla, por un clic o por [`api.focus()`](../referencia/gridapi.mdx#focus), el
+teclado mueve la **celda actual**: flechas, Inicio y Fin, Ctrl+Inicio y Ctrl+Fin, RePág y AvPág, y
+Tab y Shift+Tab, que en los bordes salen de la grilla. Enter baja a la fila siguiente o activa el
+contenido de la celda si su columna lo admite, como un enlace. Se recorren sólo las columnas visibles.
+Con **F3** alternás el orden de la columna actual si admite ordenamiento. La celda actual sigue
+en la misma fila y columna, en su nueva posición.
+
+Cuando el teclado lleva la celda actual a otra fila, esa fila queda seleccionada; con Shift, la
+selección se extiende hasta ella. Moverla con la API no cambia la selección.
+
+```ts
+api.navigation.setCurrentCell({ sourceIndex: 42, columnIndex: 1 }); // y la lleva a la vista
+api.navigation.setCurrentCell({ sourceIndex: 42, columnIndex: 1 }, { ensureVisible: false });
+```
+
+Para atajos propios, escuchá [`keyDown`](../referencia/eventos.mdx#keydown): llega antes de que la
+grilla actúe, y `preventGridDefault()` evita esa acción.
+
+## Filas de distinta altura
+
+Cada fila mide lo que necesita su contenido: un texto que se parte en líneas (el modo `'word'`, que
+es el incorporado), una imagen o un componente.
+[`minRowHeight`](../referencia/creategrid.mdx#minrowheight) fija la altura mínima. Cuando una fila
+cambia de altura, porque carga una imagen o crece un componente, la grilla lo detecta y vuelve a
+completar el área visible **sin cambiar la primera fila**. Cambiar el ancho de una columna también
+puede cambiar alturas, porque el texto se parte distinto.
+
+Para que el texto quede en una línea, usá `wrapMode: 'none'`. Para códigos largos sin espacios,
+`'anywhere'`.
+
+## Una fila en la página que no está a la vista
+
+Cuando una fila de arriba crece, empuja a las de abajo fuera del área visible. La grilla **conserva**
+esas filas en la página, para no destruir su contenido ni el estado de sus componentes. Si la fila de
+arriba vuelve a achicarse, reaparecen tal como estaban.
+
+En este ejemplo, hacé crecer la fila 1 y mirá el informe: la cantidad de filas en la página casi no
+cambia, pero varias pasan a estar fuera de vista y dejan de tener rectángulo.
+
+<Example id="filas-retenidas" />
+
+Las consultas responden por lo que el usuario ve:
+
+<Source file="navigation/retained-rows.ts" region="inspect" title="retained-rows.ts · consultas" />
+
+- [`isRowVisible`](../referencia/viewport.mdx#isrowvisible) es `true` si alguna parte de la fila
+  está dentro del área visible. Una fila conservada fuera del área devuelve `false`.
+- [`getFullyVisibleRowCount`](../referencia/viewport.mdx#getfullyvisiblerowcount) cuenta las filas
+  que se ven completas.
+- [`getRowRect`](../referencia/viewport.mdx#getrowrect) y
+  [`getCellRect`](../referencia/viewport.mdx#getcellrect) devuelven el rectángulo en las mismas
+  coordenadas que `getBoundingClientRect()`, o `null` si la fila o la celda no se ven. Valen para ese
+  momento: pedilos cuando los necesites, por ejemplo para ubicar un menú, y no en cada cuadro.
+
+No recorras el DOM de la grilla para saber qué ve el usuario: incluye filas conservadas y sus
+elementos se reutilizan para otras filas.
+
+## Contenido que aparece después
+
+En React, el contenido de una celda hecha con `reactRenderer` aparece un instante después de que la
+grilla acomoda las filas. Si ese contenido es más alto que la fila vacía, al ir al final de la lista
+o al pedir `ensureRowVisible` la fila puede quedar cortada hasta que la grilla vuelva a acomodarse.
+Pasa algo parecido cuando la altura de una fila depende de su posición en la grilla, por ejemplo con
+un estilo o una animación CSS que se aplica sólo a la primera fila: al final de la lista, la primera
+fila del área visible puede no ser la esperada.
+
+## Ejemplos
+
+- [Contenido que cambia de altura](/sandbox/react-dynamic-content/): componentes que crecen, una
+  animación de altura, carga asíncrona e imágenes de tamaño variable.
+- [Barra de herramientas y eventos](/sandbox/vanilla-api/): ir a una fila y mover la celda actual
+  desde botones propios.

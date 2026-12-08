@@ -1,0 +1,34 @@
+---
+/**
+ * Muestra una fuente de ejemplo, completa o una región `#region nombre`. El
+ * texto se lee del archivo que se ejecuta en cada build: no hay copias que
+ * sincronizar. Un fragmento se identifica como tal y enlaza su archivo
+ * completo. Un archivo o una región inexistentes detienen el build e
+ * identifican la página.
+ */
+import { Code } from '@astrojs/starlight/components';
+import { displaySource, languageOf, sourceRegion } from '../lib/sources';
+
+interface Props {
+  file: string;
+  region?: string;
+  title?: string;
+}
+
+const { file, region, title } = Astro.props;
+const usedIn = Astro.url.pathname;
+const code = region ? sourceRegion(file, region, usedIn) : displaySource(file, usedIn);
+const name = file.slice(file.lastIndexOf('/') + 1);
+const label = title ?? (region ? `${name} · fragmento` : name);
+---
+
+<div class="kdg-source">
+  <Code code={code} lang={languageOf(file)} title={label} />
+  {
+    region && (
+      <p class="kdg-source-meta">
+        Fragmento de <code>{name}</code>. <a href={`/fuentes/${file}/`}>Ver el archivo completo</a>
+      </p>
+    )
+  }
+</div>

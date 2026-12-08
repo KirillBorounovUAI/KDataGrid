@@ -1,0 +1,15 @@
+---
+/** Los tres recorridos directos de la portada. */
+import { HOME_ACTIONS } from '../lib/home';
+---
+
+<div class="kdg-home-actions not-content">
+  {
+    HOME_ACTIONS.map((action) => (
+      <a class="kdg-home-action" href={action.href}>
+        <strong>{action.title}</strong>
+        <span>{action.text}</span>
+      </a>
+    ))
+  }
+</div>

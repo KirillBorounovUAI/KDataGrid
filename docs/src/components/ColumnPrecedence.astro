@@ -1,0 +1,80 @@
+---
+/**
+ * Diagrama de precedencia por propiedad de las columnas: valor incorporado →
+ * defaultColumn → definición de la columna. Cada tabla muestra, para una
+ * propiedad, qué aporta cada capa a cada columna y qué valor gana. El texto de
+ * cierre dice lo mismo en prosa; la versión Markdown usa los mismos datos.
+ */
+import { Code } from '@astrojs/starlight/components';
+import { COLUMN_PRECEDENCE } from '../lib/diagrams';
+
+const { code, properties, conclusion } = COLUMN_PRECEDENCE;
+// El texto de cierre usa `código` como en Markdown.
+const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inlineCode = (text: string): string => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+const columns = [
+  { key: 'name', label: 'Nombre' },
+  { key: 'category', label: 'Categoría' },
+] as const;
+// La capa que gana para una columna es la última (la más específica) que define la propiedad.
+const winner = (layers: (typeof properties)[number]['layers'], key: 'name' | 'category'): number =>
+  layers.reduce((found, layer, index) => (layer.values[key] !== null ? index : found), -1);
+---
+
+<figure class="kdg-diagram not-content" aria-labelledby="kdg-precedence-caption">
+  <Code code={code} lang="ts" title="Configuración del ejemplo" />
+  <div class="kdg-precedence">
+    {
+      properties.map((item) => (
+        <div class="kdg-precedence-property">
+          <h4>
+            <code>{item.property}</code>
+          </h4>
+          <table class="kdg-precedence-table">
+            <thead>
+              <tr>
+                <th scope="col">Capa</th>
+                {columns.map((column) => (
+                  <th scope="col">{column.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {item.layers.map((layer, index) => (
+                <tr>
+                  <th scope="row">
+                    {index > 0 && <span class="kdg-precedence-arrow" aria-hidden="true">↓ </span>}
+                    {layer.layer === 'defaultColumn' ? <code>defaultColumn</code> : layer.layer}
+                  </th>
+                  {columns.map((column) => {
+                    const value = layer.values[column.key];
+                    const wins = winner(item.layers, column.key) === index;
+                    return value === null ? (
+                      <td class="kdg-precedence-empty">no lo define</td>
+                    ) : (
+                      <td class={wins ? 'kdg-precedence-win' : undefined}>
+                        <code>{value}</code>
+                        {wins && <span class="sr-only"> (gana)</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Resultado</th>
+                {columns.map((column) => (
+                  <td>
+                    <strong>
+                      <code>{item.result[column.key]}</code>
+                    </strong>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption id="kdg-precedence-caption" class="kdg-precedence-caption" set:html={inlineCode(conclusion)} />
+</figure>

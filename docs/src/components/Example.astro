@@ -1,0 +1,130 @@
+---
+/**
+ * Ejemplo ejecutable dentro de una guía. El visor descarga el módulo recién
+ * cuando el lector pulsa «Ejecutar el ejemplo»; el mismo módulo es el que abre
+ * la vista dedicada y el que muestra «Ver código».
+ *
+ * Si la tarea existe en las dos integraciones, el selector Vanilla / React
+ * cambia juntos la grilla, las instrucciones, el código y el enlace a la vista
+ * dedicada. La elección se aplica a todos los ejemplos de la página y se
+ * recuerda en el navegador. `only` muestra sólo la variante pedida (por
+ * ejemplo, en el inicio rápido de una integración).
+ */
+import { getExample, INTEGRATION_LABEL, variantsOf } from '../examples/catalog';
+import ExampleHost from './ExampleHost';
+import CodeViewer from './CodeViewer.astro';
+import { sourceRegion } from '../lib/sources';
+
+interface Props {
+  id: string;
+  only?: boolean;
+}
+
+const usedIn = Astro.url.pathname;
+const requested = getExample(Astro.props.id, usedIn);
+const variants = Astro.props.only ? [requested] : variantsOf(requested);
+const switchable = variants.length > 1;
+const pair = Astro.props.only && requested.pair ? getExample(requested.pair, usedIn) : undefined;
+const markups = Object.fromEntries(
+  variants.map((variant) => [variant.id, variant.markup ? sourceRegion(variant.markup, 'markup', usedIn) : undefined]),
+);
+const prefix = `ej-${requested.id}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<section
+  class="kdg-example not-content"
+  data-kdg-example
+  data-integration={requested.integration}
+  aria-label={`Ejemplo: ${requested.title}`}
+>
+  <header class="kdg-example-header">
+    <strong class="kdg-example-title">{requested.title}</strong>
+    {
+      switchable ? (
+        <div class="kdg-integration-switch" role="group" aria-label="Integración del ejemplo">
+          {variants.map((variant) => (
+            <button
+              type="button"
+              data-integration-choice={variant.integration}
+              aria-pressed={variant.id === requested.id ? 'true' : 'false'}
+            >
+              {INTEGRATION_LABEL[variant.integration]}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span class={`kdg-badge kdg-badge-${requested.integration}`}>{INTEGRATION_LABEL[requested.integration]}</span>
+      )
+    }
+  </header>
+  {
+    variants.map((variant) => (
+      <div class="kdg-example-variant" data-variant={variant.integration} hidden={variant.id !== requested.id}>
+        <p class="kdg-example-summary">{variant.summary}</p>
+        <p class="kdg-example-try">
+          <strong>Qué probar.</strong> {variant.try}
+        </p>
+      </div>
+    ))
+  }
+  <ExampleHost client:only="react" ids={variants.map((variant) => variant.id)} mode="inline" markups={markups} />
+  {
+    variants.map((variant) => (
+      <div class="kdg-example-variant kdg-example-actions" data-variant={variant.integration} hidden={variant.id !== requested.id}>
+        <details class="kdg-code-toggle">
+          <summary>Ver código</summary>
+          <CodeViewer entry={variant} idPrefix={`${prefix}-${variant.integration}`} />
+        </details>
+        <p class="kdg-example-links">
+          <a href={`/sandbox/${variant.id}/`}>Abrir en una vista dedicada</a>
+          {pair && (
+            <>
+              {' · '}
+              <a href={`/sandbox/${pair.id}/`}>La misma tarea con {INTEGRATION_LABEL[pair.integration]}</a>
+            </>
+          )}
+        </p>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  import { INTEGRATION_EVENT } from './events';
+
+  const STORAGE_KEY = 'kdg-docs:integracion';
+
+  /** Aplica una integración a todos los ejemplos de la página que la ofrecen. */
+  function apply(integration: string, persist: boolean): void {
+    for (const section of document.querySelectorAll<HTMLElement>('[data-kdg-example]')) {
+      const choices = [...section.querySelectorAll<HTMLButtonElement>('[data-integration-choice]')];
+      if (!choices.some((choice) => choice.dataset.integrationChoice === integration)) continue;
+      const previous = section.dataset.integration;
+      const codeWasOpen = section.querySelector<HTMLDetailsElement>(`.kdg-example-actions[data-variant="${previous}"] details`)?.open ?? false;
+      section.dataset.integration = integration;
+      for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.integrationChoice === integration));
+      for (const element of section.querySelectorAll<HTMLElement>('[data-variant]')) element.hidden = element.dataset.variant !== integration;
+      const code = section.querySelector<HTMLDetailsElement>(`.kdg-example-actions[data-variant="${integration}"] details`);
+      if (code && codeWasOpen) code.open = true;
+    }
+    window.dispatchEvent(new CustomEvent(INTEGRATION_EVENT, { detail: { integration } }));
+    if (!persist) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, integration);
+    } catch {
+      // Sin almacenamiento disponible la elección vale sólo para esta página.
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const choice = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-integration-choice]');
+    if (choice?.dataset.integrationChoice) apply(choice.dataset.integrationChoice, true);
+  });
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'vanilla' || saved === 'react') apply(saved, false);
+  } catch {
+    // Sin almacenamiento disponible se conserva la variante inicial.
+  }
+</script>

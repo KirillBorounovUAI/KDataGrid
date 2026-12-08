@@ -1,0 +1,114 @@
+---
+title: Reglas por fila y por celda
+description: Resaltar filas y celdas de KDataGrid según sus datos con rowClassName, rowStyle, cellClassName y cellStyle, saber qué gana cuando coinciden una regla, el puntero y la selección, y volver a aplicar las reglas con api.styles.refresh().
+sidebar:
+  label: 3. Reglas por fila y por celda
+  order: 3
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que el precio se vea en rojo cuando hay poco stock, definí una regla sobre esa celda. Para
+resaltar la fila entera, definí una regla sobre la fila. Una regla es una función que recibe la fila
+y devuelve una clase o un estilo.
+
+<Example id="vanilla-styling" />
+
+## Dos formas de escribir una regla
+
+| | Devuelve una clase | Devuelve un estilo |
+|---|---|---|
+| Fila | `rowClassName` | `rowStyle` |
+| Celda | `cellClassName` de la columna | `cellStyle` de la columna |
+| Encabezado | `headerClassName`, fija | `headerStyle`, fijo |
+
+Con una **clase**, el aspecto lo escribís en tu CSS y podés usar cualquier propiedad. Con un
+**estilo**, devolvés un objeto con propiedades de una lista corta: fondo, color, peso y estilo de la
+letra, decoración y alineación ([`GridVisualStyle`](../referencia/styles.mdx#gridvisualstyle)).
+
+En la demo, la fila usa las dos:
+
+<Source file="demos/styling/rules.ts" region="row" title="rules.ts · reglas de fila" />
+
+Y las columnas Precio y Stock, las suyas:
+
+<Source file="demos/styling/rules.ts" region="columns" title="rules.ts · reglas de celda y de encabezado" />
+
+Las clases `sin-stock`, `agotado` y `encabezado-precio` se resuelven en el CSS de la aplicación:
+
+<Source file="demos/styling/styling.css" region="classes" title="styling.css · clases de las reglas" />
+
+### Colores que acompañan al tema
+
+Las reglas de estilo de la demo no escriben un color: nombran una variable.
+
+<Source file="demos/styling/rules.ts" region="colors" title="rules.ts · colores de las reglas" />
+
+El valor de cada variable está en el CSS, con su versión clara y su versión oscura:
+
+<Source file="demos/styling/styling.css" region="rule-colors" title="styling.css · colores de las reglas" />
+
+Así el aviso de poco stock se lee con el tema claro y con el oscuro, y también con el tema Noche de
+la demo, que es siempre oscuro. Un color fijo, como `'#fff4ed'`, sería el mismo en todos. El detalle
+está en [Tema claro y tema oscuro](tema-claro-y-oscuro.mdx#los-colores-de-tus-reglas).
+
+## Seguir una celda: regla, puntero y selección
+
+Mirá el Precio de un producto con poco stock.
+
+1. **Sola.** La fila tiene el fondo anaranjado de `rowStyle` y el precio está en rojo y en negrita por
+   `cellStyle`.
+2. **Con el puntero encima.** El fondo pasa al color del puntero. El rojo y la negrita siguen: el
+   puntero cambia sólo el fondo.
+3. **Seleccionada.** El fondo pasa al color de selección, que gana también sobre el del puntero. El
+   rojo y la negrita siguen.
+
+Los estilos se combinan **propiedad por propiedad**. Para cada una gana la última capa de esta lista
+que la define:
+
+1. el aspecto incorporado de la grilla;
+2. el `cellStyle` fijo de la columna;
+3. el fondo de las filas alternadas;
+4. `rowStyle`;
+5. el `cellStyle` calculado por una función;
+6. el puntero sobre la fila;
+7. la selección de la fila.
+
+Por eso un `cellStyle` escrito como función gana sobre `rowStyle`, y uno fijo no. La alineación a la
+derecha de Stock es fija y vale para todas sus celdas. El rojo de Precio lo calcula una función y gana
+sobre cualquier color que ponga la fila.
+
+### Con clases decide la cascada
+
+Ese orden vale para `rowStyle` y `cellStyle`. Una regla que devuelve una **clase** entra en la
+cascada común de CSS: gana el selector más específico, o el último si empatan. La grilla agrega sus
+estilos a la página cuando se crea la primera, así que suelen quedar después de los tuyos: una clase
+sola, como `.agotado`, pierde contra el estilo propio de la celda para esa propiedad. Por eso los
+selectores de la demo nombran también la parte de la grilla (`.kdg-cell.agotado`,
+`.kdg-header-cell.encabezado-precio`). Si tu clase pinta el
+fondo de las celdas con un selector más específico que el de la grilla, va a tapar el color de
+selección. Para cambiar un fondo o un color según los datos, conviene `rowStyle` o `cellStyle`, que
+respetan al puntero y a la selección. Las clases son la herramienta para todo lo demás: bordes,
+marcas, decoración.
+
+## Cuando cambia un dato que la grilla no conoce
+
+La grilla evalúa una regla cuando una fila aparece. Si la regla depende de un dato de tu aplicación,
+como el umbral de «poco stock», y ese dato cambia, las filas que ya están en pantalla conservan su
+aspecto hasta que le pedís a la grilla que evalúe de nuevo con
+[`api.styles.refresh()`](../referencia/styles.mdx#refresh):
+
+<Source file="demos/styling/styling-vanilla.ts" region="refresh" title="styling-vanilla.ts · cambiar el umbral" />
+
+`refresh` trabaja sólo sobre las filas que están en la página y no toca su contenido, la selección ni
+la celda actual. Un cambio de tema por CSS no lo necesita.
+
+En React, las reglas `rowClassName` y `rowStyle` son props. Cambiarlas vale para las filas que
+aparezcan después; para las que ya están, llamá a `refresh` en un efecto:
+
+<Source file="demos/styling/StylingReact.tsx" region="rules" title="StylingReact.tsx · reglas y refresh" />
+
+## Siguiente paso
+
+[Selección, celda actual y foco](seleccion-celda-actual-y-foco.mdx).

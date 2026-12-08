@@ -1,0 +1,82 @@
+---
+title: Ocultar y mostrar columnas
+description: Ocultar una columna de KDataGrid con api.columns.setVisible, incluso la última visible, volver a mostrarla en su lugar y saber qué pasa con el ancho, la celda actual y el contenido de sus celdas.
+sidebar:
+  order: 3
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que el usuario elija qué columnas ver, ocultá o mostrá cada una con `api.columns.setVisible`. La
+columna deja de verse y las demás ocupan su lugar; al mostrarla vuelve a la misma posición, con el
+mismo ancho.
+
+```ts
+api.columns.setVisible(2, false); // oculta la columna con columnIndex 2
+api.columns.setVisible(2, true);  // la vuelve a mostrar en su posición
+```
+
+El número que recibe es el `columnIndex`: la posición de la definición en el arreglo `columns` con el
+que creaste la grilla, no la posición en la que hoy se ve. Los detalles están en
+[`columns.setVisible`](../referencia/columns.mdx#setvisible).
+
+## Qué se conserva y qué cambia
+
+Una columna oculta sigue existiendo: conserva su configuración, su **ancho** y su **posición** en el
+orden, y se puede seguir ordenando por ella. Con las columnas `A B C D E` y `B` y `D` ocultas, se ven
+`A C E`; al mostrar `B` aparece entre `A` y `C`.
+[`getOrder()`](../referencia/columns.mdx#getorder) devuelve el orden completo, con las ocultas, y
+[`getVisibleOrder()`](../referencia/columns.mdx#getvisibleorder), sólo las que se ven.
+
+Cambia lo que depende del espacio: el ancho total, el reparto entre las columnas `fill` y, si el texto
+se parte en líneas, la altura de las filas. La primera fila del área visible sigue siendo la misma.
+
+Si la celda actual estaba en la columna que se oculta, pasa a la columna visible siguiente hacia la
+derecha o, si no hay, a la más cercana hacia la izquierda, en la misma fila. Mostrar una columna no
+mueve la celda actual.
+
+## El contenido de la columna se libera
+
+Al ocultar una columna, la grilla retira su encabezado y sus celdas, y avisa a quien puso contenido en
+ellas: corren las funciones de limpieza de los renderers y se desmontan los componentes de React. Una
+columna funcional, como la de checkbox, deja de existir mientras está oculta; al mostrarla se crea
+de nuevo. Las celdas de las **otras** columnas no se tocan: un componente de React con estado en otra
+columna lo conserva.
+
+La columna «#» de este ejemplo cuenta cuántas veces se crea y se libera:
+
+<Example id="numero-de-fila-vanilla" />
+
+## Ocultar todas las columnas
+
+Se puede ocultar también la última columna visible. La grilla queda vacía: sin encabezados, sin filas
+y sin barras de desplazamiento. `getFirstVisibleRow()` devuelve `null` y no hay celda actual. Los
+datos, la selección, el orden y la disposición de las columnas se conservan, así que al mostrar una
+columna la grilla vuelve a dibujarse en la misma posición. La celda actual sigue sin definir hasta que
+el usuario haga clic o la establezcas con la API.
+
+```ts
+api.batch(() => {
+  for (const columnIndex of api.columns.getVisibleOrder()) api.columns.setVisible(columnIndex, false);
+});
+api.viewport.getFirstVisibleRow(); // null
+api.selection.getCount();          // la selección sigue igual
+api.columns.setVisible(0, true);   // la grilla vuelve a mostrarse
+```
+
+Para recuperar columnas ocultas, recorré todas las definiciones con `getOrder()`: una columna oculta
+no tiene encabezado donde hacer clic, así que la forma de volver a mostrarla tiene que estar fuera de
+la grilla.
+
+## Un selector de columnas
+
+Un selector de columnas se arma con la API: una casilla por columna, `setVisible` al cambiarla y el
+evento `columnVisibilityChange` para reflejar los cambios que vienen de otro lado.
+
+<Source file="recipes/view-state-demo.ts" region="visibility" title="Una casilla por columna" />
+
+En React se usa la misma API con [`apiRef`](../referencia/react.mdx#apiref). Para guardar qué columnas
+estaban ocultas junto con el orden y el ancho, ver
+[Guardar y restaurar la vista](../extensiones/guardar-y-restaurar-la-vista.mdx). En
+[Probar la grilla](/probar/) podés ocultar todas las columnas y recuperarlas sin escribir código.

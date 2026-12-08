@@ -1,0 +1,91 @@
+---
+title: Datos, valores y ordenamiento
+description: Qué espera KDataGrid de tus datos, cómo leer el valor de una celda tal como se muestra, cómo ordenar por una o varias columnas con un comparador propio y qué cambia al reemplazar los datos.
+sidebar:
+  order: 5
+---
+
+Para mostrar tus datos alcanza con un arreglo. Esta guía explica qué hacer cuando los datos no son un
+arreglo, cómo leer lo que se ve en una celda y cómo ordenar por programa.
+
+## Qué datos acepta
+
+La grilla pide cada fila por su índice y necesita la respuesta en el momento. Un arreglo sirve tal
+cual. Para otra fuente, pasale un objeto con la cantidad de filas y una función que devuelva la fila
+pedida ([`Dataset`](../referencia/creategrid.mdx#dataset)):
+
+```ts
+const dataset: Dataset<Producto> = {
+  rowCount: 1_000_000,
+  getRow: (indice) => generarProducto(indice), // la fila de un índice es siempre la misma
+};
+```
+
+La grilla pide sólo lo que necesita: las filas que muestra y, para ordenar o para ajustar un ancho a
+todo el contenido, todas. Mientras los datos estén asignados, una fila no debe cambiar. Si tus datos
+cambian, asigná otros con [`setDataset`](../referencia/data.mdx#setdataset).
+
+## El valor y cómo se muestra
+
+```ts
+const celda = { sourceIndex: 10, columnIndex: 3 };
+api.data.getValue(celda);        // 129, lo que devuelve valueAccessor
+api.data.getDisplayValue(celda); // "US$ 129,00", después de displayFormatter
+```
+
+Las dos consultas funcionan aunque la fila no esté en el área visible o la columna esté oculta. El
+valor de presentación puede no ser un texto: una columna de imagen o de enlace usa un objeto. Una
+columna que no muestra un dato, como la de checkbox, devuelve `undefined`.
+
+Para exportar a CSV, copiar al portapapeles o calcular un total, combiná estas consultas con
+[`api.view`](../referencia/view.mdx), que recorre las filas en el orden en que se ven.
+
+## Ordenar
+
+Un clic en un encabezado ordena por esa columna: primero ascendente, después descendente y al tercer
+clic vuelve al orden original. Con el foco en la grilla, F3 hace el mismo recorrido sobre la columna
+actual si es ordenable. Ctrl+clic en un encabezado agrega esa columna como criterio siguiente.
+También podés definir el orden por programa.
+
+```ts
+api.sorting.set([
+  { columnIndex: 2, direction: 'asc' },  // primero por categoría
+  { columnIndex: 3, direction: 'desc' }, // dentro de cada categoría, del precio más alto al más bajo
+]);
+api.sorting.clear(); // vuelve al orden original
+```
+
+Si no indicás otra cosa, se comparan los valores de `sortValueAccessor`, o de `valueAccessor`, con
+`<` y `>`. Para textos en español conviene un comparador con `localeCompare`, que ubica bien las
+tildes. El comparador recibe las dos filas y la dirección, y devuelve el resultado para esa
+dirección: la grilla no lo invierte.
+
+```ts
+const porNombre: SortComparator<Producto> = (a, b, direction) =>
+  (direction === 'asc' ? 1 : -1) * a.nombre.localeCompare(b.nombre, 'es');
+```
+
+Ordenar **no cambia la selección ni la celda actual**: las mismas filas siguen seleccionadas, en otras
+posiciones ([ejemplo](seguir-filas-al-ordenar.mdx)).
+
+Ordenar lee todas las filas, así que tarda más cuanto más datos hay:
+[Muchas filas y rendimiento](rendimiento.mdx) muestra cuánto. Si el comparador lanza una excepción,
+`sorting.set` la propaga y la grilla queda con el orden que tenía.
+
+## Reemplazar los datos
+
+`setDataset` reemplaza los datos y empieza de nuevo: deja la selección vacía, quita el orden, vuelve
+al principio y lleva la celda actual a la primera celda. Las columnas conservan su ancho, su orden y su
+visibilidad. El evento `datasetChange` llega antes que los avisos de esos cambios.
+
+En React, pasar otro arreglo en el prop `dataset` hace lo mismo. Si no querés reemplazar los datos en
+cada render, mantené la misma referencia. Más en
+[Cómo piensa la grilla](modelo-mental.mdx#al-reemplazar-los-datos-se-empieza-de-nuevo).
+
+## Ejemplos
+
+- [Catálogo de 100.000 productos](/sandbox/vanilla-base/): cambiar la cantidad de filas y ordenar.
+- [Hasta diez millones de filas](rendimiento.mdx): un dataset por índice y el tiempo de cada operación.
+- [Seguir productos seleccionados al ordenar](seguir-filas-al-ordenar.mdx).
+- Referencia: [`api.data`](../referencia/data.mdx) · [`api.sorting`](../referencia/sorting.mdx) ·
+  [`api.view`](../referencia/view.mdx).

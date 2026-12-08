@@ -1,0 +1,135 @@
+---
+title: api.viewport
+description: Desplazar una grilla de KDataGrid, llevar una fila o una celda al área visible y saber qué ve el usuario, con getFirstVisibleRow, setFirstVisibleRow, ensureRowVisible, ensureCellVisible, scrollRows, scrollPage, isRowVisible, getRowRect y getCellRect.
+sidebar:
+  order: 9
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.viewport` trabaja con el **área visible**: la parte de la grilla donde se ven las filas. La
+grilla muestra las filas a partir de una primera fila, alineada con el borde superior; desplazar es
+cambiar cuál es esa fila. Ninguna de estas operaciones cambia la selección ni la celda actual. Guía:
+[Área visible, desplazamiento y alturas](../guias/navegacion-y-geometria.mdx).
+
+## `GridViewportApi`
+
+<Signature of="GridViewportApi" />
+
+La parte de la API que maneja el área visible. Se llega a ella con `api.viewport`.
+
+### `getFirstVisibleRow`
+
+<Signature of="GridViewportApi.getFirstVisibleRow" />
+
+Devuelve la fila que está arriba en el área visible, con su índice de origen y su posición en la
+vista ([`VisibleRowRef`](#visiblerowref)). Devuelve `null` si no hay filas o si todas las columnas
+están ocultas.
+
+### `setFirstVisibleRow`
+
+<Signature of="GridViewportApi.setFirstVisibleRow" />
+
+Lleva la fila con ese índice de origen a la primera posición del área visible. Devuelve `true` si la
+primera fila cambió, y emite `firstVisibleRowChange`.
+
+**Pedir la última fila puede dejar otra arriba.** La grilla no deja espacio vacío debajo de la última
+fila. Si la fila pedida está tan cerca del final que debajo de ella no hay filas suficientes para
+llenar el área, queda arriba la fila desde la que entran completas todas las que siguen. Con 100
+filas iguales y lugar para 6, `setFirstVisibleRow(99)` deja arriba la 94 y devuelve `true`; la fila
+99 se ve, en el último lugar. Para asegurarte de que una fila se vea, usá
+[`ensureRowVisible`](#ensurerowvisible).
+
+Si todas las columnas están ocultas, la posición se recuerda y se aplica cuando vuelve a haber
+columnas. Un índice que no existe lanza `RangeError`.
+
+### `ensureRowVisible`
+
+<Signature of="GridViewportApi.ensureRowVisible" />
+
+Desplaza lo mínimo para que la fila se vea completa. Si ya se veía, no mueve nada. Devuelve `true` si
+la fila queda completa a la vista, o si es más alta que el área y queda ocupándola. Devuelve `false`
+si no puede mostrarla, por ejemplo porque todas las columnas están ocultas.
+
+Llega a cualquier fila sin pasar por las intermedias. Es lo que conviene usar para «ir a un
+producto».
+
+### `ensureCellVisible`
+
+<Signature of="GridViewportApi.ensureCellVisible" />
+
+Hace lo mismo que `ensureRowVisible` y además desplaza hacia los costados para que se vea la columna.
+Recibe un [`CellRef`](data.mdx#cellref). Devuelve `false` si la columna está oculta.
+
+### `scrollRows`
+
+<Signature of="GridViewportApi.scrollRows" />
+
+Avanza o retrocede la primera fila tantas posiciones como indica `offset`: positivo hacia el final,
+negativo hacia el principio. No pasa del principio ni del final. Devuelve `true` si la primera fila
+cambió.
+
+### `scrollPage`
+
+<Signature of="GridViewportApi.scrollPage" />
+
+Avanza o retrocede una página, como las teclas AvPág y RePág: tantas filas como se ven completas, y
+al menos una. Recibe [`'down'` o `'up'`](#scrollpagedirection). Devuelve `true` si la primera fila
+cambió.
+
+### `getFullyVisibleRowCount`
+
+<Signature of="GridViewportApi.getFullyVisibleRowCount" />
+
+Devuelve cuántas filas se ven completas en este momento. Con filas de distinta altura, el número
+cambia al desplazar. Vale 0 si todas las columnas están ocultas.
+
+### `isRowVisible`
+
+<Signature of="GridViewportApi.isRowVisible" />
+
+Devuelve si alguna parte de la fila está dentro del área visible. Una fila cortada por el borde
+inferior es visible. Una fila que la grilla conserva en la página pero quedó fuera del área, porque
+otra fila creció, no lo es
+([ejemplo](../guias/navegacion-y-geometria.mdx#una-fila-en-la-página-que-no-está-a-la-vista)).
+
+### `isCellVisible`
+
+<Signature of="GridViewportApi.isCellVisible" />
+
+Devuelve si alguna parte de la celda está dentro del área visible, contando también el
+desplazamiento hacia los costados. Es `false` si la columna está oculta.
+
+### `getRowRect`
+
+<Signature of="GridViewportApi.getRowRect" />
+
+Devuelve el rectángulo que ocupa la fila en la pantalla, en las mismas coordenadas que
+`getBoundingClientRect()`, o `null` si la fila no se ve. Sirve para ubicar un menú o un cartel junto
+a la fila. Vale para ese momento: pedilo cuando lo necesites, no en cada cuadro.
+
+### `getCellRect`
+
+<Signature of="GridViewportApi.getCellRect" />
+
+Devuelve el rectángulo que ocupa la celda en la pantalla, con las mismas reglas que `getRowRect`. Es
+`null` si la celda no se ve o si su columna está oculta.
+
+```ts
+const rect = api.viewport.getCellRect({ sourceIndex: 42, columnIndex: 1 });
+if (rect) abrirMenu(rect.left, rect.bottom);
+```
+
+## `VisibleRowRef`
+
+<Signature of="VisibleRowRef" />
+
+Una fila con sus dos números: `sourceIndex`, su lugar en los datos, y `viewIndex`, su posición en
+pantalla. Lo devuelve `getFirstVisibleRow` y llega en `firstVisibleRowChange`.
+
+## `ScrollPageDirection`
+
+<Signature of="ScrollPageDirection" />
+
+El argumento de [`scrollPage`](#scrollpage): `'down'` avanza hacia el final y `'up'`, hacia el
+principio.

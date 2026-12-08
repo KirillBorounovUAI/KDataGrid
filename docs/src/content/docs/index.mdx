@@ -1,0 +1,46 @@
+---
+title: KDataGrid
+description: Una grilla para mostrar, ordenar, seleccionar y recorrer datasets grandes en una aplicación web, con Vanilla o con React.
+tableOfContents: false
+---
+
+import LegacyHashRedirect from '../../components/LegacyHashRedirect.astro';
+import HomeActions from '../../components/HomeActions.astro';
+
+<LegacyHashRedirect />
+
+**Versión experimental.** Durante la serie `0.x`, la API puede cambiar de forma incompatible.
+Fijá la versión que usás y revisá los cambios antes de actualizar.
+
+KDataGrid muestra tus datos en una grilla que se desplaza fila por fila, ordena, selecciona y se
+recorre con el teclado, aunque el dataset tenga [millones de filas](guias/rendimiento.mdx). Las filas pueden tener alturas
+distintas y cada celda puede mostrar texto, una imagen, un enlace o un control propio. Se usa sin
+framework, con `kdatagrid-core`, o en React, con `kdatagrid-react`.
+
+<HomeActions />
+
+## Qué podés hacer después
+
+- **Resolver una tarea.** Las guías parten de lo que querés lograr:
+  [definir columnas](guias/columnas.mdx), [ocultarlas](guias/ocultar-columnas.mdx),
+  [seleccionar filas](guias/seleccion.mdx), [ordenar](guias/datos-y-ordenamiento.mdx),
+  [mostrar contenido propio en una celda](guias/renderers.mdx) o
+  [reaccionar a lo que hace el usuario](guias/api-y-eventos.mdx).
+- **Darle el aspecto de tu aplicación.** [Estilos y temas](estilos/index.mdx) va de cambiar los
+  colores de una grilla a un [tema Material completo](estilos/tema-material.mdx), con
+  [tema claro y oscuro](estilos/tema-claro-y-oscuro.mdx) y
+  [temas de ejemplo](estilos/temas-de-ejemplo.mdx) para copiar.
+- **Agregar comportamiento.** [Extensiones y recetas](extensiones/index.mdx) explica cómo numerar
+  filas, usar la columna de checkbox y recordar la selección o la disposición de las columnas.
+- **Consultar un nombre exacto.** La [referencia](referencia/index.mdx) tiene una entrada por cada
+  opción, método, evento y tipo, con su firma. El buscador de arriba encuentra `setVisible` o
+  `selectionChange` directamente.
+- **Probarla con muchos datos.** [Muchas filas y rendimiento](guias/rendimiento.mdx) tiene una demo
+  con hasta diez millones de filas que mide cada operación en tu navegador.
+- **Ver ejemplos completos.** Cada uno de los [ejemplos](galeria.mdx) se ejecuta en el navegador y
+  muestra su código.
+- **Entender algo que no se ve como esperabas.** El [diagnóstico](diagnostico/sintomas.mdx) parte del
+  síntoma.
+- **Trabajar con un asistente.** [Usar la documentación con un asistente](asistentes.mdx) explica cómo
+  hacer que un agente recorra este manual por su cuenta, qué archivos darle si no puede abrirlo y
+  cómo comprobar lo que responde.

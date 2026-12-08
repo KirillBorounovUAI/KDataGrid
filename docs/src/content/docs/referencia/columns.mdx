@@ -1,0 +1,157 @@
+---
+title: api.columns
+description: Cambiar por programa el ancho, el orden y la visibilidad de las columnas de KDataGrid y ajustar su ancho al contenido, con get, getWidth, setWidth, getOrder, setOrder, move, isVisible, setVisible, getVisibleOrder, autoSize, autoSizeAll y getHeaderRect.
+sidebar:
+  order: 10
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.columns` cambia la disposición de las columnas. Todas sus operaciones nombran a la columna por su
+`columnIndex`: la posición de su definición en el arreglo `columns` con el que creaste la grilla. Ese
+número no cambia aunque la columna se mueva o se oculte. Un `columnIndex` que no existe lanza
+`RangeError`.
+
+Estas operaciones funcionan aunque la columna tenga `resizable: false` o `reorderable: false`, que
+limitan sólo lo que hace el usuario con el puntero. Guías:
+[Ocultar y mostrar columnas](../guias/ocultar-columnas.mdx) ·
+[Ancho, orden y ajuste al contenido](../guias/ancho-orden-autosize.mdx).
+
+## `GridColumnsApi`
+
+<Signature of="GridColumnsApi" />
+
+La parte de la API que maneja las columnas. Se llega a ella con `api.columns`. `T` es el tipo de las filas.
+
+### `get`
+
+<Signature of="GridColumnsApi.get" />
+
+Devuelve los datos de una columna en este momento: su ancho, su lugar en el orden, si está visible y
+lo que resultó de combinar su definición con `defaultColumn`. Ver [`ColumnModel`](#columnmodel). Es
+una copia: no se actualiza si la columna cambia después.
+
+### `getWidth`
+
+<Signature of="GridColumnsApi.getWidth" />
+
+Devuelve el ancho de la columna, en píxeles. Funciona también con una columna oculta, que conserva su
+ancho.
+
+### `setWidth`
+
+<Signature of="GridColumnsApi.setWidth" />
+
+Cambia el ancho de la columna. El valor queda entre su `minWidth` y su `maxWidth`. Devuelve `true` si
+el ancho cambió, y emite `columnWidthChange`. Funciona con una columna oculta. Un ancho que no es un
+número finito lanza `RangeError`.
+
+### `getOrder`
+
+<Signature of="GridColumnsApi.getOrder" />
+
+Devuelve los `columnIndex` de **todas** las columnas, en el orden en que se muestran, con las ocultas
+en su lugar. Sirve para listar todas las columnas, por ejemplo en un selector.
+
+### `setOrder`
+
+<Signature of="GridColumnsApi.setOrder" />
+
+Establece el orden completo. Recibe una lista con el `columnIndex` de todas las columnas, cada una una
+sola vez; si falta o sobra alguna, lanza `RangeError`. Devuelve `true` si el orden cambió, y emite
+`columnOrderChange`.
+
+### `move`
+
+<Signature of="GridColumnsApi.move" />
+
+Mueve una columna a un lugar del orden. `displayIndex` es la posición de destino dentro del orden
+completo, el que devuelve `getOrder()`, donde 0 es la primera. Devuelve `true` si la columna cambió
+de lugar.
+
+```ts
+api.columns.getOrder(); // [0, 1, 2, 3]
+api.columns.move(3, 0); // [3, 0, 1, 2]
+```
+
+### `isVisible`
+
+<Signature of="GridColumnsApi.isVisible" />
+
+Devuelve si la columna se muestra. Una columna oculta sigue existiendo: conserva su ancho y su lugar en el
+orden.
+
+### `setVisible`
+
+<Signature of="GridColumnsApi.setVisible" />
+
+Muestra u oculta una columna. Devuelve `true` si cambió, y emite `columnVisibilityChange`.
+
+**Qué índice recibe.** El `columnIndex`: la posición de la definición en el arreglo `columns`, no el
+lugar donde la columna se ve hoy. Si reordenaste, la segunda columna en pantalla puede tener otro
+`columnIndex`; `getVisibleOrder()` te dice cuál.
+
+**Cómo recuperar una columna oculta.** Una columna oculta conserva su `columnIndex`, su ancho y su
+lugar en el orden, así que alcanza con `setVisible(columnIndex, true)`. Para saber cuáles están
+ocultas, recorré `getOrder()` y preguntá `isVisible`:
+
+```ts
+api.columns.setVisible(2, false);
+const ocultas = api.columns.getOrder().filter((columnIndex) => !api.columns.isVisible(columnIndex)); // [2]
+api.columns.setVisible(2, true); // vuelve a su lugar, con su ancho
+```
+
+Al ocultar una columna se retira el contenido de sus celdas, y si tenía la celda actual, ésta pasa a
+la columna visible más cercana. Se puede ocultar también la última columna visible: la grilla queda
+vacía y conserva los datos, la selección y el orden. Guía:
+[Ocultar y mostrar columnas](../guias/ocultar-columnas.mdx).
+
+### `getVisibleOrder`
+
+<Signature of="GridColumnsApi.getVisibleOrder" />
+
+Devuelve los `columnIndex` de las columnas visibles, en el orden en que se ven. El primer elemento es
+la columna de más a la izquierda. Una lista vacía quiere decir que todas están ocultas.
+
+### `autoSize`
+
+<Signature of="GridColumnsApi.autoSize" />
+
+Ajusta el ancho de una columna a su contenido. El segundo argumento dice qué medir
+([`AutoSizeMode`](columndefinition.mdx#autosizemode-1)); si no lo pasás, se usa el `autoSizeMode` de
+la columna. El resultado no pasa del menor entre `maxWidth` y `maxAutoSizeWidth`. Devuelve `true` si
+el ancho cambió. No hace nada con una columna oculta, con una `'fill'` ni con una columna funcional.
+
+```ts
+api.columns.autoSize(1, 'displayedCells'); // mide sólo las filas a la vista
+```
+
+### `autoSizeAll`
+
+<Signature of="GridColumnsApi.autoSizeAll" />
+
+Ajusta el ancho de todas las columnas que lo admiten, con las mismas reglas que `autoSize`. Devuelve
+`true` si alguna cambió.
+
+### `getHeaderRect`
+
+<Signature of="GridColumnsApi.getHeaderRect" />
+
+Devuelve el rectángulo que ocupa el encabezado de la columna en la pantalla, en las mismas
+coordenadas que `getBoundingClientRect()`. Devuelve `null` si la columna está oculta o desplazada
+fuera de la vista hacia un costado. Sirve para ubicar un menú debajo del encabezado.
+
+## `ColumnModel`
+
+<Signature of="ColumnModel" />
+
+Lo que devuelve [`get`](#get): los datos de una columna en un momento.
+
+| Campo | Qué da |
+|---|---|
+| `columnIndex` | El número de la columna. |
+| `displayIndex` | Su lugar en el orden completo, con las ocultas. |
+| `kind` | `'data'` si muestra un dato, `'extension'` si es una columna funcional. |
+| `header`, `visible`, `width` | Su encabezado, si se ve y su ancho actual. |
+| `minWidth`, `maxWidth`, `maxAutoSizeWidth`, `autoSizeMode`, `wrapMode`, `sortable`, `reorderable`, `resizable` | El valor que vale para la columna, ya combinado con `defaultColumn` y los valores incorporados. |
+| `definition` | La definición tal como la pasaste. |

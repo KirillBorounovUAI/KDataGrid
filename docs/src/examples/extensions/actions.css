@@ -1,0 +1,19 @@
+.catalog-actions {
+  height: 320px;
+}
+
+.catalog-actions button {
+  padding: 4px 7px;
+  border: 1px solid light-dark(#9497a5, #777c8e);
+  border-radius: 5px;
+  background: light-dark(white, #242735);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-actions button[aria-pressed='true'] {
+  background: light-dark(#ffedbc, #493b19);
+  color: light-dark(#593800, #ffe4a0);
+  font-weight: 600;
+}

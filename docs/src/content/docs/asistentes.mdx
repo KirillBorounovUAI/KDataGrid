@@ -1,0 +1,141 @@
+---
+title: Usar la documentación con un asistente
+description: Cómo hacer que un asistente o un agente de IA recorra por su cuenta el manual de KDataGrid a partir de su índice en texto, cómo dejarlo indicado en un proyecto, qué archivos darle si no puede abrir el manual y cómo comprobar lo que responde.
+tableOfContents: true
+---
+
+import AgentPrompt from '../../components/AgentPrompt.astro';
+
+Un asistente de IA responde bien sobre KDataGrid cuando lee la documentación de la versión que usás.
+Sin ella, completa con lo que recuerda de otras grillas y propone métodos que acá no existen.
+
+Hay dos formas de dársela:
+
+- **Que la recorra por su cuenta.** Si el asistente puede abrir direcciones y llega a donde está el
+  manual, alcanza con decirle dónde empieza. Es la forma recomendada: elige qué leer, sigue los
+  enlaces y vuelve a consultar cuando lo necesita.
+- **Pasarle los archivos.** Si no puede abrir el manual,
+  [le das el texto de las páginas](#si-el-agente-no-puede-abrir-el-manual).
+
+## Que el agente recorra el manual
+
+El manual se publica también como texto, pensado para leerlo sin navegador. El punto de entrada es
+[`/llms.txt`](/llms.txt): un índice breve que dice qué es KDataGrid y a qué versión corresponde,
+explica cómo recorrerlo y enlaza cada guía, la referencia y cada ejemplo.
+
+1. Copiá esta consulta y cambiá la integración y la tarea por las tuyas.
+2. Pegala en el agente.
+3. Si el agente pide permiso para abrir la dirección, dáselo.
+
+<AgentPrompt kind="tarea" />
+
+`<dirección del manual>` es el origen del sitio donde leés el manual, por ejemplo
+`http://localhost:5173`. Al leer esta página en un navegador, la consulta ya la trae completa.
+
+Tres cosas ayudan siempre: decir la integración, describir el resultado que querés ver y pedir la
+lista de páginas que abrió. Con esa lista sabés si leyó el manual o respondió de memoria.
+
+### Qué agentes pueden abrirlo
+
+| Dónde está el manual | Quién puede abrirlo |
+|---|---|
+| Publicado en una dirección de tu red o de internet | Cualquier asistente que abra direcciones y llegue a esa red. |
+| En tu máquina, en una dirección que empieza con `http://localhost` | Sólo un agente que corre en tu máquina, como los que trabajan en el editor o en la terminal, y mientras el manual esté en marcha. Un chat en la nube no llega: [pasale los archivos](#si-el-agente-no-puede-abrir-el-manual). |
+
+### Qué encuentra el agente
+
+| Dirección | Qué trae |
+|---|---|
+| [`/llms.txt`](/llms.txt) | El índice: versión, cómo recorrer el manual y un enlace a cada guía, a la referencia y a cada ejemplo. |
+| Una página con `.md`, como [`/guias/ocultar-columnas.md`](/guias/ocultar-columnas.md) | El texto de esa página, con su código. Sus enlaces llevan a otras páginas en texto. |
+| [`/referencia.md`](/referencia.md) | Todos los símbolos públicos y la página de referencia donde está cada uno, con su firma. |
+| Un ejemplo, como [`/ejemplos/vanilla-base.md`](/ejemplos/vanilla-base.md) | Todos los archivos de un ejemplo que funciona. |
+
+La dirección en texto de una página es la de la página sin la barra final y con `.md`:
+`/guias/columnas/` es `/guias/columnas.md`. Cada página del manual tiene arriba el enlace **Ver en
+Markdown**, y lo declara para las herramientas que buscan esa alternativa.
+
+Leyendo texto, el agente no puede ejecutar los ejemplos, usar [Probar la grilla](/probar/) ni el
+buscador: necesitan un navegador. El índice y la referencia los reemplazan. Un agente que maneja un
+navegador puede usar el sitio completo.
+
+### Dejarlo indicado en tu proyecto
+
+Para no repetir la dirección en cada consulta, agregá esto al archivo de instrucciones que tu agente
+lee al empezar. Según la herramienta se llama, por ejemplo, `AGENTS.md`, `CLAUDE.md` o
+`.github/copilot-instructions.md`. Cambiá la integración si usás Vanilla.
+
+<AgentPrompt kind="proyecto" />
+
+Si actualizás KDataGrid, revisá que la dirección siga apuntando al manual de la versión instalada. El
+índice dice a qué versión corresponde.
+
+## Si el agente no puede abrir el manual
+
+Pasa cuando el asistente no abre direcciones, o cuando el manual está en tu máquina y el asistente,
+en la nube. En ese caso dale el texto de las páginas.
+
+### Qué archivo elegir
+
+| Archivo | Cuándo usarlo |
+|---|---|
+| Una guía en Markdown, como [`/guias/ocultar-columnas.md`](/guias/ocultar-columnas.md) | Para una tarea concreta. |
+| Una página de referencia, como [`/referencia/columns.md`](/referencia/columns.md) | Junto con la guía, para que use bien los nombres y los parámetros. |
+| Un ejemplo, como [`/ejemplos/vanilla-base.md`](/ejemplos/vanilla-base.md) | Cuando querés algo parecido a un ejemplo. |
+| [`/llms.txt`](/llms.txt) | Cuando no sabés qué guía necesitás: el asistente te puede decir cuáles pedirle. |
+
+Para una tarea concreta alcanzan la guía y la página de referencia que corresponden. No hace falta
+darle todo.
+
+### Un chat que acepta archivos o texto
+
+1. Abrí la versión Markdown de la página con **Ver en Markdown**.
+2. Guardala con «Guardar como» del navegador, o seleccioná todo el texto y copialo.
+3. Adjuntá el archivo o pegá el texto en la conversación, junto con tu pregunta.
+
+### Un asistente en el editor, con acceso a tu proyecto
+
+1. Guardá en tu proyecto los archivos Markdown que necesitás, por ejemplo en una carpeta
+   `docs/kdatagrid/`. Bajalos del manual que corresponde a la versión de KDataGrid que tenés
+   instalada.
+2. Agregá esos archivos al contexto de la consulta con la función de archivos de tu editor.
+3. Pedí la solución para tu código, nombrando el archivo donde va.
+
+### Una consulta para adaptar
+
+```text
+Uso KDataGrid con React. Con la guía de columnas y la referencia adjuntas, mostrame
+cómo ocultar la columna Precio desde un botón y volver a mostrarla. Usá las
+importaciones y los métodos de esta revisión.
+```
+
+Para esa consulta, los archivos son [`/guias/ocultar-columnas.md`](/guias/ocultar-columnas.md) y
+[`/referencia/columns.md`](/referencia/columns.md). Cambiá la integración, la tarea y los archivos por
+los tuyos, y pedí que use sólo lo que está en los archivos.
+
+## Qué no poner en la consulta
+
+No pegues datos de tu aplicación que no hagan falta, y menos datos personales o claves: para
+preguntar por la grilla alcanza con la forma de tus datos. Vale también para el archivo de
+instrucciones del proyecto.
+
+## Comprobar la respuesta
+
+Un asistente puede equivocarse aunque haya leído la documentación. Antes de usar lo que te dio:
+
+1. **Mirá qué leyó.** Si recorrió el manual, la lista de páginas tiene que incluir la guía de la
+   tarea y la referencia de lo que usó. Si no abrió ninguna, respondió de memoria.
+2. **Compará las firmas.** Buscá cada método en la [referencia](referencia/index.mdx). El nombre, los
+   parámetros y lo que devuelve tienen que coincidir. Por ejemplo, `setVisible` recibe el
+   `columnIndex` y un booleano: [`columns.setVisible`](referencia/columns.mdx#setvisible).
+3. **Compará con un ejemplo que funciona.** Abrí el ejemplo más parecido en [Ejemplos](galeria.mdx),
+   ejecutalo y mirá su código con **Ver código**. Las importaciones de la respuesta tienen que ser las
+   mismas: `kdatagrid-core` con Vanilla, `kdatagrid-react` con React.
+4. **Probalo.** Si TypeScript marca un error en un nombre o en un parámetro, la respuesta usó algo que
+   no existe en esta versión.
+
+## Qué contienen los archivos de texto
+
+Los archivos Markdown salen de las mismas fuentes que estas páginas: el texto, el código de los
+ejemplos tal como se ejecuta y las firmas de los paquetes. Lo que acá es un diagrama, ahí está
+escrito. No incluyen la navegación del sitio; cada uno termina con un enlace al índice.

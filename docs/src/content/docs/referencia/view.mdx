@@ -1,0 +1,54 @@
+---
+title: api.view
+description: Convertir entre la posición de una fila en pantalla (viewIndex) y su lugar en los datos (sourceIndex) en KDataGrid, con getRowCount, contains, getSourceIndex y getViewIndex.
+sidebar:
+  order: 5
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.view` responde por las filas **en el orden en que se muestran**. Sirve para pasar de «la tercera
+fila que se ve» a una fila de los datos, y al revés. No depende de qué filas estén en el área visible.
+Guía: [Cómo piensa la grilla](../guias/modelo-mental.mdx).
+
+## `GridViewApi`
+
+<Signature of="GridViewApi" />
+
+La parte de la API que conoce el orden en que se muestran las filas. Se llega a ella con `api.view`.
+
+### `getRowCount`
+
+<Signature of="GridViewApi.getRowCount" />
+
+Cantidad de filas que se pueden recorrer. Es la misma que `data.getRowCount()`.
+
+### `contains`
+
+<Signature of="GridViewApi.contains" />
+
+Devuelve si la fila con ese índice de origen está entre las que se pueden recorrer. Hoy es `true` para
+toda fila de los datos. Un índice que no existe lanza `RangeError`.
+
+### `getSourceIndex`
+
+<Signature of="GridViewApi.getSourceIndex" />
+
+Recibe una posición en la vista, donde 0 es la primera fila que se muestra, y devuelve el índice de
+origen de la fila que está ahí. Es la forma de recorrer las filas en el orden que ve el usuario. La
+posición va de 0 a `view.getRowCount() - 1`; fuera de ese rango lanza `RangeError`.
+
+```ts
+// Los nombres en el orden en que se ven
+for (let posicion = 0; posicion < api.view.getRowCount(); posicion++) {
+  console.log(api.data.getRow(api.view.getSourceIndex(posicion)).nombre);
+}
+```
+
+### `getViewIndex`
+
+<Signature of="GridViewApi.getViewIndex" />
+
+Recibe el índice de origen de una fila y devuelve en qué posición se muestra, o `null` si la fila no
+está entre las que se pueden recorrer. El resultado cambia al ordenar. Por eso un índice de vista no
+sirve para guardar una selección ni para volver a encontrar una fila más tarde.

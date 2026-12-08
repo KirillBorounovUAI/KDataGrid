@@ -1,0 +1,23 @@
+/* La grilla ocupa el 100 % del elemento que la contiene: ese elemento
+   necesita una altura. Con `height: auto` la grilla queda sin altura y no se
+   ve ninguna fila. */
+/* #region container */
+.first-grid {
+  height: 320px;
+}
+/* #endregion container */
+
+.first-grid-example {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+}
+
+.first-grid-status {
+  margin: 8px 0;
+}
+
+.first-grid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

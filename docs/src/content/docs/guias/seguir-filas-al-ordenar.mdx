@@ -1,0 +1,72 @@
+---
+title: Seguir productos seleccionados al ordenar
+description: Seleccionar dos productos en KDataGrid, ordenar por nombre y comprobar que siguen seleccionados aunque cambien de posición, distinguiendo el código del producto, el índice de origen (sourceIndex) y el índice de vista (viewIndex).
+sidebar:
+  order: 7
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Al ordenar, el producto sigue seleccionado aunque cambie de posición. Este ejemplo te deja verlo con
+dos productos y te muestra los dos números que usa la grilla para cada uno.
+
+## Probalo
+
+1. Ejecutá el ejemplo y tildá dos productos, por ejemplo *Lámpara de pie* (`SKU-104`) y *Ventilador
+   de techo* (`SKU-110`).
+2. Mirá la tabla de abajo. El **índice de origen** (`sourceIndex`) es el lugar del producto en los
+   datos: 3 y 9. El **índice de vista** (`viewIndex`) es su posición en pantalla; sin ordenar, son
+   iguales.
+3. Pulsá **Ordenar por nombre**, o hacé clic en el encabezado «Nombre».
+4. Mirá otra vez. Los dos siguen seleccionados y su índice de origen no cambió. El de vista sí: en
+   orden alfabético, la lámpara pasa a la posición 12 y el ventilador a la 22.
+
+<Example id="seguir-filas-vanilla" />
+
+## Por qué pasa
+
+La grilla recuerda **qué filas** están seleccionadas, no **qué posiciones**. Ordenar cambia qué fila
+ocupa cada posición y nada más. Por eso:
+
+- [`selection.isSelected(3)`](../referencia/selection.mdx#isselected) sigue devolviendo `true` para
+  la lámpara, esté donde esté.
+- [`view.getViewIndex(3)`](../referencia/view.mdx#getviewindex) devuelve su posición nueva.
+- No se emite `selectionChange`, porque la selección no cambió. Sí se emite `sortChange`.
+
+El código `SKU-104` es el nombre que tu aplicación le da al producto. El índice de origen es el
+nombre que le da la grilla, y vale mientras no reemplaces los datos. El índice de vista es sólo una
+posición.
+
+## El código
+
+La tabla se arma con una función que sirve para las dos integraciones. Recorre la selección y, para
+cada fila, pide el producto y su posición en la vista:
+
+<Source file="selection/identity.ts" region="describe" title="identity.ts · describir la selección" />
+
+Para ordenar por programa se usa `sorting.set` con el `columnIndex` de «Nombre»:
+
+<Source file="selection/identity.ts" region="sort" title="identity.ts · ordenar" />
+
+Lo que cambia entre integraciones es cómo se escuchan los eventos. Con Vanilla, `api.on`:
+
+<Source file="selection/follow-rows-vanilla.ts" region="events" title="Vanilla · eventos" />
+
+Con React, los props `onSelectionChange` y `onSortChange`:
+
+<Source file="selection/FollowRowsReact.tsx" region="events" title="React · eventos" />
+
+## Y si reemplazo los datos
+
+Si le das a la grilla otros datos, la selección queda vacía: la fila 3 de los datos nuevos puede ser
+otro producto. Para que los mismos productos sigan seleccionados, tu aplicación tiene que buscarlos
+en los datos nuevos. Hay dos recetas: [por código de producto](../extensiones/seleccion-por-codigo.mdx)
+y [sin códigos](../extensiones/seleccion-sin-codigo.mdx).
+
+## Siguiente paso
+
+- [Seleccionar filas](seleccion.mdx): qué hace cada clic y cada tecla.
+- Referencia: [`api.selection`](../referencia/selection.mdx) · [`api.view`](../referencia/view.mdx) ·
+  [`api.sorting`](../referencia/sorting.mdx) ·
+  [`selectionChange`](../referencia/eventos.mdx#selectionchange).

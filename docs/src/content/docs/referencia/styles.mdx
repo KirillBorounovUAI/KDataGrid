@@ -1,0 +1,64 @@
+---
+title: api.styles
+description: Volver a aplicar las reglas de estilo de KDataGrid con api.styles.refresh cuando cambia un dato de la aplicación, y las propiedades de GridVisualStyle que aceptan rowStyle, cellStyle y headerStyle.
+sidebar:
+  order: 11
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.styles` tiene una sola operación, para cuando una regla de estilo depende de un dato de tu
+aplicación que cambió. Guía: [Reglas por fila y por celda](../estilos/reglas-condicionales.mdx).
+
+## `GridStylesApi`
+
+<Signature of="GridStylesApi" />
+
+La parte de la API que trabaja con las reglas de estilo. Se llega a ella con `api.styles`.
+
+### `refresh`
+
+<Signature of="GridStylesApi.refresh" />
+
+Vuelve a evaluar `rowClassName`, `rowStyle`, `cellClassName` y `cellStyle` para las filas que están en
+la página. No devuelve nada y no emite eventos.
+
+Usalo cuando una regla escrita como función lee algo que la grilla no conoce, como un umbral que elige
+el usuario, y ese valor cambió: sin `refresh`, las filas que ya estaban en pantalla conservan su
+aspecto, y sólo las que aparezcan después usan el valor nuevo.
+
+```ts
+umbral = 20;          // la regla de fila lee esta variable
+api.styles.refresh(); // las filas en pantalla toman el valor nuevo
+```
+
+No toca el contenido de las celdas, la selección ni la celda actual. Trabaja sólo sobre las filas que
+están en la página, así que su costo no depende de la cantidad de datos. Un cambio de tema por CSS no
+lo necesita.
+
+## `GridVisualStyle`
+
+<Signature of="GridVisualStyle" />
+
+Las propiedades que acepta un estilo de fila, de celda o de encabezado: lo usan
+[`rowStyle`](creategrid.mdx#rowstyle), [`cellStyle`](columndefinition.mdx#cellstyle) y
+[`headerStyle`](columndefinition.mdx#headerstyle). Todas son opcionales: cada objeto dice sólo lo que
+quiere cambiar, y lo demás queda como estaba.
+
+| Propiedad | Equivale en CSS a |
+|---|---|
+| `backgroundColor` | `background-color` |
+| `color` | `color` |
+| `fontWeight` | `font-weight` |
+| `fontStyle` | `font-style` |
+| `textDecoration` | `text-decoration` |
+| `textAlign` | `text-align` |
+
+Cada valor es texto CSS. Un color puede ser fijo (`'#b42318'`), una variable de tu hoja de estilos
+(`'var(--aviso-texto)'`) o un par `'light-dark(#b42318, #fda29b)'`; los dos últimos acompañan al
+[tema claro u oscuro](../estilos/tema-claro-y-oscuro.mdx#los-colores-de-tus-reglas) sin volver a
+evaluar la regla.
+
+Cuando una fila y una celda definen la misma propiedad, la grilla decide cuál gana:
+[el orden está en la guía](../estilos/reglas-condicionales.mdx#seguir-una-celda-regla-puntero-y-selección).
+Para cualquier otra propiedad CSS, usá una clase con `rowClassName` o `cellClassName`.

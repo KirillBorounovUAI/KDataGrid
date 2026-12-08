@@ -1,0 +1,86 @@
+.recipe-demo {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+}
+
+.recipe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.recipe-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding: 4px 8px 8px;
+  border: 1px solid light-dark(#d0d5dd, #3a3f46);
+  border-radius: 6px;
+}
+
+.recipe-group legend {
+  padding: 0 4px;
+  font-weight: 600;
+  color: light-dark(#475467, #a0a8b4);
+}
+
+/* La grilla ocupa el alto de este contenedor. */
+.recipe-grid {
+  height: 240px;
+}
+
+.recipe-panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.recipe-state {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.recipe-state p {
+  margin: 4px 0;
+}
+
+.recipe-state pre {
+  max-height: 220px;
+  margin: 4px 0;
+  padding: 8px;
+  overflow: auto;
+  font-size: 12px;
+  background: light-dark(#f2f4f7, #1f2227);
+  border-radius: 4px;
+}
+
+.recipe-log {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.recipe-log h4 {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.recipe-log ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.recipe-error {
+  color: light-dark(#b42318, #fda29b);
+  font-weight: 600;
+}
+
+.recipe-ok {
+  color: light-dark(#067647, #75e0a7);
+  font-weight: 600;
+}

@@ -1,0 +1,136 @@
+/* Tema de ejemplo con estética Material, hecho con la superficie pública de
+   KDataGrid: variables de color, clases de la grilla y la clase del tema en
+   `className`.
+
+   Cada color tiene un valor claro y uno oscuro: el tema usa uno u otro según
+   `color-scheme`, la propiedad CSS que dice qué esquema usa esa parte de la
+   página. Tu aplicación tiene que declararla en una hoja de estilos, por
+   ejemplo `:root { color-scheme: light dark; }`. */
+
+/* 1. Colores y superficie ------------------------------------------------ */
+/* #region surface */
+.kdg-root.tema-material {
+  /* Paleta del tema: light-dark(claro, oscuro) */
+  --md-primary: light-dark(#6750a4, #d0bcff);
+  --md-on-surface: light-dark(#1d1b20, #e6e0e9);
+  --md-on-surface-variant: light-dark(#49454f, #cac4d0);
+  --md-surface: light-dark(#fffbfe, #141218);
+  --md-outline: light-dark(#79747e, #938f99);
+  --md-outline-variant: light-dark(#cac4d0, #49454f);
+  --md-hover: light-dark(#f3edf7, #2b2930);
+  --md-selected: light-dark(#e8def8, #4a4458);
+
+  /* Variables de la grilla */
+  --kdg-bg-color: var(--md-surface);
+  --kdg-fg-color: var(--md-on-surface);
+  --kdg-header-bg-color: var(--md-surface);
+  --kdg-border-color: var(--md-outline-variant);
+  --kdg-border-color-soft: light-dark(#e7e0ec, #36343b);
+  --kdg-row-alternate-bg: var(--md-surface); /* sin filas alternadas */
+  --kdg-row-hover-bg: var(--md-hover);
+  --kdg-row-selected-bg: var(--md-selected);
+  --kdg-current-accent-color: var(--md-primary);
+  --kdg-scrollbar-track-color: var(--md-surface);
+  --kdg-scrollbar-thumb-color: light-dark(#c4bcd0, #4f4a59);
+  --kdg-scrollbar-thumb-hover-color: light-dark(#958da5, #79747e);
+
+  /* Superficie elevada con esquinas redondeadas */
+  border-radius: 12px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 3px 1px rgba(0, 0, 0, 0.15);
+
+  /* Tipografía */
+  font-family: Roboto, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.25px;
+}
+/* #endregion surface */
+
+/* 2. Encabezados --------------------------------------------------------- */
+/* #region headers */
+.tema-material .kdg-header-cell {
+  padding: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--md-on-surface-variant);
+  border-right: 0;
+}
+
+.tema-material .kdg-sort-glyph {
+  color: var(--md-primary);
+  opacity: 1;
+}
+/* #endregion headers */
+
+/* 3. Borde para cambiar el ancho ------------------------------------------- */
+/* #region resize */
+/* El ancho de una columna se cambia arrastrando .kdg-resize-handle, una
+   franja angosta sobre el borde derecho de su encabezado. Sin la línea
+   vertical no se ve dónde está: el tema le pone de fondo una línea corta,
+   centrada. Con el puntero encima y mientras se arrastra, la grilla resalta
+   el borde por encima de ese fondo, acá con el color primario. */
+.tema-material .kdg-resize-handle {
+  background: linear-gradient(var(--md-outline), var(--md-outline)) center / 1px 40% no-repeat;
+}
+/* #endregion resize */
+
+/* 4. Filas: separación y densidad ------------------------------------------ */
+/* #region rows */
+.tema-material .kdg-cell {
+  padding: 14px 16px; /* densidad estándar; con 8px 16px queda compacta */
+  line-height: 20px;
+  border-right: 0; /* sólo divisores horizontales */
+}
+
+.tema-material .kdg-vscrollbar-track,
+.tema-material .kdg-header-spacer {
+  border-left: 0;
+}
+
+/* La columna de casillas es angosta: sin relleno a los costados, la casilla
+   entra entera. */
+.tema-material .kdg-cell:has(.kdg-selection-checkbox),
+.tema-material .kdg-header-cell:has(.kdg-selection-checkbox) {
+  padding-inline: 0;
+}
+/* #endregion rows */
+
+/* 5. Estados de interacción ---------------------------------------------- */
+/* #region states */
+/* El puntero y la selección usan las variables de arriba. La fila actual
+   lleva una barra del color primario y la celda actual, un borde redondeado. */
+.tema-material .kdg-cell-current {
+  outline: 2px solid var(--md-primary);
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+
+/* La casilla de la columna de selección toma el color primario. */
+.tema-material .kdg-selection-checkbox {
+  accent-color: var(--md-primary);
+}
+/* #endregion states */
+
+/* 6. Foco de la grilla ---------------------------------------------------- */
+/* #region focus */
+/* Se quitan los dos trazos del contorno predeterminado... */
+.kdg-root.tema-material:focus {
+  outline: none;
+}
+
+.kdg-root.tema-material:focus::after {
+  content: none;
+}
+
+/* ...y, al llegar con el teclado, el borde de la superficie pasa al color
+   primario con un halo. */
+.kdg-root.tema-material:focus-visible {
+  border-color: var(--md-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--md-primary) 35%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 3px 1px rgba(0, 0, 0, 0.15);
+}
+/* #endregion focus */

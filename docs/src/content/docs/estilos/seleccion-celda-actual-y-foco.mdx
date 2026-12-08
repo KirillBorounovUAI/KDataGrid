@@ -1,0 +1,69 @@
+---
+title: Selección, celda actual y foco
+description: Distinguir en KDataGrid la selección de filas, la marca de la celda actual y el contorno exterior de foco de la grilla, y cambiar o quitar ese contorno con CSS sin perder la navegación por teclado.
+sidebar:
+  label: 4. Selección, celda actual y foco
+  order: 4
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+La grilla muestra tres cosas distintas que conviene no confundir antes de cambiar su aspecto.
+
+| Qué se ve | Qué significa | Cómo se cambia su aspecto |
+|---|---|---|
+| Fondo de una o varias filas | La **selección**: las filas que eligió el usuario. | `--kdg-row-selected-bg` |
+| Borde alrededor de una celda y barra a la izquierda de su fila | La **celda actual**: adónde se mueven las flechas. Hay una sola. | `--kdg-current-accent-color`, `.kdg-cell-current`, `.kdg-row-current` |
+| Contorno alrededor de toda la grilla | El **foco exterior**: el teclado está en la grilla. Aparece al llegar con Tab. | La receta de esta página |
+
+Con Ctrl+clic o Command+clic podés quitar de la selección la fila donde está la celda actual, y
+la grilla conserva su selección y su celda actual aunque el foco esté en otro lado.
+
+## Probalo
+
+Las dos grillas son iguales, salvo que la de la derecha tiene la clase `foco-personalizado`.
+
+<Example id="foco-exterior-vanilla" />
+
+1. Hacé clic fuera del ejemplo y avanzá con Tab hasta la primera grilla: aparece un contorno alrededor
+   de toda la grilla.
+2. Mové la celda actual con las flechas.
+3. Dentro de una grilla, Tab avanza de celda en celda y sale por la última. Apretá Ctrl+Fin para ir a
+   la última celda y después Tab: el foco pasa a la segunda grilla. No aparece el contorno, pero el
+   texto de abajo dice que el foco está ahí, y las flechas siguen moviendo la celda actual.
+
+Con un clic del puntero el contorno no aparece en ninguna de las dos: el navegador lo muestra sólo
+cuando el foco llega por teclado.
+
+## La receta: quitar el contorno exterior
+
+El contorno predeterminado tiene dos trazos: el `outline` de la raíz y un trazo interior dibujado con
+`::after`, que queda por encima de las celdas. Para quitarlo en las grillas que tengan tu clase:
+
+<Source file="styles/focus.css" region="recipe" title="focus.css · receta" />
+
+La primera regla quita el contorno de la raíz y la segunda, su trazo interior. El foco sigue en la
+grilla y la navegación por teclado continúa. No cambian la selección, el borde de la celda actual ni
+el foco de los controles que haya dentro de las celdas.
+
+La clase se asigna a la raíz con `className`. Con Vanilla:
+
+<Source file="styles/focus-vanilla.ts" region="grids" title="Vanilla" />
+
+Con React:
+
+<Source file="styles/FocusReact.tsx" region="grids" title="React" />
+
+Para cambiar el contorno en lugar de quitarlo, redefiní `--kdg-current-accent-color`, que también
+cambia el color de la celda actual, o escribí tus propias reglas con el mismo selector.
+
+## No dejes a quien usa el teclado sin una señal
+
+El contorno le dice a quien navega con Tab que llegó a la grilla. Si lo quitás, reemplazalo por otra
+señal visible. El [tema Material](tema-material.mdx) quita los dos trazos y, cuando el foco llega por
+teclado, cambia el color del borde de la superficie y le agrega un halo.
+
+## Siguiente paso
+
+[Una grilla con estética Material](tema-material.mdx).

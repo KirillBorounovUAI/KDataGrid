@@ -1,0 +1,13 @@
+/* El tema elige sus colores claros u oscuros según `color-scheme`. Esta hoja
+   lo declara para toda la página: acá, el esquema del sistema operativo.
+
+   Si tu aplicación ya declara `color-scheme` en una hoja de estilos, no
+   necesitás este archivo. Si tiene su propio selector de tema, reemplazá la
+   regla por las de tu selector, por ejemplo:
+
+     :root { color-scheme: light; }
+     :root[data-theme='dark'] { color-scheme: dark; }
+*/
+:root {
+  color-scheme: light dark;
+}

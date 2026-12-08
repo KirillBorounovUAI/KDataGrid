@@ -1,0 +1,69 @@
+---
+title: Definir columnas
+description: Declarar las columnas de KDataGrid con ColumnDefinition, compartir valores con defaultColumn y saber qué valor gana, y distinguir lo que se fija al crear la grilla de lo que se cambia después.
+sidebar:
+  order: 2
+---
+
+import Source from '../../../components/Source.astro';
+import Example from '../../../components/Example.astro';
+import ColumnPrecedence from '../../../components/ColumnPrecedence.astro';
+
+Para mostrar el código, el nombre, la categoría y el precio de tus productos, declarás una columna por
+cada dato: de dónde sale el valor, cómo se presenta y qué ancho tiene.
+
+## Una columna de datos
+
+Cada columna toma su valor de la fila con `valueAccessor`. Si hace falta presentarlo de otra forma, lo
+transforma con `displayFormatter`. El resto de las propiedades ajusta el tamaño, cómo se parte el
+texto, qué puede hacer el usuario y cómo se ordena: están todas en
+[`ColumnDefinition`](../referencia/columndefinition.mdx).
+
+<Source file="selection/catalog.ts" region="columns" title="catalog.ts · columnas" />
+
+En ese catálogo, Precio se muestra como moneda sin cambiar el valor: `api.data.getValue` devuelve el
+número y `api.data.getDisplayValue`, el texto. Nombre se ordena con un comparador en español, para que
+las tildes queden donde corresponde. Código tiene `sortable: false`: un clic en su encabezado no
+ordena, aunque `api.sorting.set` sí puede hacerlo.
+
+## Valores compartidos y qué valor gana
+
+Lo que se repite en todas las columnas va una sola vez en
+[`defaultColumn`](../referencia/creategrid.mdx#defaultcolumn). Cada propiedad se resuelve por separado,
+de lo más general a lo más específico: *valor incorporado → `defaultColumn` → definición de la
+columna*.
+
+<ColumnPrecedence />
+
+## El esquema se fija al crear la grilla
+
+El arreglo `columns` se lee una vez, al crear la grilla. La posición de cada definición en ese arreglo
+es su `columnIndex`, y ese número identifica a la columna mientras la grilla exista: no hay forma de
+agregar, quitar o reemplazar definiciones. Lo que sí cambia después, por la API o porque el usuario
+arrastra, es la disposición: ancho, orden y visibilidad.
+
+| Para... | Usá... |
+|---|---|
+| Ocultar o mostrar una columna | [`columns.setVisible`](ocultar-columnas.mdx) |
+| Cambiar el ancho o el orden, o ajustar el ancho al contenido | [`setWidth`, `move`, `setOrder` y `autoSize`](ancho-orden-autosize.mdx) |
+| Mostrar otros datos con las mismas columnas | [`data.setDataset`](../referencia/data.mdx#setdataset) o, en React, otro arreglo en `dataset` |
+| Mostrar otro juego de columnas | Otra grilla: `destroy()` y `createGrid` de nuevo o, en React, otra `key` |
+
+Ocultar y mostrar cubre la personalización habitual. Si una pantalla alterna entre dos tipos de
+registro con columnas distintas, como productos y eventos, cada tipo necesita su propia grilla. Como
+las columnas se leen una sola vez, en React podés escribirlas dentro del JSX sin memoizarlas: un render
+posterior no las reemplaza.
+
+<Example id="vanilla-base" />
+
+## Columnas que no muestran un dato
+
+El arreglo `columns` también acepta, en cualquier posición, columnas que no salen de un dato de la
+fila: la de checkbox o una que numera las filas. Ver [Extender la grilla](../extensiones/index.mdx).
+
+## Siguiente paso
+
+- [Ocultar y mostrar columnas](ocultar-columnas.mdx).
+- [Ancho, orden y ajuste al contenido](ancho-orden-autosize.mdx).
+- Referencia: [`ColumnDefinition`](../referencia/columndefinition.mdx) ·
+  [`api.columns`](../referencia/columns.mdx).

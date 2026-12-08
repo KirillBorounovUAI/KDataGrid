@@ -1,0 +1,142 @@
+---
+title: GridApi
+description: El objeto con el que se consulta y se opera una grilla de KDataGrid, sus partes data, view, selection, sorting, navigation, viewport, columns y styles, y los métodos on, batch, focus y destroy.
+sidebar:
+  order: 3
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`GridApi` es lo que devuelve [`createGrid`](creategrid.mdx#creategrid) y lo que entrega
+[`apiRef`](react.mdx#apiref) en React. Sus operaciones están agrupadas por tema. Cuatro reglas valen
+para todas:
+
+- **El cambio vale en el momento.** La consulta siguiente ya lo ve. La grilla se redibuja y avisa
+  cuando la operación termina o, dentro de [`batch`](#batch), cuando termina el grupo.
+- **Las filas se nombran por su índice de origen** (`sourceIndex`) y las columnas por su
+  `columnIndex`. Ninguno cambia al ordenar, reordenar u ocultar. Un índice que no existe lanza
+  `RangeError`; un argumento con otra forma, `TypeError`.
+- **`true` quiere decir que algo cambió.** Una operación que deja todo como estaba devuelve `false` y
+  no emite eventos. Las que empiezan con `ensure` devuelven si lo que piden se cumple.
+- **Después de `destroy`**, las operaciones no hacen nada.
+
+Guía: [Operar la grilla y reaccionar a sus eventos](../guias/api-y-eventos.mdx).
+
+## `GridApi`
+
+<Signature of="GridApi" />
+
+La API de una grilla. El parámetro `T` es el tipo de las filas.
+
+### `data`
+
+<Signature of="GridApi.data" />
+
+Los datos de la grilla: leer una fila o el valor de una celda y reemplazar los datos. Ver
+[`api.data`](data.mdx).
+
+### `view`
+
+<Signature of="GridApi.view" />
+
+Las filas en el orden en que se muestran: pasar de una posición en pantalla a una fila de los datos y
+al revés. Ver [`api.view`](view.mdx).
+
+### `selection`
+
+<Signature of="GridApi.selection" />
+
+Las filas seleccionadas: consultar, seleccionar, quitar, guardar y restaurar. Ver
+[`api.selection`](selection.mdx).
+
+### `sorting`
+
+<Signature of="GridApi.sorting" />
+
+Por qué columnas están ordenadas las filas, y cambiarlo. Ver [`api.sorting`](sorting.mdx).
+
+### `navigation`
+
+<Signature of="GridApi.navigation" />
+
+La celda actual: la que mueve el teclado. Ver [`api.navigation`](navigation.mdx).
+
+### `viewport`
+
+<Signature of="GridApi.viewport" />
+
+El área visible: qué fila está arriba, desplazar, llevar una fila a la vista y saber dónde está en la
+pantalla. Ver [`api.viewport`](viewport.mdx).
+
+### `columns`
+
+<Signature of="GridApi.columns" />
+
+El ancho, el orden y la visibilidad de las columnas, y el ajuste del ancho al contenido. Ver
+[`api.columns`](columns.mdx).
+
+### `styles`
+
+<Signature of="GridApi.styles" />
+
+Volver a aplicar las reglas de estilo cuando cambia un dato de tu aplicación. Ver
+[`api.styles`](styles.mdx).
+
+### `on`
+
+<Signature of="GridApi.on" />
+
+Suscribe un handler a un [evento](eventos.mdx) y devuelve la función que lo da de baja. TypeScript
+deduce el tipo del dato a partir del nombre del evento.
+
+```ts
+const stop = api.on('selectionChange', (event) => console.log(event.current.count));
+stop(); // deja de recibirlo
+```
+
+El handler recibe los eventos que ocurran desde ese momento. No recibe `ready`, que ya pasó: para
+eso está la opción [`on`](creategrid.mdx#on) de `createGrid`. Un handler que se suscribe dentro de un
+`batch` empieza a recibir avisos de cambio cuando ese grupo termina.
+
+### `batch`
+
+<Signature of="GridApi.batch" />
+
+Ejecuta la función que recibe y agrupa lo que haga: la grilla se redibuja una sola vez, al final, y
+emite un solo aviso por cada cosa que cambió, con el estado anterior al grupo en `previous` y el final
+en `current`. Devuelve lo que devuelve la función. Dentro de ella, cada consulta ya ve los cambios
+hechos. Se puede usar un `batch` dentro de otro: todo se resuelve cuando termina el de afuera.
+
+```ts
+api.batch(() => {
+  api.columns.setWidth(0, 150);
+  api.columns.setVisible(3, false);
+  api.columns.setOrder([2, 0, 1, 3]);
+});
+```
+
+No deshace nada: si la función lanza una excepción, lo que ya aplicó queda aplicado, se avisa y la
+excepción sigue su camino. Por eso conviene validar antes
+([receta de vista guardada](../extensiones/guardar-y-restaurar-la-vista.mdx#validar-antes-de-cambiar-nada)).
+La función tiene que ser síncrona: el grupo no sigue abierto después de un `await`.
+
+### `focus`
+
+<Signature of="GridApi.focus" />
+
+Lleva el foco del teclado a la grilla, para que las flechas muevan la celda actual. Usalo después de
+que el usuario opere un control tuyo, como un botón «Ir a la fila». Funciona aunque no haya filas ni
+columnas a la vista.
+
+### `destroy`
+
+<Signature of="GridApi.destroy" />
+
+Libera la grilla. Emite `destroy` una vez, cuando todavía se la puede consultar, y después retira su
+DOM y libera renderers, columnas funcionales, suscripciones y listeners. Llamarla otra vez no hace
+nada. En React no hace falta: la grilla se libera al desmontar `<KDataGrid>`.
+
+```ts
+api.on('destroy', () => clearInterval(miIntervalo)); // liberar lo propio
+api.destroy();
+```

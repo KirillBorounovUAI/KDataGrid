@@ -1,0 +1,205 @@
+---
+title: kdatagrid-react
+description: El componente KDataGrid para React, sus props dataset, columns, apiRef, className, style, rowClassName, rowStyle y los props de evento, qué props se leen en cada render y cuáles al montar, y reactRenderer para mostrar componentes en las celdas.
+sidebar:
+  order: 15
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`kdatagrid-react` integra la grilla con React 18 o posterior. Desde este paquete también se puede
+importar todo lo de `kdatagrid-core`: `GridApi`, `ColumnDefinition`, los renderers incorporados y
+`createSelectionCheckboxColumn` son los mismos. Guías: [Empezar con React](../inicio/react.mdx) ·
+[Usar la grilla en React](../guias/react.mdx).
+
+## `KDataGrid`
+
+<Signature of="KDataGrid" />
+
+El componente. Crea una grilla al montarse y la libera al desmontarse. Entre esos dos momentos, cada
+render le pasa sólo lo que cambió: un render del componente padre conserva los anchos, el orden, la
+selección y el estado de los componentes que haya en las celdas.
+
+Ocupa todo el alto de su contenedor, que por eso necesita una altura. Se monta en el navegador.
+
+```tsx
+<div style={{ height: 400 }}>
+  <KDataGrid dataset={productos} columns={columnas} onSelectionChange={(event) => setCantidad(event.current.count)} />
+</div>
+```
+
+## `KDataGridProps`
+
+<Signature of="KDataGridProps" />
+
+Los props de `<KDataGrid>`. Son las opciones de [`createGrid`](creategrid.mdx#gridoptions), más
+`apiRef` y un prop por evento. `dataset` y `columns` son obligatorios.
+
+### `dataset`
+
+<Signature of="KDataGridProps.dataset" />
+
+Los datos. Se lee en cada render: pasar **otro arreglo** reemplaza los datos, como
+[`api.data.setDataset`](data.mdx#setdataset), aunque las filas sean iguales. La selección queda vacía
+y la grilla vuelve al principio; las columnas conservan su disposición. Pasar el mismo arreglo no hace
+nada. Guardalo en un estado o calculalo con `useMemo` para no reemplazar los datos en cada render.
+
+### `columns`
+
+<Signature of="KDataGridProps.columns" />
+
+Las columnas. Se lee una vez, al montar: otro arreglo en un render posterior no tiene efecto, así que
+no hace falta memoizarlo. Acepta columnas de datos y columnas funcionales. Para otras columnas, montá
+otra grilla cambiando la `key` del componente.
+
+### `apiRef`
+
+<Signature of="KDataGridProps.apiRef" />
+
+Recibe la [`GridApi`](gridapi.mdx) de la grilla. Acepta un objeto de `useRef` o una función; el setter
+de un estado sirve como función, y hace que el componente se vuelva a dibujar cuando la API está
+disponible. La API llega antes de `onReady`. Al desmontar, el ref vuelve a `null`.
+
+```tsx
+const apiRef = useRef<GridApi<Producto>>(null);
+<KDataGrid dataset={productos} columns={columnas} apiRef={apiRef} />
+<button onClick={() => apiRef.current?.selection.clear()}>Limpiar</button>
+```
+
+### `className`
+
+<Signature of="KDataGridProps.className" />
+
+Clases de la raíz de la grilla, junto a `kdg-root`. Se lee en cada render: cambiarla cambia el tema
+sin montar otra grilla. Ver [Dar un tema a una grilla](../estilos/index.mdx) y la
+[receta de foco](../estilos/seleccion-celda-actual-y-foco.mdx#la-receta-quitar-el-contorno-exterior).
+
+### `style`
+
+<Signature of="KDataGridProps.style" />
+
+Estilo en línea de la raíz de la grilla, como el `style` de cualquier elemento de React. Se lee en
+cada render.
+
+### `rowClassName`
+
+<Signature of="KDataGridProps.rowClassName" />
+
+Clase de las filas: un texto o una función que recibe la fila. Se lee en cada render y vale para las
+filas que aparezcan después. Para que cambien también las que ya están en pantalla, llamá a
+[`api.styles.refresh()`](styles.mdx#refresh) en un efecto. Pasar en cada render una función nueva que
+hace lo mismo no tiene costo: no vuelve a aplicar nada.
+
+### `rowStyle`
+
+<Signature of="KDataGridProps.rowStyle" />
+
+Estilo de las filas: un objeto [`GridVisualStyle`](styles.mdx#gridvisualstyle) o una función que
+recibe la fila. Se lee y se aplica en los mismos momentos que `rowClassName`.
+
+### `defaultColumn`
+
+<Signature of="KDataGridProps.defaultColumn" />
+
+Valores compartidos por las columnas. Se lee una vez, al montar. Ver
+[`defaultColumn`](creategrid.mdx#defaultcolumn).
+
+### `multiSelect`
+
+<Signature of="KDataGridProps.multiSelect" />
+
+Si puede haber más de una fila seleccionada. Se lee una vez, al montar: para cambiarlo, cambiá
+también la `key`. Ver [`multiSelect`](creategrid.mdx#multiselect).
+
+### `minRowHeight`
+
+<Signature of="KDataGridProps.minRowHeight" />
+
+Altura mínima de las filas, en píxeles. Se lee una vez, al montar. Ver
+[`minRowHeight`](creategrid.mdx#minrowheight).
+
+### `wheelRows`
+
+<Signature of="KDataGridProps.wheelRows" />
+
+Filas que avanza cada paso de la rueda. Se lee una vez, al montar. Ver
+[`wheelRows`](creategrid.mdx#wheelrows).
+
+### `wheelAcceleration`
+
+<Signature of="KDataGridProps.wheelAcceleration" />
+
+Cómo se convierte el movimiento de la rueda en filas. Se lee una vez, al montar. Ver
+[`wheelAcceleration`](creategrid.mdx#wheelacceleration).
+
+### `touch`
+
+<Signature of="KDataGridProps.touch" />
+
+Cuánto hay que arrastrar el dedo para avanzar una fila. Se lee una vez, al montar. Ver
+[`touch`](creategrid.mdx#touch).
+
+## `KDataGridEventProps`
+
+<Signature of="KDataGridEventProps" />
+
+Un prop por cada [evento](eventos.mdx) de la grilla, con `on` adelante: `selectionChange` es
+`onSelectionChange`, `contextMenu` es `onContextMenu`, `ready` es `onReady`. Cada handler recibe el
+mismo dato que con `api.on`.
+
+La grilla usa siempre la función del último render, así que un handler puede leer estado de React sin
+volver a suscribirse. No hace falta `useCallback`.
+
+```tsx
+<KDataGrid
+  dataset={productos}
+  columns={columnas}
+  onReady={(event) => event.api.selection.select(0)}
+  onSortChange={(event) => guardarOrden(event.current)}
+/>
+```
+
+## `reactRenderer`
+
+<Signature of="reactRenderer" />
+
+Crea un [renderer](renderers.mdx) que muestra un componente de React en la celda. Recibe una función
+que devuelve lo que hay que mostrar para un valor y una fila, y opciones
+([`ReactRendererOptions`](#reactrendereroptions)).
+
+```tsx
+{
+  header: 'Favorito',
+  valueAccessor: (producto) => producto.id,
+  renderer: reactRenderer((_valor, { row }) => <Favorito producto={row} />),
+}
+```
+
+El componente queda dentro del árbol de tu aplicación: recibe sus contextos. Su estado se conserva
+mientras la celda siga mostrando la misma fila y esa fila siga en la página; ocultar su columna,
+ordenar o reemplazar los datos lo desmontan.
+
+La función se llama cuando la celda empieza a mostrar una fila. Un render del componente padre no la
+vuelve a llamar: una celda en pantalla cambia por el estado de sus propios componentes. Funciona sólo
+dentro de `<KDataGrid>`; pasado a `createGrid`, lanza un error.
+
+## `ReactRenderer`
+
+<Signature of="ReactRenderer" />
+
+El tipo de lo que devuelve [`reactRenderer`](#reactrenderer). Es un
+[`Renderer`](renderers.mdx#renderer) y se asigna a la propiedad `renderer` de una columna. Rara vez
+hace falta nombrarlo: sirve para declarar un renderer en una constante con su tipo.
+
+## `ReactRendererOptions`
+
+<Signature of="ReactRendererOptions" />
+
+El segundo argumento de [`reactRenderer`](#reactrenderer).
+
+| Opción | Para qué |
+|---|---|
+| `getPreferredWidth` | Devuelve el ancho que necesita el contenido, para el ajuste al contenido de la columna. Sin esta opción, la columna no se ajusta por estas celdas. |
+| `activate` | Qué hace Enter con la celda actual en esta columna. |
+
+Significan lo mismo que en [`Renderer`](renderers.mdx#getpreferredwidth).

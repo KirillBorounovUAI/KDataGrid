@@ -1,0 +1,77 @@
+/* Página de una demo: encabezado, barra de controles y un cuerpo donde la
+   grilla ocupa el alto que queda. `.kdg-demos-page` toma el alto de su
+   contenedor, así que el contenedor tiene que tener una altura.
+   Nada de esto pertenece a la grilla. */
+
+.kdg-demos-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.kdg-demos-page-header {
+  padding: 12px 20px;
+  border-bottom: 1px solid light-dark(#d0d5dd, #3a3f46);
+  flex: 0 0 auto;
+}
+
+.kdg-demos-page-header h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.kdg-demos-page-header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: light-dark(#475467, #a0a8b4);
+  max-width: 900px;
+}
+
+.kdg-demos-page-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.kdg-demos-grid-area {
+  height: 100%;
+}
+
+.kdg-demos-controls {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 8px 20px;
+  border-bottom: 1px solid light-dark(#eaecf0, #2c3036);
+  font-size: 13px;
+}
+
+.kdg-demos-controls:empty {
+  display: none;
+}
+
+.kdg-demos-controls label,
+.kdg-demos-control-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.kdg-demos-control-label {
+  font-weight: 600;
+}
+
+.kdg-demos-controls button,
+.kdg-demos-controls select,
+.kdg-demos-controls input {
+  font: inherit;
+}
+
+.kdg-demos-status {
+  color: light-dark(#475467, #a0a8b4);
+}

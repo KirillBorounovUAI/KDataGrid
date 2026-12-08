@@ -1,0 +1,14 @@
+---
+/**
+ * `<head>` de Starlight más el enlace a la versión en texto de la página, para
+ * un agente o una herramienta que recibe la dirección de la página y busca su
+ * alternativa en Markdown.
+ */
+import Default from '@astrojs/starlight/components/Head.astro';
+import { pageMarkdownUrl } from '../../lib/page-markdown';
+
+const markdownUrl = pageMarkdownUrl(Astro.locals.starlightRoute.entry);
+---
+
+<Default><slot /></Default>
+{markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title="Esta página en Markdown" />}

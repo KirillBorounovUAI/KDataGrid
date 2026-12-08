@@ -1,0 +1,83 @@
+---
+title: Cómo piensa la grilla
+description: Qué distingue KDataGrid entre una fila y su posición (sourceIndex y viewIndex), qué pasa con la selección al ordenar y al reemplazar los datos, y por qué una fila puede estar en la página sin estar a la vista.
+sidebar:
+  order: 1
+---
+
+Cuando seleccionás un producto y después ordenás por nombre, el producto sigue seleccionado aunque
+cambie de posición. Para anticipar ese tipo de resultado alcanza con distinguir tres cosas que en una
+tabla común parecen la misma: **qué fila es**, **en qué posición está** y **si está a la vista**.
+
+## Una fila y su posición
+
+Tomá dos productos de un catálogo de 24: *Lámpara de pie*, que es el cuarto del arreglo, y
+*Ventilador de techo*, que es el décimo.
+
+- El **índice de origen** (`sourceIndex`) dice qué fila es: su lugar en los datos que le diste a la
+  grilla. La lámpara es la 3 y el ventilador la 9, contando desde cero.
+- El **índice de vista** (`viewIndex`) dice en qué posición se muestra. Sin ordenar coincide con el
+  de origen. Al ordenar por nombre, la lámpara pasa a la posición 12 y el ventilador a la 22.
+
+| Producto | `sourceIndex` | `viewIndex` sin ordenar | `viewIndex` ordenado por nombre |
+|---|---:|---:|---:|
+| Lámpara de pie | 3 | 3 | 12 |
+| Ventilador de techo | 9 | 9 | 22 |
+
+La API nombra las filas por su índice de origen: seleccionar, mover la celda actual, ir a una fila o
+preguntar si está a la vista. Por eso `api.selection.select(3)` selecciona la lámpara con o sin orden,
+y `api.viewport.ensureRowVisible(3)` la muestra esté donde esté.
+
+El índice de vista aparece sólo donde importa el orden en pantalla: la primera fila del área visible,
+la numeración de una columna «#» o una selección por rango. [`api.view`](../referencia/view.mdx)
+convierte de uno a otro. Si querés «la primera fila que ve el usuario», pedí
+`api.view.getSourceIndex(0)`.
+
+## Al ordenar, la selección sigue a los productos
+
+Ordenar cambia qué fila ocupa cada posición; no cambia qué filas están seleccionadas ni cuál es la
+celda actual. La lámpara y el ventilador siguen seleccionados, ahora en las posiciones 12 y 22. Lo
+podés ver funcionando en [Seguir productos seleccionados al ordenar](seguir-filas-al-ordenar.mdx).
+
+## Al reemplazar los datos, se empieza de nuevo
+
+Cuando le das a la grilla otros datos con [`api.data.setDataset`](../referencia/data.mdx#setdataset)
+(o, en React, con otro arreglo en el prop `dataset`), la fila 3 ya no es necesariamente la lámpara. Por
+eso el reemplazo deja la selección vacía, quita el orden, vuelve al principio y lleva la celda actual a
+la primera celda. Se conservan las columnas con su ancho, su orden y su visibilidad.
+
+Una selección guardada con [`getSnapshot()`](../referencia/selection.mdx#getsnapshot) se puede
+restaurar mientras sigas usando esos datos en esa grilla. Al reemplazar los datos, la selección
+guardada deja de ser válida: `replace(copia)` devuelve `false` y no cambia nada, aunque vuelvas a
+asignar el mismo arreglo. Para conservar la selección entre un conjunto de datos y otro, tu aplicación
+tiene que saber qué fila nueva corresponde a cada fila vieja: por el código del producto
+([receta por código](../extensiones/seleccion-por-codigo.mdx)) o, si no hay código, porque sabe que
+las posiciones se corresponden ([receta sin código](../extensiones/seleccion-sin-codigo.mdx)).
+
+## En la página no es lo mismo que a la vista
+
+La grilla no desplaza píxeles: muestra la vista **a partir de una primera fila**, alineada con el
+borde superior, y crea en la página sólo las filas que hacen falta para llenar el área visible. Con
+cien mil filas, la cantidad de elementos depende del alto de la grilla, no de los datos. Cada fila
+toma la altura de su contenido, así que un texto largo o una imagen pueden hacerla más alta.
+
+Cuando una fila de arriba crece, empuja a las de abajo fuera del área visible. La grilla conserva esas
+filas en la página para no destruir su contenido, pero ya no están a la vista:
+[`isRowVisible`](../referencia/viewport.mdx#isrowvisible) responde por lo que se ve, no por lo que
+existe en el DOM. Hay un ejemplo en
+[Área visible, desplazamiento y alturas](navegacion-y-geometria.mdx#una-fila-en-la-página-que-no-está-a-la-vista).
+
+Al final de la lista, la grilla no deja espacio vacío debajo de la última fila. Si pedís que la
+última fila sea la primera del área visible, queda arriba la fila desde la que entran completas todas
+las que siguen ([detalle](navegacion-y-geometria.mdx#por-qué-la-última-fila-no-queda-arriba)).
+
+## Cuánto cuesta cada cosa con muchos datos
+
+- **Ordenar** lee todas las filas, así que tarda más cuanto más datos hay y cuanto más trabajo hace
+  el comparador.
+- **Seleccionar todo, contar la selección o guardarla** no recorre filas. Enumerar las filas
+  seleccionadas cuesta según cuántas haya.
+- **Desplazarse, cambiar estilos o mostrar una columna** trabaja sobre las filas que están en la
+  página, no sobre todos los datos.
+- **Tu código** paga lo suyo: buscar un producto por código en cien mil filas es trabajo de tu
+  aplicación, no de la grilla.

@@ -1,0 +1,16 @@
+/* Disposición del ejemplo: dos grillas lado a lado. El tema está en
+   themes/tema-arena.css. */
+.theme-scope {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.theme-scope h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.theme-scope-grid {
+  height: 260px;
+}

@@ -1,0 +1,34 @@
+---
+/**
+ * «Probar la grilla»: configurador sin código. La isla recibe del build el
+ * texto de los datos y del CSS de los temas, leído de las mismas fuentes que
+ * usa la grilla en vivo, para mostrarlo junto al código de la configuración.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Configurator from '../components/configurator/Configurator';
+import { displaySource } from '../lib/sources';
+import { EXAMPLE_THEMES } from '../examples/themes';
+
+const usedIn = Astro.url.pathname;
+const dataSource = displaySource('styles/products.ts', usedIn);
+// Cada tema es un archivo completo: el mismo que carga la grilla en vivo.
+const themeCss = Object.fromEntries(EXAMPLE_THEMES.map((theme) => [theme.id, displaySource(`themes/${theme.file}`, usedIn)]));
+// La hoja que declara `color-scheme`: el código de un tema la importa.
+const schemeCss = displaySource('themes/esquema-de-color.css', usedIn);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Probar la grilla',
+    description:
+      'Cambiá el tema, las columnas, el orden y la selección de una grilla de KDataGrid con controles, sin escribir código, y copiá el código que reproduce lo que ves con Vanilla o con React. Incluye seis temas de ejemplo, cada uno en claro y en oscuro.',
+    template: 'splash',
+  }}
+>
+  <p>
+    Cambiá las opciones con los controles y usá la grilla: ordená con un clic en un encabezado, arrastrá su borde para cambiar el
+    ancho o el encabezado para moverlo. Debajo está el código que reproduce lo que ves, listo para copiar. Para ver ejemplos
+    completos, andá a <a href="/galeria/">Ejemplos</a>.
+  </p>
+  <Configurator client:only="react" dataSource={dataSource} themeCss={themeCss} schemeCss={schemeCss} />
+</StarlightPage>

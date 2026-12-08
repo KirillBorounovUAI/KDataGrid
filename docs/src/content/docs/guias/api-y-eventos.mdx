@@ -1,0 +1,121 @@
+---
+title: Operar la grilla y reaccionar a sus eventos
+description: Usar GridApi desde una barra de herramientas propia, suscribirse a los eventos de KDataGrid, distinguir quién causó un cambio con reason, cancelar la acción de un clic o una tecla y agrupar operaciones con batch.
+sidebar:
+  order: 10
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para armar una barra de herramientas, un menú contextual o un panel que muestre lo que pasa en la
+grilla, usás dos cosas: las operaciones de [`GridApi`](../referencia/gridapi.mdx), que cambian o
+consultan su estado, y sus [eventos](../referencia/eventos.mdx), que te avisan cuando algo cambia.
+
+<Example id="vanilla-api" />
+
+## Las operaciones valen en el momento
+
+Cada operación cambia el estado de la grilla antes de volver: la consulta siguiente ya ve el cambio.
+
+```ts
+api.sorting.set([{ columnIndex: 1, direction: 'asc' }]);
+const primera = api.view.getSourceIndex(0); // ya es la primera fila del orden nuevo
+api.selection.select(primera);
+```
+
+Las operaciones que cambian algo devuelven `true` si hubo un cambio. Un índice que no existe lanza
+`RangeError`.
+
+## Suscribirse y darse de baja
+
+```ts
+const stop = api.on('selectionChange', (event) => actualizarPanel(event.current.count));
+// ...
+stop(); // da de baja esta suscripción
+```
+
+Al liberar la grilla con `api.destroy()` se dan de baja todas sus suscripciones. En React, cada evento
+es un prop `on<Evento>` y no hace falta darse de baja.
+
+El evento `ready` se emite mientras `createGrid` todavía está creando la grilla, así que sólo lo
+recibe un handler declarado en la opción [`on`](../referencia/creategrid.mdx#on).
+
+## Antes o después: dos clases de eventos
+
+- Los **eventos de entrada** (`click`, `doubleClick`, `contextMenu` y `keyDown`) llegan **antes** de
+  que la grilla actúe. `preventGridDefault()` evita lo que la grilla iba a hacer, como seleccionar la
+  fila; `nativeEvent.preventDefault()` evita lo que iba a hacer el navegador, como abrir su menú.
+- Los **avisos de cambio** (`selectionChange`, `sortChange`, `columnWidthChange` y los demás) llegan
+  **después** del cambio, no se pueden cancelar y traen el estado anterior (`previous`), el nuevo
+  (`current`) y la causa (`reason`).
+
+En la demo, el clic se puede cancelar, Supr y Esc son atajos propios y el clic derecho abre un menú
+de la aplicación:
+
+<Source file="demos/api/toolbar-vanilla.ts" region="events" title="toolbar-vanilla.ts · eventos" />
+
+Las opciones del menú dependen de dónde se hizo clic: `event.target` dice si fue una celda, una fila,
+un encabezado o el resto de la grilla.
+
+<Source file="demos/api/actions.ts" region="menu" title="actions.ts · opciones del menú" />
+
+## Saber quién causó el cambio
+
+[`reason`](../referencia/eventos.mdx#changereason) dice de dónde vino un cambio: `pointer`,
+`keyboard`, `wheel`, `touch`, `checkbox` o `extension` si lo hizo el usuario; `api` si lo hizo tu
+código; `sort`, `dataset`, `columns` o `layout` si fue consecuencia de otro cambio. Sirve para guardar
+sólo lo que eligió el usuario, o para no reaccionar a tus propios cambios:
+
+```ts
+api.on('firstVisibleRowChange', (event) => {
+  if (event.reason === 'api') return; // la moví yo
+  guardarPosicion(event.current?.sourceIndex);
+});
+```
+
+## Leer el estado en lugar de copiarlo
+
+La barra no guarda una copia de las columnas visibles ni de la selección: cuando la grilla avisa,
+vuelve a preguntarle. Así no puede quedar desactualizada si el cambio vino del usuario, del menú o de
+otra parte de tu código.
+
+<Source file="demos/api/toolbar-vanilla.ts" region="refresh" title="toolbar-vanilla.ts · leer el estado" />
+
+## Aplicar varios cambios juntos
+
+[`batch`](../referencia/gridapi.mdx#batch) agrupa operaciones: la grilla se redibuja una vez, al final,
+y emite un solo aviso por cada cosa que cambió, con el estado anterior al grupo y el final. Dentro de
+la función, cada consulta ya ve los cambios hechos.
+
+<Source file="demos/api/actions.ts" region="layout" title="actions.ts · guardar y restaurar la disposición" />
+
+Tres cosas para tener en cuenta: la función tiene que ser síncrona; si lanza una excepción, lo que ya
+se aplicó queda aplicado y se avisa; y un handler que se suscribe dentro del grupo empieza a recibir
+avisos después de que el grupo termina.
+
+## Cambiar algo desde un handler
+
+Un handler puede usar la API. El cambio vale en el momento y su aviso llega **después** de los que ya
+estaban en camino. Por ejemplo, al reemplazar los datos llega primero `datasetChange`, después la
+selección vacía con `reason: 'dataset'` y, si tu handler de `datasetChange` restauró una selección,
+ese cambio al final, con `reason: 'api'`. La receta
+[por código de producto](../extensiones/seleccion-por-codigo.mdx) lo usa.
+
+## Liberar
+
+`api.destroy()` emite `destroy` una vez, mientras la grilla todavía se puede consultar, y después
+retira su DOM y libera renderers, extensiones, suscripciones y listeners. Llamarla otra vez no hace
+nada. Usá el evento para liberar lo tuyo:
+
+```ts
+const intervalo = setInterval(refrescarPanel, 1000);
+api.on('destroy', () => clearInterval(intervalo));
+```
+
+En React no hace falta llamarla: la grilla se libera al desmontar `<KDataGrid>`.
+
+## Referencia
+
+[`GridApi`](../referencia/gridapi.mdx) · [Eventos](../referencia/eventos.mdx) ·
+[`api.columns`](../referencia/columns.mdx) · [`api.selection`](../referencia/selection.mdx).

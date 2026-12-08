@@ -1,0 +1,59 @@
+---
+/**
+ * Índice de símbolos de la referencia, armado en el build a partir de las
+ * propias páginas: cada `<Signature of="...">` aporta una fila con su destino.
+ * No hay una lista paralela que mantener.
+ */
+import { loadApiModel } from '../lib/api-model.mjs';
+
+const pages = import.meta.glob<string>('../content/docs/referencia/*.mdx', { query: '?raw', import: 'default', eager: true });
+const model = loadApiModel(import.meta.env.DEV ? 'src' : 'dist');
+
+interface Row {
+  symbol: string;
+  href: string;
+  page: string;
+  packages: string[];
+}
+
+const rows: Row[] = [];
+for (const [key, source] of Object.entries(pages)) {
+  const slug = key.split('/').pop()!.replace(/\.mdx$/, '');
+  if (slug === 'index') continue;
+  const title = /^title:\s*(.+)$/m.exec(source)?.[1]?.trim() ?? slug;
+  for (const match of source.matchAll(/<Signature of="([^"]+)"/g)) {
+    const symbol = match[1];
+    const typeName = symbol.split('.')[0];
+    rows.push({ symbol, href: `/referencia/${slug}/#api-${symbol}`, page: title, packages: symbol.includes('.') ? [] : model.packagesOf(typeName) });
+  }
+}
+rows.sort((a, b) => a.symbol.localeCompare(b.symbol, 'en'));
+---
+
+<p>{rows.length} entradas. Los miembros se nombran como <code>Tipo.miembro</code>.</p>
+<div class="kdg-api-index">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Símbolo</th>
+        <th scope="col">Página</th>
+        <th scope="col">Paquetes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td>
+              <a href={row.href}>
+                <code>{row.symbol}</code>
+              </a>
+            </td>
+            <td>{row.page}</td>
+            <td>{row.packages.join(', ')}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

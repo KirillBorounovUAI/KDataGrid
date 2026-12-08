@@ -1,0 +1,75 @@
+---
+title: Extender la grilla
+description: Tres formas de agregar algo propio a KDataGrid según el problema, presentar un dato, numerar o marcar filas, o recordar selección y disposición, con quién guarda el estado, dónde aparece el contenido y quién libera los recursos.
+sidebar:
+  label: Por dónde empezar
+  order: 1
+---
+
+Cuando la grilla no hace algo que tu aplicación necesita, hay tres formas de agregarlo. Cuál conviene
+depende del problema.
+
+## Presentar un precio
+
+*Querés que un dato de la fila se vea de otra forma: un precio con su símbolo, una foto, una barra.*
+
+Usá una **columna de datos con un renderer**. La columna sigue teniendo un valor, así que se ordena y
+ajusta su ancho como cualquier otra.
+
+- **Quién guarda el estado:** tus datos. El renderer sólo los presenta.
+- **Dónde aparece el contenido:** dentro de cada celda de esa columna.
+- **Quién libera los recursos:** el renderer, en la función que devuelve `render`.
+
+Seguí con [Mostrar contenido propio en una celda](../guias/renderers.mdx#presentar-un-precio).
+
+## Numerar las filas según su posición
+
+*Querés una columna que no sale de un dato de la fila: el número de orden, una casilla de selección.*
+
+Usá una **columna funcional**: una definición de extensión que va en el arreglo `columns` junto a las
+de datos. Recibe la posición de cada fila en la vista y puede usar la selección de la grilla.
+
+- **Quién guarda el estado:** la grilla, que sabe la posición y la selección. La columna sólo mantiene
+  su contenido.
+- **Dónde aparece el contenido:** en las celdas y en el encabezado de esa columna.
+- **Quién libera los recursos:** la columna, en `unbindCell` para cada celda y en `destroy` para lo
+  demás.
+
+Seguí con el tutorial [Crear una columna «#»](crear-una-extension.mdx) y con
+[La columna de checkbox](columna-de-checkbox.mdx), que ya viene hecha.
+
+Para aplicaciones de gestión, probá [Ficha, favoritos y subtotal](acciones-y-subtotal.mdx).
+El ejemplo muestra una acción por registro, una marca que sobrevive al ordenamiento y un encabezado
+que resume la selección completa.
+
+## Recordar la selección o la disposición
+
+*Querés que algo se conserve o se coordine fuera de la grilla: la selección al recargar los datos, el
+ancho y el orden de las columnas entre visitas, un menú contextual.*
+
+Escribí **código de tu aplicación** que usa los eventos y las operaciones de
+[`GridApi`](../referencia/gridapi.mdx). No hace falta ninguna definición especial.
+
+- **Quién guarda el estado:** tu aplicación, donde decida: en memoria, en el navegador o en un
+  servidor.
+- **Dónde aparece el contenido:** fuera de la grilla, en tus propios controles.
+- **Quién libera los recursos:** tu aplicación, dándose de baja de los eventos.
+
+El punto de partida es la API de la grilla ya creada. Con Vanilla es lo que devuelve `createGrid`.
+Con React llega con el prop `apiRef` o como `event.api` en `onReady`. Una suscripción hecha con
+`api.on` se da de baja llamando a la función que devuelve; en React, los props `on<Evento>` no
+necesitan baja.
+
+Las recetas:
+
+- [Conservar la selección por código de producto](seleccion-por-codigo.mdx).
+- [Restaurar una selección sin códigos](seleccion-sin-codigo.mdx).
+- [Guardar y restaurar la vista](guardar-y-restaurar-la-vista.mdx).
+
+## En resumen
+
+| Problema | Qué usar | Estado | Contenido | Limpieza |
+|---|---|---|---|---|
+| Presentar un dato | Columna de datos con renderer | Tus datos | En la celda | La función que devuelve `render` |
+| Numerar o marcar filas | Columna funcional | La grilla | En celdas y encabezado de la columna | `unbindCell` y `destroy` |
+| Recordar o coordinar | Código con `GridApi` y eventos | Tu aplicación | Fuera de la grilla | Baja de las suscripciones |

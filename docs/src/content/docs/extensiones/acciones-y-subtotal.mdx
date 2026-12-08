@@ -1,0 +1,71 @@
+---
+title: Ficha, favoritos y subtotal
+description: Tres extensiones de columna para Vanilla y React. Abrir el detalle de un registro, marcar favoritos por clave y sumar la selección completa aunque haya filas fuera de pantalla.
+sidebar:
+  order: 7
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+En un catálogo podés consultar una ficha mientras armás un pedido, guardar productos para volver
+a verlos y controlar cuánto suman los elegidos. Cada tarea usa un estado diferente.
+
+| Columna | Quién guarda el estado | Otros usos |
+|---|---|---|
+| Ficha | La aplicación decide qué registro mostrar | Abrir un ticket, consultar un cliente o mostrar el historial de una factura |
+| Favoritos | Un conjunto de claves de la aplicación | Marcar expedientes para revisar o armar una lista de comparación |
+| Subtotal | La grilla mantiene la selección y la columna calcula la suma | Sumar horas de tareas, unidades de inventario o saldos de comprobantes |
+
+<Example id="acciones-vanilla" />
+
+Las tres columnas se pueden usar por separado. En **Ver código** encontrás las mismas definiciones
+para Vanilla y React. Sólo cambia cómo se monta la grilla y dónde se presenta la ficha.
+
+## Consultar una ficha sin perder la selección
+
+Seleccioná dos filas y pulsá **Ver detalle** en otra. La ficha aparece arriba y las dos filas siguen
+seleccionadas. También podés llevar la celda actual al botón con las flechas y pulsar Espacio.
+Para abrir un panel propio, pasá la función que lo abre a `detailColumn`.
+
+<Source file="extensions/catalogActions.ts" region="detail" title="Acción de la ficha" />
+
+La fábrica común crea el botón al vincular la celda. El atributo
+`data-kdg-extension-interactive` evita que la grilla procese además un clic de selección.
+El evento público `click` sigue disponible y se puede cancelar con `preventGridDefault()`.
+El botón queda fuera del recorrido de Tab. La activación mueve la celda actual y usa la fila
+de esa vinculación. Al reciclar el host se retiran el botón y su manejador.
+
+<Source file="extensions/actionColumn.ts" title="Botón reutilizable por fila" />
+
+Si la acción abre un formulario, guardá la clave del registro en la aplicación. El host puede
+mostrar otra fila cuando termine una operación asincrónica.
+
+## Marcar favoritos por clave
+
+Marcá un producto, ordená por precio y buscá el mismo código. La marca sigue al producto aunque
+cambien su posición y la celda que lo muestra. Desmarcarlo tampoco altera el subtotal.
+
+<Source file="extensions/catalogActions.ts" region="favorites" title="Favoritos independientes de la selección" />
+
+Usá claves únicas y estables. En el ejemplo el conjunto vive mientras se conserva la definición
+de las columnas. Para recordar favoritos entre visitas, cargá las claves al iniciar y guardalas
+cuando cambien. Para ordenar por la marca, conviene una columna de datos con un valor booleano y
+un [renderer](../guias/renderers.mdx).
+
+## Sumar también las filas fuera de pantalla
+
+Marcá las casillas de las primeras dos filas. Cada una muestra su aporte y el encabezado muestra
+la suma. Desplazate hasta que desaparezcan ambas filas y agregá otra con su casilla. El total
+incluye las tres. Probá también la casilla del encabezado para seleccionar todo o limpiar.
+
+<Source file="extensions/subtotalColumn.ts" title="Subtotal en el encabezado" />
+
+La columna consulta el importe por índice de origen. El ejemplo usa un catálogo fijo con precios
+enteros en una sola moneda. Para importes con centavos, sumá unidades mínimas enteras y convertí
+al formatear. Si reemplazás los datos, hacé que `amountAt` consulte siempre el origen vigente.
+
+La suscripción se libera en `destroy`. Cada cambio de selección recorre los índices seleccionados
+y actualiza sólo las celdas vinculadas. Con selecciones masivas, evaluá calcular la suma a pedido
+o pedirla al servidor. Si los precios cambian sin cambiar la selección, necesitás actualizar
+también el total desde la aplicación.

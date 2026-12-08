@@ -1,0 +1,87 @@
+/* Encabezados, separación de celdas y bordes de una grilla. La clase
+   tabla-densidad va en `className`, sobre la raíz. */
+/* #region surface */
+.tabla-densidad .kdg-header-cell {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: light-dark(#475467, #a0a8b4);
+  border-right: 0; /* sin líneas verticales entre encabezados */
+}
+
+.tabla-densidad .kdg-cell {
+  border-right: 0; /* sin líneas verticales entre celdas */
+}
+
+.tabla-densidad .kdg-row {
+  border-bottom: 1px solid light-dark(#d0d5dd, #3a3f46); /* una línea más marcada entre filas */
+}
+/* #endregion surface */
+
+/* Sin la línea vertical no se ve dónde se agarra una columna para cambiar su
+   ancho. La zona que se arrastra es .kdg-resize-handle, una franja angosta
+   sobre el borde derecho del encabezado: acá se le pone de fondo una línea
+   corta. Con el puntero encima y mientras se arrastra, la grilla resalta el
+   borde por encima de ese fondo. */
+/* #region resize */
+.tabla-densidad .kdg-resize-handle {
+  --marca: light-dark(#667085, #98a2b3);
+  /* una línea de 1 px, de la mitad del alto, centrada y sin repetir */
+  background: linear-gradient(var(--marca), var(--marca)) center / 1px 50% no-repeat;
+}
+/* #endregion resize */
+
+/* El resaltado usa el color de acento. Declarado sobre la franja, el cambio
+   no llega al contorno de foco ni al de la celda actual. Las dos clases van
+   en un contenedor de la grilla. */
+/* #region signal */
+.senal-propia .kdg-resize-handle {
+  --kdg-current-accent-color: light-dark(#b42318, #fda29b); /* otro color */
+}
+
+.senal-oculta .kdg-resize-handle {
+  --kdg-current-accent-color: transparent; /* sin resaltado */
+}
+/* #endregion signal */
+
+/* Densidad: la clase va en un contenedor tuyo, así que se puede cambiar
+   mientras la grilla está en pantalla. La altura de cada fila sale de su
+   contenido y del relleno de sus celdas. */
+/* #region density */
+.densidad-comoda .kdg-cell {
+  padding: 12px 14px;
+}
+
+.densidad-comoda .kdg-header-cell {
+  padding: 12px 14px;
+}
+
+.densidad-compacta .kdg-cell {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.densidad-compacta .kdg-header-cell {
+  padding: 4px 8px;
+}
+/* #endregion density */
+
+/* Disposición del ejemplo. */
+.density-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.density-controls label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.density-frame {
+  max-width: 100%;
+  height: 300px;
+}

@@ -1,0 +1,41 @@
+---
+/**
+ * Firma vigente de un export (`GridOptions`) o de un miembro
+ * (`GridColumnsApi.setVisible`), leída de las declaraciones de los paquetes:
+ * compiladas en el build, fuentes en `astro dev`. Un nombre que ya no existe
+ * detiene el build e identifica la página. `data-api-symbol` es lo que cuenta
+ * el control de inventario.
+ */
+import { Code } from '@astrojs/starlight/components';
+import { loadApiModel } from '../lib/api-model.mjs';
+
+interface Props {
+  of: string;
+}
+
+const { of } = Astro.props;
+const model = loadApiModel(import.meta.env.DEV ? 'src' : 'dist');
+const signature = model.signature(of);
+if (signature === null) {
+  throw new Error(`La referencia en ${Astro.url.pathname} documenta "${of}", que no existe en la superficie pública (${model.source}).`);
+}
+const [typeName, member] = of.split('.');
+const packages = member === undefined ? model.packagesOf(typeName) : [];
+---
+
+<div class="kdg-signature" id={`api-${of}`} data-api-symbol={of}>
+  <Code code={signature} lang="ts" />
+  {
+    packages.length > 0 && (
+      <p class="kdg-member-meta">
+        Se importa desde {packages.map((name, index) => (
+          <>
+            {index > 0 && ' y '}
+            <code>{name}</code>
+          </>
+        ))}
+        .
+      </p>
+    )
+  }
+</div>

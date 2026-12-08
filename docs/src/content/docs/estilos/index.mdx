@@ -1,0 +1,93 @@
+---
+title: Dar un tema a una grilla
+description: Cambiar los colores, la tipografía y la superficie de una grilla de KDataGrid con una clase de tema y sus variables CSS, sin afectar a las demás grillas de la página.
+sidebar:
+  label: 1. Un tema para una grilla
+  order: 1
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que la grilla tenga los colores y la tipografía de tu aplicación, escribí una clase de tema en tu
+CSS y pasásela a la grilla en `className`. La clase queda en el elemento raíz de la grilla, que
+siempre tiene la clase `kdg-root`, y afecta sólo a esa grilla.
+
+Esta sección va de menos a más: [encabezados, bordes y densidad](encabezados-bordes-y-densidad.mdx),
+[reglas por fila y por celda](reglas-condicionales.mdx),
+[selección, celda actual y foco](seleccion-celda-actual-y-foco.mdx) y, juntando todo, una
+[grilla con estética Material](tema-material.mdx). Después,
+[tema claro y tema oscuro](tema-claro-y-oscuro.mdx) y seis
+[temas de ejemplo](temas-de-ejemplo.mdx) para copiar.
+
+Para diseñarlo visualmente, abrí el [Constructor de temas](/constructor/) o consultá
+[cómo editar y exportar un tema](constructor.mdx).
+
+## Dos grillas, un tema
+
+Las dos grillas muestran los mismos productos. Sólo la primera recibe `tema-arena`.
+
+<Example id="alcance-del-tema-vanilla" />
+
+## El CSS del tema
+
+Los colores se cambian con variables CSS que la grilla lee. La tipografía y la forma de la superficie
+son propiedades comunes sobre la raíz.
+
+<Source file="themes/tema-arena.css" region="theme" title="tema-arena.css" />
+
+Cada color está escrito como `light-dark(claro, oscuro)`: el tema trae sus dos versiones y usa una u
+otra según el esquema de color de la página. En este manual, ese esquema es el tema que elegís arriba
+a la derecha. Cómo lograrlo en tu aplicación está en
+[Tema claro y tema oscuro](tema-claro-y-oscuro.mdx).
+
+| Variable | Qué cambia |
+|---|---|
+| `--kdg-bg-color`, `--kdg-fg-color` | Fondo y texto de la grilla |
+| `--kdg-header-bg-color` | Fondo de los encabezados |
+| `--kdg-border-color`, `--kdg-border-color-soft` | Borde exterior y de encabezados; líneas entre filas y celdas |
+| `--kdg-row-alternate-bg` | Fondo de las filas alternadas |
+| `--kdg-row-hover-bg` | Fondo de la fila bajo el puntero |
+| `--kdg-row-selected-bg` | Fondo de las filas seleccionadas |
+| `--kdg-current-accent-color` | Borde de la celda actual, barra de la fila actual, contorno de foco, destino al reordenar una columna y resaltado del borde que se arrastra para cambiar un ancho |
+| `--kdg-scrollbar-track-color`, `--kdg-scrollbar-thumb-color`, `--kdg-scrollbar-thumb-hover-color` | Barra de desplazamiento vertical |
+
+La grilla no declara estas variables: las lee, y si una no está usa su color predeterminado. Por eso
+valen declaradas en la clase del tema, en un contenedor o en `:root`, y un tema puede definir sólo
+algunas. Los doce nombres se mantienen entre versiones compatibles.
+
+Cada color predeterminado tiene un valor claro y uno oscuro. La grilla usa uno u otro según el
+esquema de color de la página, que se declara con la propiedad `color-scheme`: ver
+[Tema claro y tema oscuro](tema-claro-y-oscuro.mdx).
+
+## Dónde va la clase
+
+Con Vanilla, en la opción `className` de `createGrid`:
+
+<Source file="styles/theme-scope-vanilla.ts" region="grids" title="Vanilla" />
+
+Con React, en el prop `className` de `<KDataGrid>`:
+
+<Source file="styles/ThemeScopeReact.tsx" region="grids" title="React" />
+
+`className` se suma a `kdg-root`, no la reemplaza, y puede traer varias clases separadas por espacios.
+
+## Cambiar de tema mientras la grilla está en pantalla
+
+En React alcanza con cambiar el prop `className`: la grilla lo aplica sin montarse de nuevo.
+
+En Vanilla, `className` se lee al crear la grilla. Para cambiar de tema sin crear otra, poné la clase
+en un elemento tuyo que contenga a la grilla y escribí las reglas de la raíz con un selector
+descendiente (`.tema-arena .kdg-root { ... }`). La regla sigue declarando las variables en la raíz
+de la grilla, y cambiar la clase de ese elemento cambia los colores en el momento.
+
+Pasar de claro a oscuro no es cambiar de clase: el mismo tema usa uno u otro color según el esquema
+de la página, con Vanilla y con React.
+
+Cambiar de tema es trabajo del navegador: la grilla no vuelve a crear filas ni contenido. Si el tema
+cambia la altura de las filas, por otra tipografía u otro relleno, la grilla se acomoda sin cambiar
+la primera fila del área visible.
+
+## Siguiente paso
+
+[Encabezados, bordes y densidad](encabezados-bordes-y-densidad.mdx).

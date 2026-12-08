@@ -1,0 +1,16 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Builder from '../components/theme-builder/Builder';
+import { EXAMPLE_THEMES } from '../examples/themes';
+import { displaySource } from '../lib/sources';
+
+const sheets = Object.fromEntries(EXAMPLE_THEMES.map(t => [t.id, displaySource(`themes/${t.file}`, Astro.url.pathname)]));
+---
+<StarlightPage frontmatter={{
+  title: 'Constructor de temas',
+  description: 'Diseñá un tema en una grilla interactiva, compará claro y oscuro y descargá el CSS para Vanilla o React.',
+  template: 'splash',
+}}>
+  <Builder client:only="react" sheets={sheets} />
+  <noscript>Para editar un tema activá JavaScript. También podés copiar los <a href="/estilos/temas-de-ejemplo/">temas de ejemplo</a>.</noscript>
+</StarlightPage>

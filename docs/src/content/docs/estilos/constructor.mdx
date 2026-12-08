@@ -1,0 +1,50 @@
+---
+title: Constructor de temas
+description: Diseñá un tema de KDataGrid en una grilla interactiva, probá los dos esquemas y descargá el CSS y ejemplos para Vanilla y React.
+sidebar:
+  label: 8. Constructor de temas
+  order: 8
+---
+
+**[Abrir el constructor de temas](/constructor/)**
+
+Elegí **Desde cero** para partir del aspecto del paquete o personalizá uno de los
+[seis temas de ejemplo](temas-de-ejemplo.mdx). Escribí un nombre. Si elegís «Azul noche»,
+la hoja se llama `tema-azul-noche.css` y la clase es `tema-azul-noche`.
+
+## Diseñar en la grilla
+
+1. Elegí fondo, texto, acento y bordes en **Paleta principal**. Con **Derivar del acento y fondo**
+   podés coordinar varios estados. En cada color derivado podés elegir otra relación o fijar un color propio.
+2. Probá **Ambos** para ver las dos paletas juntas. **Editar colores** elige cuál cambia.
+   **Vincular** comparte la definición entre esquemas. Una mezcla vinculada puede verse diferente
+   si sus colores de origen cambian. La tipografía y las dimensiones se comparten siempre.
+3. Usá **Seleccionar elemento** y tocá una parte de la grilla para ir a sus controles.
+   También podés buscar por nombre o variable CSS. Para ajustar la densidad, abrí **Filas y celdas**.
+   La altura final depende del contenido y de `minRowHeight` de la instancia.
+4. Ordená, seleccioná y navegá con el teclado. Cambiar el escenario reinicia los datos y la interacción.
+   **Mostrar estados** permite examinar señales mientras editás. **Comparar original** vuelve temporalmente
+   al aspecto de partida. Estas ayudas quedan fuera del archivo.
+5. Revisá **Contraste y visibilidad** en los dos esquemas. Comprobá también el foco con Tab y el
+   resultado con los datos, fuentes y reglas de tu aplicación.
+
+**Restablecer** recupera los valores del tema de partida. **Usar valores del paquete** recupera
+los de KDataGrid para esa sección. Podés deshacer cambios y volver a aplicarlos.
+
+## Llevar el tema a tu aplicación
+
+En **Exportar**, elegí la paleta completa o el CSS mínimo respecto del paquete. Ambos incluyen
+las personalizaciones de la base. Podés copiar o descargar cada archivo y bajar el conjunto en ZIP.
+
+- **CSS** contiene el tema independiente de la hoja de ejemplo. Si elegiste una fuente propia,
+  cargala también en tu aplicación. Los selectores de dibujo que necesitan revisión al actualizar
+  la biblioteca llevan un comentario en el archivo.
+- **Vanilla** y **React** muestran cómo importar la hoja y pasar la clase a una grilla con datos
+  de muestra. Si ya tenés una grilla, sólo necesitás la importación y la clase.
+- **Proyecto** conserva la base, los valores y sus vínculos. Usá **Abrir proyecto** para seguir
+  editándolo. El navegador conserva un solo borrador local. Guardá el JSON antes de cambiar de
+  proyecto si querés conservar varios. Los cambios manuales en el CSS no vuelven al JSON.
+
+La vista previa te permite probar cualquier esquema. Al exportar, elegí si la grilla hereda el
+de la aplicación, sigue al sistema o usa siempre uno fijo. Si heredás, revisá la declaración de
+[`color-scheme` en tu aplicación](tema-claro-y-oscuro.mdx) y probá también la versión compilada.

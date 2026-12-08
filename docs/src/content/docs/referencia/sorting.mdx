@@ -1,0 +1,73 @@
+---
+title: api.sorting
+description: Consultar y cambiar por programa el orden de las filas de KDataGrid con get, set y clear, y los tipos SortModel, SortDescriptor y SortDirection.
+sidebar:
+  order: 7
+---
+
+import Signature from '../../../components/Signature.astro';
+
+`api.sorting` dice por qué columnas están ordenadas las filas y permite cambiarlo. Ordenar cambia la
+posición de las filas, no cuáles están seleccionadas ni cuál es la celda actual. Lee todas las filas,
+así que tarda más cuanto más datos hay. Guía:
+[Datos, valores y ordenamiento](../guias/datos-y-ordenamiento.mdx#ordenar).
+
+## `GridSortingApi`
+
+<Signature of="GridSortingApi" />
+
+La parte de la API que maneja el orden de las filas. Se llega a ella con `api.sorting`.
+
+### `get`
+
+<Signature of="GridSortingApi.get" />
+
+Devuelve los criterios de orden actuales, del más importante al menos importante. Una lista vacía
+quiere decir que las filas están en el orden de los datos.
+
+### `set`
+
+<Signature of="GridSortingApi.set" />
+
+Reemplaza todos los criterios de orden. Recibe una lista de [`SortDescriptor`](#sortdescriptor): el
+primero ordena y los siguientes desempatan. Devuelve `true` si el orden cambió, y emite `sortChange`.
+
+Cada criterio tiene que nombrar una columna de datos que exista, sin repetirla; si no, lanza
+`RangeError` o `TypeError` y no cambia nada. Se puede ordenar por una columna con `sortable: false` y
+por una columna oculta. Si el comparador de una columna lanza una excepción, `set` la propaga y el
+orden queda como estaba.
+
+```ts
+api.sorting.set([
+  { columnIndex: 2, direction: 'asc' },
+  { columnIndex: 3, direction: 'desc' },
+]);
+```
+
+### `clear`
+
+<Signature of="GridSortingApi.clear" />
+
+Quita el orden: las filas vuelven al orden de los datos. Devuelve `true` si había un orden.
+
+## `SortModel`
+
+<Signature of="SortModel" />
+
+La lista de criterios de orden que devuelve `get` y recibe `set`. También es el dato de `sortChange`.
+El lugar en la lista es la prioridad. Cuando dos filas empatan en todos los criterios, quedan en el
+orden de los datos.
+
+## `SortDescriptor`
+
+<Signature of="SortDescriptor" />
+
+Un criterio de orden: la columna, por su `columnIndex`, y la dirección.
+
+## `SortDirection`
+
+<Signature of="SortDirection" />
+
+`'asc'` ordena de menor a mayor y `'desc'`, de mayor a menor. Con el puntero, un clic en un encabezado
+pasa por ascendente, descendente y sin orden; Ctrl+clic agrega esa columna como criterio siguiente.
+F3 sobre una columna ordenable equivale a un clic simple en su encabezado.

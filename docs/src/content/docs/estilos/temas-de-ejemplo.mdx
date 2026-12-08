@@ -1,0 +1,128 @@
+---
+title: Temas de ejemplo
+description: Seis temas de KDataGrid listos para copiar (Básico, Material, Moderno, Compacto, Arena y Alto contraste), cada uno con su versión clara y su versión oscura, con todo su CSS y cómo adaptarlos.
+sidebar:
+  label: 7. Temas de ejemplo
+  order: 7
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para no empezar un tema desde cero, copiá uno de estos seis. Cada tema es un archivo CSS y una clase
+que va en `className`, y trae sus colores claros y oscuros. En el ejemplo, la misma grilla se ve a la
+vez en una región clara y en una oscura de la página.
+
+<Example id="temas-de-ejemplo-vanilla" />
+
+Los mismos temas están en [Probar la grilla](/probar/), junto con las demás opciones y el código para
+copiar.
+
+## Usar un tema
+
+1. Copiá el archivo del tema a tu aplicación e importalo.
+2. Pasá su clase en `className`: `createGrid(elemento, { className: 'tema-moderno', ... })` o
+   `<KDataGrid className="tema-moderno" ... />`.
+3. Declará `color-scheme` en una hoja de estilos de tu aplicación, si todavía no lo hace: el tema
+   usa sus colores claros u oscuros según esa propiedad. Para seguir al sistema operativo alcanza con
+   `:root { color-scheme: light dark; }`; los demás casos están en
+   [Tema claro y tema oscuro](tema-claro-y-oscuro.mdx#declará-en-tu-css-qué-esquema-usa-la-página).
+   No saltees este paso: sin la declaración, la grilla
+   [puede quedar sin colores al construir la aplicación](tema-claro-y-oscuro.mdx#si-tu-herramienta-de-build-reescribe-light-dark).
+
+En todos se ve dónde agarrar una columna para cambiar su ancho: una línea o una marca sobre el borde
+derecho de cada encabezado. Con el puntero encima y mientras se arrastra, la grilla resalta ese borde
+con el color de acento del tema.
+
+## Básico
+
+[Personalizar Básico](/constructor/?tema=basico)
+
+Sólo colores: las doce variables, cada una con su par, y nada más. Es el punto de partida para un
+tema propio.
+
+<Source file="themes/tema-basico.css" title="tema-basico.css" />
+
+## Material
+
+[Personalizar Material](/constructor/?tema=material)
+
+Superficie elevada con esquinas redondeadas, encabezados chicos, filas aireadas con divisores
+horizontales, celda actual redondeada y una señal de foco propia. Su CSS está explicado parte por
+parte en [Una grilla con estética Material](tema-material.mdx).
+
+<Source file="themes/tema-material.css" region="surface" title="tema-material.css · colores y superficie" />
+
+## Moderno
+
+[Personalizar Moderno](/constructor/?tema=moderno)
+
+Superficie limpia, encabezados atenuados, sólo líneas horizontales y un único color de acento. La
+selección se calcula a partir del acento: para otro color alcanza con cambiar `--mod-accent`.
+
+<Source file="themes/tema-moderno.css" title="tema-moderno.css" />
+
+## Compacto
+
+[Personalizar Compacto](/constructor/?tema=compacto)
+
+Letra chica y relleno mínimo, para ver muchas filas, con todas las líneas y números de ancho parejo.
+La altura mínima de una fila es de 24 px; para bajarla, creá la grilla con un
+[`minRowHeight`](../referencia/creategrid.mdx#minrowheight) menor.
+
+<Source file="themes/tema-compacto.css" title="tema-compacto.css" />
+
+## Arena
+
+[Personalizar Arena](/constructor/?tema=arena)
+
+Colores cálidos y tipografía con serifas. Es el tema de
+[Dar un tema a una grilla](index.mdx).
+
+<Source file="themes/tema-arena.css" title="tema-arena.css" />
+
+## Alto contraste
+
+[Personalizar Alto contraste](/constructor/?tema=contraste)
+
+Texto y líneas en el color más opuesto al fondo, estados que no dependen de un matiz suave y marcas
+de celda actual y de foco más gruesas.
+
+<Source file="themes/tema-contraste.css" title="tema-contraste.css" />
+
+## La grilla de proyectos de la portada
+
+La portada muestra la misma grilla con el tema Moderno en claro y en oscuro.
+Probá alternar entre los dos esquemas. La selección y el orden se conservan.
+
+**Altura variable.** Algunos proyectos tienen una descripción debajo del nombre. Achicá la columna
+Proyecto y volvé a ensancharla. La grilla ajusta cada fila a las líneas que ocupa su contenido.
+En el ejemplo, el componente React agrega la descripción cuando existe y la columna permite
+el salto de línea entre palabras con `wrapMode: 'word'`.
+
+Las flechas numeradas indican que los proyectos se ordenan primero por equipo y, dentro de cada
+equipo, de mayor a menor progreso. La columna Progreso usa el porcentaje numérico para ordenar.
+Un componente montado con `reactRenderer` dibuja la barra y muestra el porcentaje en la celda.
+En Presupuesto, un formateador agrega la moneda sin cambiar el valor que se compara.
+
+<Example id="proyectos-react" />
+
+## Armar el tuyo
+
+Podés [empezar desde cero](/constructor/?tema=none) y descargar el resultado. Si preferís escribir el CSS a mano, seguí estos pasos.
+
+1. Partí de Básico: cambiale el nombre a la clase y elegí los dos valores de cada color.
+2. Revisá que el texto se lea sobre los cuatro fondos que puede tener una fila: el normal, el
+   alternado, el del puntero y el de la selección. En los dos esquemas.
+3. Para tipografía, relleno y bordes, sumá reglas sobre las
+   [clases de las partes de la grilla](encabezados-bordes-y-densidad.mdx#las-partes-que-podés-nombrar-en-tu-css),
+   siempre debajo de tu clase: `.mi-tema .kdg-cell { ... }`.
+4. Si quitás las líneas verticales de los encabezados, ponele una marca de fondo a
+   [el borde que se arrastra para cambiar el ancho](encabezados-bordes-y-densidad.mdx#mostrar-dónde-agarrar-la-columna).
+   Material y Moderno lo hacen; los demás temas conservan la línea. Ahí mismo está cómo
+   [cambiar u ocultar el resaltado](encabezados-bordes-y-densidad.mdx#cambiar-u-ocultar-el-resaltado)
+   que la grilla le pone al borde.
+5. Si cambiás el contorno de foco, dejá una señal visible para quien llega con el teclado. Ver
+   [Selección, celda actual y foco](seleccion-celda-actual-y-foco.mdx#no-dejes-a-quien-usa-el-teclado-sin-una-señal).
+6. Probalo en una región clara y en una oscura, como hace el ejemplo de esta página, y con el sistema
+   operativo en los dos modos.

@@ -1,0 +1,112 @@
+---
+title: Mostrar contenido propio en una celda
+description: Presentar un precio, una imagen, un enlace, una barra o un control con estado en una celda de KDataGrid con renderers, saber cuándo se crea y se retira ese contenido y usar componentes de React con reactRenderer.
+sidebar:
+  order: 9
+---
+
+import Example from '../../../components/Example.astro';
+import Source from '../../../components/Source.astro';
+
+Para que el precio se vea con su símbolo a la izquierda y el importe alineado a la derecha, o para
+poner una foto, un enlace o un botón en una celda, le das a la columna un *renderer*: la pieza que
+presenta el contenido de una celda.
+
+## Quién se ocupa de qué
+
+La grilla se ocupa de la celda: su tamaño, sus bordes, su fondo, el efecto del puntero, la selección y
+la celda actual. El renderer se ocupa del **contenido**, dentro del elemento que la celda le presta.
+El valor llega así: *fila → `valueAccessor` → `displayFormatter` → renderer*. El renderer recibe lo que
+devolvió `displayFormatter` y los datos de la fila ([`Renderer`](../referencia/renderers.mdx#renderer)).
+
+## Presentar un precio
+
+Este renderer recibe el número y arma dos elementos. Usa `textContent`, así que el valor siempre se
+muestra como texto: la grilla nunca interpreta un valor como HTML. `getPreferredWidth` le dice a la
+grilla cuánto ancho necesita el contenido, para el
+[ajuste al contenido](ancho-orden-autosize.mdx#ajustar-el-ancho-al-contenido).
+
+<Source file="demos/renderers/renderers.ts" region="price" title="renderers.ts · precio" />
+
+Como sigue siendo una columna de datos, se ordena por el precio y `api.data.getValue` devuelve el
+número.
+
+## Renderers incorporados
+
+| Renderer | Qué espera de `displayFormatter` | Para qué |
+|---|---|---|
+| [`textRenderer`](../referencia/renderers.mdx#textrenderer), el que se usa si no indicás otro | Un texto | Texto, partido en líneas según `wrapMode`. |
+| [`imageRenderer`](../referencia/renderers.mdx#imagerenderer) | `{ src, alt?, width?, height? }` | Una imagen que no supera el ancho de la celda. |
+| [`linkRenderer`](../referencia/renderers.mdx#linkrenderer) | `{ text, href, target?, rel? }` | Un enlace. Enter sobre la celda actual lo abre. |
+
+<Source file="demos/renderers/renderers.ts" region="builtin" title="renderers.ts · imagen y enlace" />
+
+Darle `width` y `height` a una imagen reserva su lugar antes de que cargue. Si no los conocés, la
+fila crece cuando la imagen llega y la grilla se acomoda. Una imagen que no carga afecta sólo a su
+celda.
+
+## Cuándo se crea y cuándo se retira el contenido
+
+`render` puede devolver una función. La grilla la llama cuando retira el contenido: usala para quitar
+listeners, detener temporizadores o cancelar suscripciones. Cuándo ocurre eso depende de `lifetime`:
+
+- Con `'slot'`, que es el valor incorporado, el contenido se rehace cada vez que la celda pasa a
+  mostrar otra fila, por ejemplo al desplazar. Es lo más liviano para contenido sin estado, como el
+  precio o las estrellas.
+- Con `'logicalCell'`, el contenido se conserva mientras la celda siga mostrando la misma fila y esa
+  fila siga en la página: cambiar un ancho, reordenar columnas o desplazar un poco no lo reinicia.
+  Sirve para un control con estado. Ordenar o reemplazar los datos sí lo retira.
+
+Este botón cuenta sus clics y los conserva gracias a `'logicalCell'`. La función que devuelve quita
+el listener:
+
+<Source file="demos/renderers/renderers-vanilla.ts" region="counter" title="renderers-vanilla.ts · botón con estado" />
+
+En los dos casos el contenido también se retira cuando la fila sale de la página, cuando se oculta la
+columna y cuando se libera la grilla.
+
+<Example id="vanilla-showcase" />
+
+## Botones, enlaces y teclado
+
+Un botón o un enlace de una celda responden al clic y al toque. El foco del teclado, en cambio, se
+queda en la grilla:
+
+- Tab recorre las celdas y sale de la grilla por la última, sin detenerse en los controles que haya
+  dentro de las celdas.
+- Si tu código llama a `focus()` sobre un control de una celda, la grilla lo trae a la vista,
+  desplazando filas si hace falta, y vuelve a tomar el foco. El control no se activa por eso. Si la
+  llamada sale del clic sobre otro control de la grilla, las filas se mueven cuando ese clic
+  termina, no mientras el botón del ratón está presionado.
+- Para que el teclado active el contenido de una celda, definí
+  [`activate`](../referencia/renderers.mdx#activate) en su renderer: Enter sobre la celda actual lo
+  llama.
+
+## Componentes de React en una celda
+
+Con `<KDataGrid>`, [`reactRenderer`](../referencia/react.mdx#reactrenderer) muestra un componente de
+React dentro de la celda. El componente queda en el árbol de tu aplicación, así que recibe sus
+contextos, y se comporta como `'logicalCell'`: su estado sobrevive a un render del componente padre, a
+un cambio de tema y a un desplazamiento corto.
+
+<Source file="demos/renderers/RenderersReact.tsx" region="favorite" title="RenderersReact.tsx · componente con estado" />
+
+La función que le pasás a `reactRenderer` se ejecuta cuando la celda empieza a mostrar una fila. Una
+celda que ya está en pantalla se actualiza por el estado de sus propios componentes, no por un render
+del padre: si depende de un dato que cambia, leelo desde el componente (con un contexto o un store) o
+reemplazá los datos de la grilla.
+
+## Renderer o columna funcional
+
+- Para **presentar un dato de la fila**, como un precio, una imagen o un estado, usá una columna de
+  datos con renderer. Se ordena, ajusta su ancho y responde a `api.data.getValue`.
+- Para contenido que **depende de la grilla**, como la posición de la fila o la selección, usá una
+  [columna funcional](../extensiones/index.mdx). No tiene un dato propio y recibe la posición de
+  cada fila en la vista.
+
+## Otros ejemplos
+
+- [Contenido que cambia de altura](/sandbox/react-dynamic-content/): componentes que crecen, una
+  animación de altura, contenido que llega después e imágenes de tamaño variable.
+- [Texto especial, HTML literal y escritura de derecha a izquierda](/sandbox/react-weird-data/): las
+  etiquetas se muestran como texto, nunca se ejecutan.
