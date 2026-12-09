@@ -12,6 +12,10 @@ export function distributionUrl(version) {
 }
 
 export function installCommand(integration, version, source) {
+  if (source === 'npm') {
+    const name = integration === 'react' ? 'kdatagrid-react' : 'kdatagrid-core';
+    return `npm install --save-exact ${name}@${version}`;
+  }
   const base = source === 'local' ? './' : distributionUrl(version);
   return `npm install ${archives(integration, version).map(file => base + file).join(' ')}`;
 }

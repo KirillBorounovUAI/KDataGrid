@@ -1,6 +1,6 @@
 ---
 title: Empezar con React
-description: Instalar kdatagrid-core y kdatagrid-react en una aplicación React, montar KDataGrid con columnas tipadas, reaccionar a la selección, usar la API con apiRef y liberar la grilla al desmontar.
+description: Instalar kdatagrid-react desde npm, montar KDataGrid con columnas tipadas, reaccionar a la selección, usar la API con apiRef y liberar la grilla al desmontar.
 sidebar:
   label: Con React
   order: 2
@@ -24,16 +24,25 @@ Para crear una aplicación mínima con Vite, usá Node.js y npm y ejecutá estos
 
 <InstallCommands integration="react" part="app" />
 
-## 2. Instalar desde GitHub
+## 2. Instalar desde npm
 
-La serie `0.x` es experimental. Las URL fijan la versión. Antes de actualizar, revisá si hay cambios incompatibles en la API.
+Necesitás React y React DOM de la misma versión, a partir de la 18. npm instala el motor junto con el adaptador.
 
-Necesitás React y React DOM de la misma versión, a partir de la 18. Instalá el motor y el adaptador juntos porque el adaptador requiere esa versión exacta del motor.
+<InstallCommands integration="react" part="npm" />
+
+La serie `0.x` es experimental. El comando fija la versión en `package.json`. Para actualizar,
+revisá los cambios de API y repetí el comando de la nueva entrega.
+Si también declarás `kdatagrid-core` en tu aplicación, actualizalo a la misma versión.
+Guardá `package.json` y `package-lock.json` para reproducir la instalación con `npm ci`.
+
+<details>
+<summary>Alternativa por URL de GitHub</summary>
+
+Instalá los dos paquetes de la misma etiqueta. Para actualizar, reemplazá ambas URL.
 
 <InstallCommands integration="react" part="github" />
 
-**Para actualizar**, repetí el comando de la nueva entrega con ambos paquetes. Cada URL fija una versión y `npm update` no busca otras etiquetas en GitHub.
-Guardá `package.json` y `package-lock.json` en el control de versiones para reproducir la instalación con `npm ci`.
+</details>
 
 <details>
 <summary>Alternativa por descarga manual</summary>

@@ -31,7 +31,7 @@ Los servidores abren el navegador en http://localhost:5173/ o en el puerto dispo
 
 `npm run docs` ejecuta la compilación y, si pasa los controles, sirve `docs/dist/` con el índice de búsqueda. Para volver a abrir esa misma salida usá `npm run preview`. También podés alojarla en cualquier servidor de archivos estáticos. En desarrollo, el encabezado ofrece un acceso directo a la referencia de API.
 
-Las guías de inicio y sus versiones Markdown muestran primero cómo instalar y actualizar desde la etiqueta de GitHub. Como alternativa, sirven los archivos de la distribución de la raíz en `/paquetes/`. Al desarrollar, los ejemplos leen el código fuente y las descargas conservan la última compilación preparada.
+Las guías de inicio y sus versiones Markdown muestran primero cómo instalar y actualizar desde npm. También ofrecen las URL de GitHub y los archivos de la distribución de la raíz en `/paquetes/`. Al desarrollar, los ejemplos leen el código fuente y las descargas conservan la última compilación preparada.
 
 El [generador de comandos](../scripts/installation.mjs) define el repositorio y arma las rutas para el README y el manual. Si cambia la ubicación, actualizala ahí y regenerá la distribución. La compilación comprueba las rutas sin acceder a GitHub. Las URL empiezan a funcionar al subir la etiqueta con los paquetes. Seguí la [guía de publicación](../engineering/RELEASING.md) para verificar la entrega.
 

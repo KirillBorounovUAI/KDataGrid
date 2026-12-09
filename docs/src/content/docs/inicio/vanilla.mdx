@@ -24,16 +24,24 @@ Para crear una aplicación mínima con Vite, usá Node.js y npm y ejecutá estos
 
 <InstallCommands integration="vanilla" part="app" />
 
-## 2. Instalar desde GitHub
-
-La serie `0.x` es experimental. La URL fija la versión. Antes de actualizar, revisá si hay cambios incompatibles en la API.
+## 2. Instalar desde npm
 
 Instalá el motor ya compilado. Podés usarlo sin React ni otro framework.
 
+<InstallCommands integration="vanilla" part="npm" />
+
+La serie `0.x` es experimental. El comando fija la versión en `package.json`. Para actualizar,
+revisá los cambios de API y repetí el comando de la nueva entrega.
+Guardá `package.json` y `package-lock.json` para reproducir la instalación con `npm ci`.
+
+<details>
+<summary>Alternativa por URL de GitHub</summary>
+
+Cada URL apunta a una etiqueta. Para actualizar, repetí el comando con la nueva URL.
+
 <InstallCommands integration="vanilla" part="github" />
 
-**Para actualizar**, repetí el comando de la nueva entrega. Cada URL fija una versión y `npm update` no busca otras etiquetas en GitHub.
-Guardá `package.json` y `package-lock.json` en el control de versiones para reproducir la instalación con `npm ci`.
+</details>
 
 <details>
 <summary>Alternativa por descarga manual</summary>

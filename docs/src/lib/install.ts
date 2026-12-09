@@ -3,7 +3,7 @@ import path from 'node:path';
 import { REPO_DIR } from './routes.mjs';
 import { archives, installCommand } from '../../../scripts/installation.mjs';
 
-export type InstallPart = 'download' | 'app' | 'github' | 'local';
+export type InstallPart = 'download' | 'app' | 'npm' | 'github' | 'local';
 export type InstallIntegration = 'vanilla' | 'react';
 
 const { version } = JSON.parse(readFileSync(path.join(REPO_DIR, 'package.json'), 'utf8'));

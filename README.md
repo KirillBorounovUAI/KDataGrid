@@ -1,6 +1,8 @@
 # KDataGrid
 
-Grilla de datos para aplicaciones web de la organización. Funciona con TypeScript y el DOM directamente o mediante un componente React. Ambas integraciones comparten el mismo motor, las operaciones sobre datos y los temas.
+Grilla de datos para aplicaciones web. Funciona con TypeScript y el DOM directamente o mediante un componente React. Ambas integraciones comparten el mismo motor, las operaciones sobre datos y los temas.
+
+[Motor en npm](https://www.npmjs.com/package/kdatagrid-core) · [React en npm](https://www.npmjs.com/package/kdatagrid-react) · [Licencia MIT](LICENSE)
 
 **Versión experimental.** Durante la serie `0.x`, la API puede cambiar de forma incompatible. Fijá la versión que usás y revisá los cambios antes de actualizar.
 
@@ -47,25 +49,47 @@ También podés leer los ejemplos completos de [Vanilla](docs/src/examples/first
 
 ## Instalar y actualizar
 
-Desde la raíz de tu aplicación, ejecutá el comando que corresponda. npm descarga los paquetes ya compilados desde la etiqueta de la versión en GitHub.
+Desde la raíz de tu aplicación, instalá la versión de esta guía desde el registro de npm.
 
 **Vanilla** usa sólo el motor.
 
 ```sh
-npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.0/dist/kdatagrid-core-0.6.0.tgz
+npm install --save-exact kdatagrid-core@0.6.1
 ```
 
-**React** requiere React y React DOM 18 o posteriores. Instalá el motor y el adaptador juntos porque el adaptador necesita esa versión exacta del motor.
+**React** requiere React y React DOM 18 o posteriores. npm instala el motor junto con el adaptador.
 
 ```sh
-npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.0/dist/kdatagrid-core-0.6.0.tgz https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.0/dist/kdatagrid-react-0.6.0.tgz
+npm install --save-exact kdatagrid-react@0.6.1
 ```
 
-### Actualizar
+### Actualizar o pasar de GitHub a npm
 
-Abrí el README de la nueva versión y volvé a ejecutar el comando de tu integración. No hace falta desinstalar la anterior. Cada URL fija una entrega, por lo que `npm update` no busca versiones nuevas en GitHub.
+Repetí el comando de la versión que quieras usar. `--save-exact` fija esa versión en `package.json`.
+Si tu aplicación React ya declara los dos paquetes o importa directamente desde `kdatagrid-core`,
+actualizá ambos juntos para usar una sola copia del motor.
 
-Guardá los cambios de `package.json` y `package-lock.json` en el control de versiones. En otro equipo, `npm ci` reproduce la instalación.
+```sh
+npm install --save-exact kdatagrid-core@0.6.1 kdatagrid-react@0.6.1
+```
+
+Guardá `package.json` y `package-lock.json` en el control de versiones. En otro equipo, `npm ci` reproduce la instalación.
+
+### Alternativa por URL de GitHub
+
+Cada etiqueta contiene los mismos paquetes compilados. Para actualizar, repetí el comando con las URL de la nueva etiqueta.
+
+**Vanilla**
+
+```sh
+npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/dist/kdatagrid-core-0.6.1.tgz
+```
+
+**React** requiere las dos URL para obtener ambos paquetes desde GitHub.
+
+```sh
+npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/dist/kdatagrid-core-0.6.1.tgz https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/dist/kdatagrid-react-0.6.1.tgz
+```
 
 ### Alternativa por descarga manual
 
@@ -73,21 +97,21 @@ Si preferís instalar desde archivos locales o la etiqueta todavía no está pub
 
 | Descarga | Cuándo instalarla |
 |---|---|
-| [kdatagrid-core-0.6.0.tgz](dist/kdatagrid-core-0.6.0.tgz?raw=1) | Siempre |
-| [kdatagrid-react-0.6.0.tgz](dist/kdatagrid-react-0.6.0.tgz?raw=1) | Si usás React, junto con el motor de la misma versión |
+| [kdatagrid-core-0.6.1.tgz](dist/kdatagrid-core-0.6.1.tgz?raw=1) | Siempre |
+| [kdatagrid-react-0.6.1.tgz](dist/kdatagrid-react-0.6.1.tgz?raw=1) | Si usás React, junto con el motor de la misma versión |
 
 Guardá los archivos sin descomprimir junto al `package.json` de tu aplicación. Si usás otra carpeta, ajustá las rutas. Conservá los archivos en el proyecto para que `npm ci` pueda resolver las referencias locales.
 
 Para Vanilla ejecutá
 
 ```sh
-npm install ./kdatagrid-core-0.6.0.tgz
+npm install ./kdatagrid-core-0.6.1.tgz
 ```
 
 Para React ejecutá
 
 ```sh
-npm install ./kdatagrid-core-0.6.0.tgz ./kdatagrid-react-0.6.0.tgz
+npm install ./kdatagrid-core-0.6.1.tgz ./kdatagrid-react-0.6.1.tgz
 ```
 
 ## Primeros ejemplos
@@ -145,11 +169,10 @@ React libera la instancia al desmontar el componente. En ambas integraciones, el
 
 El motor y el adaptador React se entregan juntos con la misma versión. Mientras estemos en `0.x`, incrementá el último número para correcciones compatibles y el segundo para funcionalidades nuevas o cambios incompatibles. Indicá expresamente cualquier migración necesaria.
 
-1. En la raíz, ejecutá `npm ci` y elegí una versión nueva. Usá `npm run dist -- X.Y.Z` reemplazando `X.Y.Z` por ese número. Por ejemplo, para pasar de `0.1.0` a `0.1.1` usá `npm run dist -- 0.1.1`. Sin argumento, `npm run dist` reconstruye la versión de trabajo.
+1. En la raíz, ejecutá `npm ci` y elegí una versión nueva. Usá `npm run dist -- X.Y.Z` reemplazando `X.Y.Z` por ese número. Sin argumento, `npm run dist` reconstruye la versión de trabajo.
 2. Revisá el resultado y probá los paquetes. El comando actualiza las versiones, valida y compila el proyecto, prepara las descargas del manual y deja ambos archivos en `dist/`.
-3. Incluí los cambios y ambos paquetes en el mismo commit. Integralo en la rama de distribución, etiquetá ese commit como `v0.1.1` en el ejemplo y subí la rama y la etiqueta a GitHub. Usá siempre otro número para cambiar una entrega ya publicada.
-
-La distribución se realiza desde GitHub. El comando deja los cambios en tu equipo y no publica en npm. Consultá la **[guía de publicación](engineering/RELEASING.md)** para elegir la versión, verificar la entrega y ejecutar los pasos de Git.
+3. Incluí los cambios y ambos paquetes en el mismo commit. Integralo en la rama de distribución, etiquetalo como `vX.Y.Z` y subí la rama y la etiqueta a GitHub. Usá siempre otro número para cambiar una entrega ya publicada.
+4. Publicá en npm los mismos archivos de `dist/`, primero el motor y después el adaptador. Consultá la **[guía de publicación](engineering/RELEASING.md)** para probar y publicar la entrega.
 
 ## Trabajar en el repositorio
 

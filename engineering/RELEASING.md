@@ -1,10 +1,10 @@
 # Publicar una versión de KDataGrid
 
-**TL;DR** — Elegí un número nuevo, ejecutá `npm run dist -- X.Y.Z`, verificá los paquetes y subí el commit y su etiqueta `vX.Y.Z` a GitHub. El proceso local termina con los archivos preparados. La publicación ocurre al compartirlos en el repositorio.
+**TL;DR** — Elegí una versión, ejecutá `npm run dist -- X.Y.Z` y probá los paquetes. Subí el commit y su etiqueta a GitHub. Publicá esos mismos archivos en npm, primero el motor y después React.
 
 ## 1. Elegir la versión
 
-El motor y el adaptador se entregan juntos. Aun si cambia uno solo, ambos reciben el mismo número. El adaptador requiere exactamente esa versión del motor. La [versión de trabajo](../package.json) y la última etiqueta publicada pueden diferir mientras preparás una entrega.
+El motor y el adaptador se entregan juntos. Aun si cambia uno solo, ambos reciben el mismo número. El adaptador requiere exactamente esa versión del motor. La [versión de trabajo](../package.json) y la última etiqueta publicada pueden diferir mientras preparás una entrega. La distribución por npm comienza en 0.6.1. Las versiones anteriores siguen disponibles en GitHub.
 
 | Cambio de mayor impacto incluido | Durante 0.x | Desde 1.0.0 |
 |---|---|---|
@@ -16,20 +16,20 @@ Reservá `1.0.0` para la decisión explícita de estabilizar el contrato públic
 
 ## 2. Preparar los archivos
 
-Desde la raíz del repositorio, con los [requisitos de mantenimiento](../docs/README.md#requisitos-y-herramientas), revisá el árbol y las etiquetas disponibles. El ejemplo supone que vas a entregar `0.1.1`. Sustituí ese número en todos los pasos.
+Desde la raíz del repositorio, con los [requisitos de mantenimiento](../docs/README.md#requisitos-y-herramientas), revisá el árbol y las etiquetas disponibles. Sustituí `0.6.1` por la nueva versión en todos los pasos.
 
 ```sh
 git status --short
 git tag --list "v*"
 npm ci
-npm run dist -- 0.1.1
+npm run dist -- 0.6.1
 ```
 
-Para la primera entrega, si el árbol ya contiene `0.1.0` y sus archivos, podés pasar directamente a la verificación y usar `v0.1.0`. Para reconstruir la versión de trabajo antes de publicarla, usá `npm run dist`. El comando admite números explícitos de tres componentes.
+Para reconstruir la versión de trabajo antes de publicarla, usá `npm run dist`.
 
 El [comando de distribución](../scripts/dist.mjs) realiza estas tareas.
 
-1. Sincroniza la versión de la raíz y ambas bibliotecas, la dependencia del adaptador, el lockfile y los comandos y descargas del README. El workspace privado del manual tiene su propia versión interna.
+1. Sincroniza la versión de la raíz y ambas bibliotecas, la dependencia del adaptador, el lockfile y los tres README. Copia la licencia de la raíz en cada paquete. El workspace privado del manual tiene su propia versión interna.
 2. Comprueba tipos y compila primero el motor y después el adaptador.
 3. Empaqueta las dos bibliotecas con npm y comprueba las entradas ESM, CommonJS y las declaraciones TypeScript.
 4. Construye el manual con las descargas candidatas. Valida enlaces, API, recursos en texto, archivos descargables y presencia del índice de búsqueda.
@@ -45,15 +45,21 @@ Si falla una comprobación, corregí la causa y repetí el comando. El script in
 - Ejecutá `npm run preview`, abrí la dirección indicada y probá búsqueda, descargas de ambas guías de inicio y configurador.
 - Antes de publicar la etiqueta, probá la [instalación local](../README.md#alternativa-por-descarga-manual). Comprobá Vanilla sin React y React con ambos paquetes juntos. Probá tipos, montaje, selección y desmontaje. En React, `npm ls kdatagrid-core kdatagrid-react` debe mostrar versiones coincidentes.
 - Ejecutá las [regresiones pertinentes](TESTING.md). Si cambió el comportamiento, revisá el contrato y actualizá los [pendientes](BACKLOG.md) afectados. Prepará una descripción breve de novedades, correcciones y pasos de migración.
+- Simulá ambas publicaciones. Comprobá nombres, versión, registro y contenido, incluidos README, licencia, código compilado, mapas y tipos.
+
+```sh
+npm publish ./dist/kdatagrid-core-0.6.1.tgz --dry-run --access public
+npm publish ./dist/kdatagrid-react-0.6.1.tgz --dry-run --access public
+```
 
 ## 4. Compartir en GitHub
 
 Incluí las fuentes y documentación de la entrega junto con sus artefactos. El siguiente ejemplo prepara los archivos de distribución. Agregá también los demás cambios que correspondan y revisá el conjunto antes del commit.
 
 ```sh
-git add -- package.json package-lock.json packages/kdatagrid-core/package.json packages/kdatagrid-react/package.json README.md dist
+git add -- package.json package-lock.json packages/kdatagrid-core packages/kdatagrid-react README.md LICENSE dist
 git diff --cached --stat
-git commit -m "KDataGrid 0.1.1"
+git commit -m "KDataGrid 0.6.1"
 ```
 
 Integrá ese commit siguiendo el flujo habitual del equipo. Si usás una PR, esperá a que se integre y ubicá el checkout en el commit final de la rama de distribución. Así la etiqueta también identifica el resultado de un posible squash.
@@ -62,19 +68,34 @@ Verificá con `git remote -v` que el destino sea el repositorio del [generador d
 
 ```sh
 git log -1 --oneline
-git tag -a v0.1.1 -m "KDataGrid 0.1.1"
-git push origin HEAD
-git push origin v0.1.1
+git tag -a v0.6.1 -m "KDataGrid 0.6.1"
+git push --atomic origin HEAD refs/tags/v0.6.1
 ```
 
 Si la rama ya está publicada, alcanza con subir la etiqueta. Las versiones anteriores quedan accesibles seleccionando su etiqueta y abriendo `dist/`.
 
-## 5. Verificar la instalación publicada
+## 5. Publicar en npm
 
-Una vez disponible la etiqueta, copiá los [comandos por URL](../README.md#instalar-y-actualizar) del README de esa entrega. Antes de anunciarla, comprobá lo siguiente.
+Usá una cuenta con permiso sobre ambos paquetes, correo verificado y segundo factor activo.
+Ejecutá `npm login` si hace falta. Confirmá cada publicación cuando npm lo solicite.
 
-1. Instalá en aplicaciones limpias de Vanilla y React. Verificá también los enlaces de descarga manual.
-2. Si hay una entrega anterior, actualizá desde ella repitiendo los comandos nuevos. Revisá que `package.json` y `package-lock.json` apunten a la nueva etiqueta.
-3. Ejecutá `npm ci` y comprobá la versión con `npm ls kdatagrid-core kdatagrid-react`. En React, verificá que el adaptador use el mismo motor que la aplicación.
+```sh
+npm whoami
+npm publish ./dist/kdatagrid-core-0.6.1.tgz --access public
+npm view kdatagrid-core@0.6.1 version
+npm publish ./dist/kdatagrid-react-0.6.1.tgz --access public
+```
 
-Los paquetes conservan `private: true`. La distribución actual usa el repositorio y no requiere `npm publish`, un registro privado ni crear una GitHub Release. Si alojás el manual en un servidor separado, desplegá el contenido completo de `docs/dist/` generado para esa misma entrega.
+Esperá a que el motor figure en el registro antes de publicar React. Si una publicación se interrumpe,
+consultá `npm view` para saber qué llegó a publicarse. Reintentá sólo el archivo pendiente de la
+misma etiqueta. Para cambiar un paquete publicado hace falta otra versión.
+
+La raíz y el manual conservan `private: true`. El proceso es manual y usa los archivos ya probados
+en `dist/`. Así GitHub y npm distribuyen exactamente los mismos bytes.
+
+## 6. Verificar la entrega publicada
+
+1. Instalá en aplicaciones limpias los comandos del [README](../README.md#instalar-y-actualizar), primero desde npm y luego por URL en instalaciones separadas. Probá también la actualización desde una entrega anterior.
+2. Ejecutá `npm ci` y comprobá la versión con `npm ls kdatagrid-core kdatagrid-react`. Con React verificá que haya una sola copia del motor.
+3. Compará `dist.integrity` de cada versión en npm con la integridad de su archivo en GitHub. Revisá el README, la captura y los enlaces de [core](https://www.npmjs.com/package/kdatagrid-core) y [React](https://www.npmjs.com/package/kdatagrid-react).
+4. Si alojás el manual por separado, desplegá el contenido de `docs/dist/` de esa misma entrega.

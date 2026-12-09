@@ -28,7 +28,13 @@ if (core.name !== names[0] || react.name !== names[1] || core.version !== previo
   throw new Error('La raíz y las dos bibliotecas deben partir de la misma versión.');
 }
 
-const readme = readFileSync('README.md', 'utf8').replace(
+function versionedReadme(file) {
+  return readFileSync(file, 'utf8')
+    .replace(/(kdatagrid-(?:core|react)@)\d+\.\d+\.\d+/g, (_, name) => name + version)
+    .replace(/(\/KDataGrid\/(?:tree\/|blob\/)?v)\d+\.\d+\.\d+(?=[/#])/g, (_, base) => base + version);
+}
+
+const readme = versionedReadme('README.md').replace(
   /https:\/\/raw\.githubusercontent\.com\/[^/\s]+\/[^/\s]+\/v\d+\.\d+\.\d+\/dist\/(?=kdatagrid-(?:core|react)-)/g,
   distributionUrl(version),
 ).replace(
@@ -41,7 +47,13 @@ for (const name of names) {
 
 root.version = core.version = react.version = lock.version = lock.packages[''].version = version;
 react.dependencies[core.name] = version;
-for (const name of names) lock.packages[`packages/${name}`].version = version;
+lock.packages[''].license = root.license;
+for (const pkg of [core, react]) {
+  if (pkg.private || pkg.license !== root.license) throw new Error(`Revisá la publicación y la licencia de ${pkg.name}.`);
+  const entry = lock.packages[`packages/${pkg.name}`];
+  entry.version = version;
+  entry.license = pkg.license;
+}
 lock.packages[`packages/${react.name}`].dependencies[core.name] = version;
 
 const stage = mkdtempSync(path.join(tmpdir(), 'kdg-pack-'));
@@ -66,6 +78,13 @@ try {
     update(file, JSON.stringify(data, null, 2) + '\n');
   }
   update('README.md', readme);
+  const license = readFileSync('LICENSE');
+  for (const name of names) {
+    const dir = path.join('packages', name);
+    const guide = path.join(dir, 'README.md');
+    update(guide, versionedReadme(guide));
+    update(path.join(dir, 'LICENSE'), license);
+  }
   npm(['run', 'typecheck']);
   npm(['run', 'build', '-w', core.name, '-w', react.name]);
 
@@ -73,7 +92,7 @@ try {
     const [pack] = JSON.parse(npm(['pack', '-w', name, '--json', '--pack-destination', stage], true));
     const files = new Set(pack.files.map(file => file.path));
     if (pack.filename !== archive(name, version) ||
-        !['package.json', 'dist/index.js', 'dist/index.cjs', 'dist/index.d.ts', 'dist/index.d.cts'].every(f => files.has(f))) {
+        !['package.json', 'README.md', 'LICENSE', 'dist/index.js', 'dist/index.cjs', 'dist/index.d.ts', 'dist/index.d.cts'].every(f => files.has(f))) {
       throw new Error(`Paquete incompleto o versión incorrecta en ${name}.`);
     }
   }

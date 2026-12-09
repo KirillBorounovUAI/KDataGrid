@@ -1,8 +1,30 @@
 {
   "name": "kdatagrid-core",
-  "version": "0.6.0",
-  "private": true,
-  "description": "Motor agnostico de framework para KDataGrid. Sin dependencia en tiempo de ejecucion de React ni de ningun otro framework de UI.",
+  "version": "0.6.1",
+  "description": "Grilla de datos para JavaScript y TypeScript con filas virtualizadas de altura variable, orden múltiple y navegación por teclado.",
+  "author": "Kirill Borounov",
+  "license": "MIT",
+  "keywords": [
+    "data-grid",
+    "datagrid",
+    "typescript",
+    "vanilla-js",
+    "virtualization",
+    "variable-row-height"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KirillBorounovUAI/KDataGrid.git",
+    "directory": "packages/kdatagrid-core"
+  },
+  "homepage": "https://github.com/KirillBorounovUAI/KDataGrid#readme",
+  "bugs": {
+    "url": "https://github.com/KirillBorounovUAI/KDataGrid/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

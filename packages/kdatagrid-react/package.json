@@ -1,8 +1,30 @@
 {
   "name": "kdatagrid-react",
-  "version": "0.6.0",
-  "private": true,
-  "description": "Adaptador de React para kdatagrid-core.",
+  "version": "0.6.1",
+  "description": "Grilla de datos para React y TypeScript con componentes en las celdas, filas virtualizadas de altura variable y orden múltiple.",
+  "author": "Kirill Borounov",
+  "license": "MIT",
+  "keywords": [
+    "data-grid",
+    "datagrid",
+    "react",
+    "typescript",
+    "virtualization",
+    "variable-row-height"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KirillBorounovUAI/KDataGrid.git",
+    "directory": "packages/kdatagrid-react"
+  },
+  "homepage": "https://github.com/KirillBorounovUAI/KDataGrid#readme",
+  "bugs": {
+    "url": "https://github.com/KirillBorounovUAI/KDataGrid/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -22,7 +44,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
   },
   "dependencies": {
-    "kdatagrid-core": "0.6.0"
+    "kdatagrid-core": "0.6.1"
   },
   "peerDependencies": {
     "react": ">=18",

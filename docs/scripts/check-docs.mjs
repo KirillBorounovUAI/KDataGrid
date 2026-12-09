@@ -169,11 +169,15 @@ for (const integration of ['vanilla', 'react']) {
   const html = readFileSync(targetFile(route + '/'), 'utf8');
   const code = [...html.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g)]
     .map(match => decodeEntities(match[1].replace(/<[^>]+>/g, '')));
+  const registry = installCommand(integration, version, 'npm');
   const remote = installCommand(integration, version, 'github');
   const local = installCommand(integration, version, 'local');
+  const name = integration === 'react' ? 'kdatagrid-react' : 'kdatagrid-core';
+  const guide = readFileSync(path.join(DOCS_DIR, '..', 'packages', name, 'README.md'), 'utf8');
+  if (!guide.split(/\r?\n/).includes(registry)) errors.push(`Revisá la instalación de ${name} en su README.`);
   for (const [label, lines] of [['README.md', readme.split(/\r?\n/)], [route + '.md', markdown.split(/\r?\n/)], [route, code]]) {
-    if (!lines.includes(remote) || lines.indexOf(local) <= lines.indexOf(remote)) {
-      errors.push(`${label}: se esperaba la instalación de ${integration} por URL para v${version} y luego la alternativa local.`);
+    if (!lines.includes(registry) || lines.indexOf(remote) <= lines.indexOf(registry) || lines.indexOf(local) <= lines.indexOf(remote)) {
+      errors.push(`${label}: revisá los comandos de ${integration} para v${version}. Deben aparecer en orden npm, GitHub y descarga local.`);
     }
   }
   for (const file of archives(integration, version)) {

@@ -10,7 +10,7 @@ El README de mantenimiento identifica comandos, herramientas, requisitos del sit
 
 ## Instalación y distribución
 
-**En un proyecto propio.** El README, ambos inicios rápidos y sus versiones Markdown presentan primero la instalación con npm por URL de los paquetes compilados en GitHub. Cada URL apunta a la etiqueta de la entrega. Para actualizar se repite el comando de la versión elegida. En React se instalan juntos el adaptador y la versión exacta del motor que requiere.
+**En un proyecto propio.** El README, ambos inicios rápidos y sus versiones Markdown presentan primero la instalación desde npm con versión exacta. El adaptador React instala el motor como dependencia. Quien declare ambos paquetes debe mantenerlos en la misma versión. Para actualizar se repite el comando de la versión elegida. Como alternativa se ofrecen las URL de los mismos archivos en la etiqueta de GitHub, ambas para React.
 
 La descarga manual queda como alternativa. El sitio estático incluye los archivos de `dist/` y las guías Markdown enlazan esas descargas. Los nombres, enlaces y comandos deben corresponder a la misma entrega. La [guía de publicación](../RELEASING.md) describe el versionado y la preparación.
 
