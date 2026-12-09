@@ -1,6 +1,7 @@
 // Contrato en ../../../../engineering/specs/03-columns.md
 
 import type { GridState } from './state';
+import { refreshCurrentIndicators } from './visualState';
 import { visibleColumnsInDisplayOrder, computeResolvedWidths, computeColumnTemplate, columnDisplayPositions } from './columns';
 
 export function refreshVisibleColumns<T>(g: GridState<T>): void {
@@ -22,6 +23,7 @@ export function resolvedWidthOf<T>(g: GridState<T>, columnIndex: number): number
 // Mover visualmente sin perder la identidad del contenido montado.
 export function applyColumnReorderGeometry<T>(g: GridState<T>): void {
   updateColumnGeometry(g);
+  refreshCurrentIndicators(g);
   const positions = columnDisplayPositions(g.visibleOrderedColumns);
 
   g.headerContentEl.querySelectorAll<HTMLElement>('.kdg-header-cell').forEach((cell) => {

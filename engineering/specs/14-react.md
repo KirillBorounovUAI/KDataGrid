@@ -13,6 +13,7 @@ El punto de entrada es `<KDataGrid dataset={…} columns={…} />`. Ambos props 
 | `wheelRows`, `wheelAcceleration`, `touch` | `number`, `WheelAccelerationOptions`, `TouchOptions` | Al crear la instancia. |
 | `dataset` | `Dataset<T>` o `readonly T[]` | Al crear la instancia y al confirmar un cambio de referencia. |
 | `className`, `style` | `string`, `React.CSSProperties` | En el montaje y al actualizar la presentación de la raíz. |
+| `currentCellIndicator`, `currentRowIndicator` | [Indicadores de posición](10-styling.md#indicadores-de-posición) | Al montar y en cada actualización, conservando la instancia. |
 | `rowClassName`, `rowStyle` | Clase o estilo visual, estáticos o resueltos por fila | La regla vigente se evalúa en el próximo binding o refresh. |
 | `on<EventName>` | Handler tipado para el evento correspondiente de `GridEventMap<T>` | Desde la inicialización. Se usa el callback vigente cuando se entrega el evento. |
 | `apiRef` | `React.Ref<GridApi<T>>` | Al entregar la instancia, al sustituir el ref y al desmontar. |

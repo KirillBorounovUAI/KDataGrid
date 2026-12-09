@@ -1,12 +1,18 @@
 // Contrato en ../../../../engineering/specs/10-styling.md
 
+import type { GridOptions } from '../types';
 import type { GridState } from './state';
+import { refreshCurrentIndicators } from './visualState';
 
 const STRUCTURAL_ROOT_CLASS = 'kdg-root';
 
 const MANAGED_ROOT_STYLE_PROPERTIES: ReadonlySet<string> = new Set(['--kdg-min-row-height', '--kdg-col-template']);
 
-export interface RootPresentationState {
+export interface RootPresentationOptions extends Pick<GridOptions<unknown>, 'className' | 'currentCellIndicator' | 'currentRowIndicator'> {
+  style?: object;
+}
+
+export interface RootPresentationState extends Pick<RootPresentationOptions, 'currentCellIndicator' | 'currentRowIndicator'> {
   classTokens: readonly string[];
   style: ReadonlyMap<string, string>;
 }
@@ -55,7 +61,8 @@ function sameStyle(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string
   return true;
 }
 
-export function applyRootPresentation<T>(g: GridState<T>, className: string | undefined, style: object | undefined): void {
+export function applyRootPresentation<T>(g: GridState<T>, options: RootPresentationOptions): void {
+  const { className, style, currentCellIndicator, currentRowIndicator } = options;
   const el = g.rootEl;
   const previous = g.rootPresentation;
 
@@ -69,5 +76,6 @@ export function applyRootPresentation<T>(g: GridState<T>, className: string | un
     for (const [name, value] of nextStyle) writeStyleProperty(el, name, value);
   }
 
-  g.rootPresentation = { classTokens, style: nextStyle };
+  g.rootPresentation = { classTokens, style: nextStyle, currentCellIndicator, currentRowIndicator };
+  refreshCurrentIndicators(g);
 }

@@ -35,7 +35,7 @@ import { attachInputEventBehavior } from './internal/inputEvents';
 import { refreshVisibleColumns, updateColumnGeometry } from './internal/columnGeometry';
 import { sourceIndexAt, viewIndexOfSource } from './internal/sortEngine';
 import { ADAPTER_PORT, DEFAULT_MIN_ROW_HEIGHT_PX } from './internal/constants';
-import { applyRootPresentation, createRootPresentationState } from './internal/rootPresentation';
+import { applyRootPresentation, createRootPresentationState, type RootPresentationOptions } from './internal/rootPresentation';
 import { createRowGeometryScheduler } from './internal/geometryScheduler';
 import { noteDeferredContent, notePresentedContent } from './internal/deferredNavigation';
 import { unbindRowNode } from './internal/rowPool';
@@ -129,6 +129,7 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
     resizeObserver: null,
     destroyed: false,
     currentCell: null,
+    keyboardNavigation: false,
     anchorViewIndex: null,
     selection: createSelectionModel(),
     multiSelect: options.multiSelect ?? true,
@@ -158,7 +159,7 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
   };
 
   g.rootEl.style.setProperty('--kdg-min-row-height', `${g.minRowHeight}px`);
-  applyRootPresentation(g, options.className, options.style);
+  applyRootPresentation(g, options);
 
   g.onAfterNavigate = () => updateScrollbarGeometry(g);
 
@@ -418,8 +419,8 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
 
   Object.defineProperty(api, ADAPTER_PORT, {
     value: {
-      setRootPresentation(className: string | undefined, style: object | undefined): void {
-        if (!g.destroyed) applyRootPresentation(g, className, style);
+      setRootPresentation(options: RootPresentationOptions): void {
+        if (!g.destroyed) applyRootPresentation(g, options);
       },
       contentDeferred(): void {
         if (!g.destroyed) noteDeferredContent(g);

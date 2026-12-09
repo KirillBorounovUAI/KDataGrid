@@ -9,7 +9,7 @@ import './focus.css';
 
 const columns = productColumns();
 
-/** Dos grillas iguales: la segunda lleva la clase que quita el contorno exterior de foco. */
+/** La segunda grilla indica el foco de teclado en la celda actual. */
 export function FocusReact(): JSX.Element {
   const standardRef = useRef<GridApi<Product>>(null);
   const customRef = useRef<GridApi<Product>>(null);
@@ -33,7 +33,10 @@ export function FocusReact(): JSX.Element {
 
   // #region grids
   const standard = <KDataGrid dataset={products} columns={columns} apiRef={standardRef} onCurrentCellChange={describe} />;
-  const custom = <KDataGrid dataset={products} columns={columns} apiRef={customRef} onCurrentCellChange={describe} className="foco-personalizado" />;
+  const custom = (
+    <KDataGrid dataset={products} columns={columns} apiRef={customRef} onCurrentCellChange={describe}
+      className="foco-personalizado" currentCellIndicator="keyboard" currentRowIndicator="auto" />
+  );
   // #endregion grids
 
   return (
@@ -46,7 +49,7 @@ export function FocusReact(): JSX.Element {
           </div>
         </div>
         <div>
-          <h3>Con la clase foco-personalizado</h3>
+          <h3>Contorno de celda al usar el teclado</h3>
           <div className="focus-recipe-grid" data-grid="custom" ref={customHost}>
             {custom}
           </div>

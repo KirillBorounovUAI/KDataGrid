@@ -262,6 +262,14 @@ const CSS = `
   outline-offset: -2px;
 }
 
+.kdg-rows-host[data-kdg-hide-cell] > .kdg-row > .kdg-cell-current {
+  outline: none;
+}
+
+.kdg-rows-host[data-kdg-hide-row-mark] > .kdg-row-current::after {
+  display: none;
+}
+
 .kdg-wrap-none {
   white-space: nowrap;
   text-overflow: ellipsis;

@@ -6,6 +6,19 @@
 
 Mantener el prefijo `kdg-` y las clases públicas entre versiones compatibles. Raíz `.kdg-root`, fila de encabezados `.kdg-header-row`, encabezado `.kdg-header-cell`, fila `.kdg-row` y celda `.kdg-cell`. La grilla marca alternancia, selección y celda actual (`.kdg-row-alternate`, `.kdg-row-selected`, `.kdg-cell-current`). El hover se resuelve con `:hover`. Ver [alcance de selectores de dibujo](../BACKLOG.md).
 
+## Indicadores de posición
+
+`currentCellIndicator` controla el contorno y `currentRowIndicator` la barra izquierda. Ambos
+admiten `always` (predeterminado) y `never`. Las clases de posición, la selección, los eventos y el
+foco exterior son independientes de estas marcas.
+
+- Celda en `keyboard`. Mostrar al entrar con Tab o Shift+Tab o ejecutar navegación de teclado,
+  incluso en un límite. Ocultar al presionar con el puntero o perder el foco. El movimiento del
+  puntero, una tecla cancelada y la restauración de posición por API conservan la modalidad.
+- Fila en `auto`. Suprimir la barra sólo si la política de celda muestra el contorno en la primera
+  columna del orden visible. Reconsiderar al cambiar posición, modalidad, orden, visibilidad o props.
+  Una columna de extensión visible cuenta igual que una de datos.
+
 ## Partes públicas para temas
 
 Cuando la grilla presenta una de estas partes, el tema puede seleccionarla por la clase indicada. Sus nombres tienen la misma estabilidad entre versiones compatibles que las clases estructurales.

@@ -10,7 +10,7 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const core = readFileSync(new URL('../../packages/kdatagrid-core/dist/index.js', import.meta.url));
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ hasTouch: true });
   page.setDefaultTimeout(7000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -24,12 +24,12 @@ try {
     return route.fulfill({ path: file });
   });
 
-  async function mount(multiSelect = true) {
+  async function mount(multiSelect = true, indicators = {}) {
     await page.goto('http://manual.test/test');
-    await page.evaluate(async multiSelect => {
+    await page.evaluate(async ({ multiSelect, indicators }) => {
       const { createGrid, createSelectionCheckboxColumn } = await import('/core.js');
       const api = window.grid = createGrid(document.querySelector('div'), {
-        dataset: ['C', 'A', 'D', 'B'], multiSelect,
+        dataset: ['C', 'A', 'D', 'B'], multiSelect, ...indicators,
         columns: [
           { header: 'Nombre', valueAccessor: row => row },
           { header: 'Fija', valueAccessor: row => row, sortable: false },
@@ -46,7 +46,7 @@ try {
       });
       document.addEventListener('keydown', event => { window.prevented = event.defaultPrevented; });
       api.focus();
-    }, multiSelect);
+    }, { multiSelect, indicators });
   }
 
   const selected = () => page.evaluate(() => [...window.grid.selection.getSnapshot().sourceIndices()]);
@@ -56,7 +56,69 @@ try {
     assert.equal(await page.evaluate(() => window.prevented), prevented, key);
   };
 
+  async function indicators(outline, bar) {
+    const actual = await page.evaluate(() => [
+      getComputedStyle(document.querySelector('.kdg-cell-current')).outlineStyle !== 'none',
+      getComputedStyle(document.querySelector('.kdg-row-current'), '::after').display !== 'none',
+    ]);
+    assert.deepEqual(actual, [outline, bar]);
+  }
+
+  await mount(true, { currentCellIndicator: 'keyboard', currentRowIndicator: 'auto' });
+  await indicators(false, true); // focus() por API
+  await cell('C').click();
+  await press('x', false);
+  await page.evaluate(() => { window.cancelGrid = true; });
+  await press('ArrowRight', false);
+  await page.evaluate(() => { window.cancelGrid = false; });
+  await indicators(false, true);
+  await press('ArrowLeft', true); // límite, sin cambiar de celda
+  await indicators(true, false);
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Control+c');
+  await indicators(true, false);
+  await cell('C').click();
+  await indicators(false, true);
+  await press('ArrowRight', true);
+  await indicators(true, true);
+  await page.evaluate(() => window.grid.columns.move(1, 0));
+  await indicators(true, false);
+  await page.evaluate(() => window.grid.columns.move(2, 0)); // casilla
+  await indicators(true, true);
+  await page.evaluate(() => window.grid.columns.setVisible(2, false));
+  await indicators(true, false);
+  await page.evaluate(() => {
+    document.body.prepend(document.createElement('button'));
+    document.body.append(document.createElement('button'));
+    document.body.firstElementChild.focus();
+  });
+  await indicators(false, true);
+  await page.keyboard.press('Tab');
+  await indicators(true, false);
+  await page.evaluate(() => document.body.lastElementChild.focus());
+  await page.keyboard.press('Shift+Tab');
+  await indicators(true, false);
+  await page.locator('.kdg-cell-current').tap();
+  await indicators(false, true);
+  assert.deepEqual(await selected(), [0]);
+  assert.deepEqual(await page.evaluate(() => window.grid.navigation.getCurrentCell()), { sourceIndex: 0, columnIndex: 1 });
+  // Un control de cabecera también puede recibir teclas de navegación y luego perder el foco.
+  await page.evaluate(() => {
+    const button = document.createElement('button');
+    document.querySelector('.kdg-header-cell').append(button);
+    button.focus();
+  });
+  await press('ArrowRight', true);
+  await indicators(true, true);
+  await page.evaluate(() => document.body.lastElementChild.focus());
+  await indicators(false, true);
+
+  await mount(true, { currentCellIndicator: 'never', currentRowIndicator: 'never' });
+  await press('ArrowDown', true);
+  await indicators(false, false);
+  assert.deepEqual(await selected(), [1]);
   await mount();
+  await indicators(true, true);
   await cell('C').click();
   for (const [direction, glyph, order] of [['asc', '▲', 'ABCD'], ['desc', '▼', 'DCBA'], [null, '', 'CADB']]) {
     await press('F3', true);
@@ -181,6 +243,18 @@ try {
   assert.equal(await width(), target.width);
 
   for (const integration of ['vanilla', 'react']) {
+    await page.goto('http://manual.test/sandbox/foco-exterior-' + integration + '/');
+    const standard = page.locator('[data-grid="default"] .kdg-root');
+    const custom = page.locator('[data-grid="custom"] .kdg-root');
+    await standard.focus();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.press('Tab');
+    assert.equal(await custom.evaluate(el => el === document.activeElement), true);
+    const current = custom.locator('.kdg-cell-current');
+    assert.equal(await current.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+    await current.click();
+    assert.equal(await current.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+
     await page.goto('http://manual.test/sandbox/acciones-' + integration + '/');
     const grid = page.locator('.catalog-actions');
     const checkboxes = grid.locator('.kdg-selection-checkbox-row');
@@ -211,7 +285,7 @@ try {
     assert.equal(await product.getByRole('button', { name: 'Marcado' }).getAttribute('aria-pressed'), 'true');
   }
   assert.deepEqual(errors, []);
-  console.log('F3, selección, barra vertical y extensiones Vanilla/React sin errores en Chromium', browser.version());
+  console.log('Indicadores, F3, selección, barra vertical y extensiones Vanilla/React sin errores en Chromium', browser.version());
 } finally {
   await browser.close();
 }

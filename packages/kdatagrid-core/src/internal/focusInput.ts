@@ -4,6 +4,7 @@ import type { GridState } from './state';
 import type { RowNode } from './rowPool';
 import { runTransaction, syncPresentation } from './transaction';
 import { isControlShown, isViewportBusy, revealRowBelow } from './viewport';
+import { refreshCurrentIndicators } from './visualState';
 
 export interface FocusBehavior {
   detach(): void;
@@ -11,6 +12,18 @@ export interface FocusBehavior {
 }
 
 const CONTROL_SELECTOR = 'a[href],button,input,select,textarea,summary,label,[tabindex],[contenteditable],[role="button"],[role="link"]';
+
+// El Tab de entrada se pulsa fuera de la grilla. Compartimos un solo listener por
+// documento y sólo recordamos la pulsación durante el traslado nativo del foco.
+const tabEntries = new WeakMap<Document, { users: number; pending: boolean }>();
+
+function trackTab(event: KeyboardEvent): void {
+  if (event.key !== 'Tab') return;
+  const entry = tabEntries.get(event.currentTarget as Document);
+  if (!entry || entry.pending) return;
+  entry.pending = true;
+  setTimeout(() => { entry.pending = false; }, 0);
+}
 
 interface GestureTarget {
   readonly control: Element;
@@ -37,6 +50,11 @@ function originalTarget(event: Event): Element | null {
 }
 
 export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
+  const tab = tabEntries.get(g.doc) ?? { users: 0, pending: false };
+  if (tab.users++ === 0) {
+    tabEntries.set(g.doc, tab);
+    g.doc.addEventListener('keydown', trackTab, true);
+  }
   let interaction: 'pointer' | 'keyboard' | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let restoreQueued = false;
@@ -57,6 +75,14 @@ export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
   const activeElement = (): Element | null => (g.rootEl.getRootNode() as Document | ShadowRoot).activeElement;
 
   const focusRoot = (): void => g.rootEl.focus({ preventScroll: true });
+
+  const setKeyboardNavigation = (active: boolean): void => {
+    if (g.keyboardNavigation === active) return;
+    g.keyboardNavigation = active;
+    refreshCurrentIndicators(g);
+  };
+  const onRootFocus = (): void => setKeyboardNavigation(tab.pending);
+  const onFocusOut = (): void => setKeyboardNavigation(false);
 
   const rowNodeOf = (control: Element): RowNode | undefined => {
     const rowEl = typeof control.closest === 'function' ? control.closest('.kdg-row') : null;
@@ -202,6 +228,7 @@ export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
   };
 
   const onPointerDown = (event: PointerEvent): void => {
+    setKeyboardNavigation(false);
     settle();
     if (event.button === 0) startGesture(event);
   };
@@ -272,6 +299,8 @@ export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
   g.rowsHostEl.addEventListener('focusin', onFocusIn);
   g.bodyViewportEl.addEventListener('focus', focusRoot);
   g.focusExitEl.addEventListener('focus', onExitFocus);
+  g.rootEl.addEventListener('focus', onRootFocus);
+  g.rootEl.addEventListener('focusout', onFocusOut);
   g.rootEl.addEventListener('pointerdown', onPointerDown, true);
   g.rootEl.addEventListener('mousedown', onMouseDown, true);
   g.rootEl.addEventListener('keydown', onKeyDown, true);
@@ -285,6 +314,12 @@ export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
       g.rowsHostEl.removeEventListener('focusin', onFocusIn);
       g.bodyViewportEl.removeEventListener('focus', focusRoot);
       g.focusExitEl.removeEventListener('focus', onExitFocus);
+      g.rootEl.removeEventListener('focus', onRootFocus);
+      g.rootEl.removeEventListener('focusout', onFocusOut);
+      if (--tab.users === 0) {
+        g.doc.removeEventListener('keydown', trackTab, true);
+        tabEntries.delete(g.doc);
+      }
       g.rootEl.removeEventListener('pointerdown', onPointerDown, true);
       g.rootEl.removeEventListener('mousedown', onMouseDown, true);
       g.rootEl.removeEventListener('keydown', onKeyDown, true);

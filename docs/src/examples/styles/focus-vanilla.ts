@@ -5,7 +5,7 @@ import type { Product } from './products';
 import { productColumns } from './columns';
 import './focus.css';
 
-/** Dos grillas iguales: la segunda lleva la clase que quita el contorno exterior de foco. */
+/** La segunda grilla indica el foco de teclado en la celda actual. */
 export function mountFocusRecipe(container: HTMLElement): () => void {
   // Lo que este montaje va creando anota acá cómo liberarse. Se libera al
   // desmontar, y también si un paso posterior del montaje falla.
@@ -22,7 +22,7 @@ export function mountFocusRecipe(container: HTMLElement): () => void {
           <div class="focus-recipe-grid" data-grid="default"></div>
         </div>
         <div>
-          <h3>Con la clase foco-personalizado</h3>
+          <h3>Contorno de celda al usar el teclado</h3>
           <div class="focus-recipe-grid" data-grid="custom"></div>
         </div>
       </div>
@@ -39,7 +39,10 @@ export function mountFocusRecipe(container: HTMLElement): () => void {
     standard = createGrid(defaultHost, { dataset: products, columns: productColumns() });
     let custom: GridApi<Product>;
     cleanups.push(() => custom?.destroy());
-    custom = createGrid(customHost, { dataset: products, columns: productColumns(), className: 'foco-personalizado' });
+    custom = createGrid(customHost, {
+      dataset: products, columns: productColumns(), className: 'foco-personalizado',
+      currentCellIndicator: 'keyboard', currentRowIndicator: 'auto',
+    });
     // #endregion grids
 
     // El texto muestra qué grilla tiene el foco del teclado y cuál es su celda actual.

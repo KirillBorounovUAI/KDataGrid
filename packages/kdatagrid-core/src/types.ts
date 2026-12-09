@@ -203,6 +203,10 @@ export interface GridOptions<T> {
 
   className?: string;
   style?: Partial<CSSStyleDeclaration>;
+  /** Cuándo dibujar el contorno de la celda actual. Por defecto, siempre. */
+  currentCellIndicator?: 'always' | 'keyboard' | 'never';
+  /** En auto, oculta la barra si el contorno ocupa la primera columna visible. Por defecto, siempre. */
+  currentRowIndicator?: 'always' | 'auto' | 'never';
   rowClassName?: string | ((row: T) => string | undefined);
   rowStyle?: GridVisualStyle | ((row: T) => GridVisualStyle | undefined);
 

@@ -16,6 +16,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function setCurrentCellSilently<T>(g: GridState<T>, viewIndex: number, columnIndex: number): void {
+  g.keyboardNavigation = true;
   g.currentCell = { viewIndex: clamp(viewIndex, 0, Math.max(0, g.viewCount - 1)), columnIndex };
   refreshRowVisualState(g);
   ensureCurrentCellVisible(g);
@@ -26,6 +27,7 @@ function moveCurrentColumn<T>(g: GridState<T>, columnIndex: number): void {
 }
 
 export function moveCurrentRowAndColumn<T>(g: GridState<T>, targetViewIndex: number, columnIndex: number, extendSelection: boolean): void {
+  g.keyboardNavigation = true;
   const clamped = clamp(targetViewIndex, 0, Math.max(0, g.viewCount - 1));
 
   const extend = extendSelection && g.multiSelect;

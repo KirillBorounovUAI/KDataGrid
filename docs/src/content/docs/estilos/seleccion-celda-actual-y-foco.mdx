@@ -20,21 +20,39 @@ La grilla muestra tres cosas distintas que conviene no confundir antes de cambia
 Con Ctrl+clic o Command+clic podés quitar de la selección la fila donde está la celda actual, y
 la grilla conserva su selección y su celda actual aunque el foco esté en otro lado.
 
+## Mostrar el contorno al navegar con el teclado
+
+Si preferís que un clic deje marcada sólo la fila, combiná estas dos opciones en Vanilla o pasalas
+como props en React.
+
+```ts
+createGrid(contenedor, {
+  dataset, columns,
+  currentCellIndicator: 'keyboard',
+  currentRowIndicator: 'auto',
+});
+```
+
+Al entrar con Tab o moverte con las flechas aparece el contorno. En la primera columna visible
+reemplaza a la barra izquierda. Si movés la celda a otra columna, vuelven a verse ambos.
+Al presionar con el mouse, tocar la grilla o salir de ella, queda la barra. Mover el puntero
+por encima o copiar datos conserva la indicación.
+
+Ambas opciones admiten `'always'` (predeterminado) y `'never'`. Podés ocultar cada marca por
+separado. La posición, las clases de celda y fila actual y el fondo de selección se conservan.
+El contorno exterior se configura por separado.
+
 ## Probalo
 
-Las dos grillas son iguales, salvo que la de la derecha tiene la clase `foco-personalizado`.
+La primera grilla usa los indicadores predeterminados. La segunda combina las opciones anteriores
+con la clase `foco-personalizado`, que quita el contorno exterior.
 
 <Example id="foco-exterior-vanilla" />
 
-1. Hacé clic fuera del ejemplo y avanzá con Tab hasta la primera grilla: aparece un contorno alrededor
-   de toda la grilla.
-2. Mové la celda actual con las flechas.
-3. Dentro de una grilla, Tab avanza de celda en celda y sale por la última. Apretá Ctrl+Fin para ir a
-   la última celda y después Tab: el foco pasa a la segunda grilla. No aparece el contorno, pero el
-   texto de abajo dice que el foco está ahí, y las flechas siguen moviendo la celda actual.
-
-Con un clic del puntero el contorno no aparece en ninguna de las dos: el navegador lo muestra sólo
-cuando el foco llega por teclado.
+1. Entrá con Tab a la primera grilla. Vas a ver el contorno exterior y las dos marcas de posición.
+2. Apretá Ctrl+Fin y después Tab para pasar a la segunda grilla. Buscá el contorno de la primera celda.
+3. Movete a la derecha y volvé a la primera columna. Fijate cuándo aparece la barra izquierda.
+4. Hacé clic en esa misma celda. El contorno desaparece y la barra vuelve a marcar la fila.
 
 ## La receta: quitar el contorno exterior
 

@@ -122,6 +122,23 @@ prop `className` se puede cambiar en cualquier render.
 Estilo en línea de la raíz de la grilla. Acepta cualquier propiedad CSS escrita en camelCase, como
 `{ fontSize: '12px' }`. Con Vanilla se lee al crear la grilla; con React, el prop se puede cambiar.
 
+### `currentCellIndicator`
+
+<Signature of="GridOptions.currentCellIndicator" />
+
+Controla el contorno de la celda actual. Con `'always'` (predeterminado) se ve mientras haya una
+celda actual en pantalla. Con `'keyboard'` aparece al entrar con Tab o navegar con el teclado y se
+oculta al presionar con el puntero o perder el foco. Con `'never'` queda oculto.
+
+### `currentRowIndicator`
+
+<Signature of="GridOptions.currentRowIndicator" />
+
+Controla la barra izquierda de la fila actual. Con `'always'` (predeterminado) se ve siempre que
+la fila esté en pantalla. Con `'auto'` se oculta cuando el contorno de la celda actual ocupa la
+primera columna visible. Con `'never'` queda oculta. Ambas opciones conservan la posición y la
+selección. Ver [cómo combinar los indicadores](../estilos/seleccion-celda-actual-y-foco.mdx#mostrar-el-contorno-al-navegar-con-el-teclado).
+
 ### `rowClassName`
 
 <Signature of="GridOptions.rowClassName" />

@@ -11,6 +11,7 @@ import type {
   GridApi,
   GridEventHandler,
   GridEventName,
+  GridOptions,
   GridVisualStyle,
   TouchOptions,
   WheelAccelerationOptions,
@@ -113,6 +114,8 @@ export interface KDataGridProps<T> extends KDataGridEventProps<T> {
 
   className?: string;
   style?: CSSProperties;
+  currentCellIndicator?: GridOptions<T>['currentCellIndicator'];
+  currentRowIndicator?: GridOptions<T>['currentRowIndicator'];
   rowClassName?: string | ((row: T) => string | undefined);
   rowStyle?: GridVisualStyle | ((row: T) => GridVisualStyle | undefined);
 
@@ -124,8 +127,10 @@ export interface KDataGridProps<T> extends KDataGridEventProps<T> {
   touch?: TouchOptions;
 }
 
+type RootProps = Pick<KDataGridProps<unknown>, 'className' | 'style' | 'currentCellIndicator' | 'currentRowIndicator'>;
+
 interface GridAdapterPort {
-  setRootPresentation(className: string | undefined, style: Readonly<Record<string, string>> | undefined): void;
+  setRootPresentation(options: Omit<RootProps, 'style'> & { style?: Readonly<Record<string, string>> }): void;
   contentDeferred(): void;
   contentPresented(present: () => void): void;
 }
@@ -189,11 +194,9 @@ function resolveColumns<T>(columns: readonly AnyColumnDefinition<T>[], registry:
   });
 }
 
-interface GridInstance<T> {
+interface GridInstance<T> extends RootProps {
   api: GridApi<T>;
   dataset: Dataset<T> | readonly T[];
-  className: string | undefined;
-  style: CSSProperties | undefined;
   apiRef: Exclude<Ref<GridApi<T>>, null> | undefined;
   releaseApiRef: (() => void) | undefined;
   subscriptions: Map<GridEventName, () => void>;
@@ -265,6 +268,8 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
       wheelAcceleration: initial.wheelAcceleration,
       touch: initial.touch,
       className: initial.className,
+      currentCellIndicator: initial.currentCellIndicator,
+      currentRowIndicator: initial.currentRowIndicator,
       style: toRootStyle(initial.style) as Partial<CSSStyleDeclaration> | undefined,
       rowClassName: (row) => {
         const rule = committedRef.current.rowClassName;
@@ -281,6 +286,8 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
             dataset: initial.dataset,
             className: initial.className,
             style: initial.style,
+            currentCellIndicator: initial.currentCellIndicator,
+            currentRowIndicator: initial.currentRowIndicator,
             apiRef: undefined,
             releaseApiRef: undefined,
             subscriptions: new Map(),
@@ -313,10 +320,14 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
 
     syncApiRef(instance, props.apiRef);
 
-    if (instance.className !== props.className || instance.style !== props.style) {
-      instance.className = props.className;
-      instance.style = props.style;
-      adapterPort(instance.api).setRootPresentation(props.className, toRootStyle(props.style));
+    const { className, style, currentCellIndicator, currentRowIndicator } = props;
+    if (instance.className !== className || instance.style !== style ||
+        instance.currentCellIndicator !== currentCellIndicator || instance.currentRowIndicator !== currentRowIndicator) {
+      instance.className = className;
+      instance.style = style;
+      instance.currentCellIndicator = currentCellIndicator;
+      instance.currentRowIndicator = currentRowIndicator;
+      adapterPort(instance.api).setRootPresentation({ className, style: toRootStyle(style), currentCellIndicator, currentRowIndicator });
     }
 
     if (instance.dataset !== props.dataset) {

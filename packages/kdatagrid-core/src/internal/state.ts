@@ -43,6 +43,7 @@ export interface GridState<T> extends GridDom {
   destroyed: boolean;
 
   currentCell: { viewIndex: number; columnIndex: number } | null;
+  keyboardNavigation: boolean;
   anchorViewIndex: number | null;
   selection: SelectionModel;
   multiSelect: boolean;
