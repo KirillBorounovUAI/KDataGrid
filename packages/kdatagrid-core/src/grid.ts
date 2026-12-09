@@ -33,6 +33,7 @@ import { attachTouchBehavior, resolveTouchOptions } from './internal/touchInput'
 import { attachHeaderInteractionBehavior } from './internal/headerInteraction';
 import { attachInputEventBehavior } from './internal/inputEvents';
 import { refreshVisibleColumns, updateColumnGeometry } from './internal/columnGeometry';
+import { resolveAutoSizeSampleRows } from './internal/columnAutosize';
 import { sourceIndexAt, viewIndexOfSource } from './internal/sortEngine';
 import { ADAPTER_PORT, DEFAULT_MIN_ROW_HEIGHT_PX } from './internal/constants';
 import { applyRootPresentation, createRootPresentationState, type RootPresentationOptions } from './internal/rootPresentation';
@@ -102,6 +103,7 @@ function toColumnModel<T>(column: ColumnRuntime<T>): ColumnModel<T> {
 
 /** Monta la grilla en un contenedor con altura disponible. Llamá a destroy al retirarla. */
 export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): GridApi<T> {
+  const autoSizeSampleRows = resolveAutoSizeSampleRows(options.autoSizeSampleRows);
   const dom = buildGridDom(container);
 
   const g: GridState<T> = {
@@ -139,6 +141,7 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
     wheelOptions: resolveWheelOptions(options.wheelRows, options.wheelAcceleration),
     touchOptions: resolveTouchOptions(options.touch),
     minRowHeight: options.minRowHeight ?? DEFAULT_MIN_ROW_HEIGHT_PX,
+    autoSizeSampleRows,
     rootPresentation: createRootPresentationState(),
     rowClassName: options.rowClassName,
     rowStyle: options.rowStyle,
@@ -359,8 +362,8 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
       autoSize(columnIndex: number, mode?: AutoSizeMode): boolean {
         return mutate(false, () => autoSizeColumnByIndex(g, columnIndex, mode));
       },
-      autoSizeAll(mode?: AutoSizeMode): boolean {
-        return mutate(false, () => autoSizeAllColumns(g, mode));
+      autoSizeAll(mode?: AutoSizeMode, columnIndices?: readonly number[]): boolean {
+        return mutate(false, () => autoSizeAllColumns(g, mode, columnIndices));
       },
       getHeaderRect(columnIndex: number): DOMRect | null {
         requireColumn(g, columnIndex);
@@ -419,6 +422,9 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
 
   Object.defineProperty(api, ADAPTER_PORT, {
     value: {
+      setAutoSizeSampleRows(count?: number): void {
+        if (!g.destroyed) g.autoSizeSampleRows = resolveAutoSizeSampleRows(count);
+      },
       setRootPresentation(options: RootPresentationOptions): void {
         if (!g.destroyed) applyRootPresentation(g, options);
       },

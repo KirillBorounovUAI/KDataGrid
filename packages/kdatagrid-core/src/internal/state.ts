@@ -55,6 +55,7 @@ export interface GridState<T> extends GridDom {
   touchOptions: TouchRuntimeOptions;
 
   minRowHeight: number;
+  autoSizeSampleRows: number;
 
   rootPresentation: RootPresentationState;
 

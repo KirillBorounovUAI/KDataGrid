@@ -123,15 +123,25 @@ la columna. El resultado no pasa del menor entre `maxWidth` y `maxAutoSizeWidth`
 el ancho cambió. No hace nada con una columna oculta, con una `'fill'` ni con una columna funcional.
 
 ```ts
-api.columns.autoSize(1, 'displayedCells'); // mide sólo las filas a la vista
+api.columns.autoSize(1, 'displayedCells'); // filas visibles, muestra opcional y encabezado
 ```
 
 ### `autoSizeAll`
 
 <Signature of="GridColumnsApi.autoSizeAll" />
 
-Ajusta el ancho de todas las columnas que lo admiten, con las mismas reglas que `autoSize`. Devuelve
-`true` si alguna cambió.
+Ajusta juntas las columnas que lo admiten. Si omitís el modo, cada columna usa el suyo.
+El segundo argumento limita el ajuste a esos índices de definición. Los repetidos se procesan
+una vez, una lista vacía deja todo igual y un índice inválido produce `RangeError` antes de medir.
+Devuelve `true` si cambió algún ancho final.
+
+```ts
+api.columns.autoSizeAll('displayedCells', [0, 2]); // conserva el ancho de las demás columnas
+```
+
+Si el ajuste deja más filas a la vista, los modos `displayedCells` y `displayedCellsExceptHeader`
+pueden ampliar el ancho con esas filas. La grilla hace hasta tres pasadas en total, sin repetir
+mediciones. También considera [`autoSizeSampleRows`](creategrid.mdx#autosizesamplerows).
 
 ### `getHeaderRect`
 

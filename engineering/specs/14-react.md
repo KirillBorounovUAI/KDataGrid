@@ -10,6 +10,7 @@ El punto de entrada es `<KDataGrid dataset={…} columns={…} />`. Ambos props 
 |---|---|---|
 | `columns` | `readonly AnyColumnDefinition<T>[]` | Al crear la instancia. Admite columnas de datos y de extensión. |
 | `defaultColumn`, `multiSelect`, `minRowHeight` | `DefaultColumnOptions`, `boolean`, `number` | Al crear la instancia. Rigen los defaults e invariantes del core. |
+| `autoSizeSampleRows` | [Muestra del ajuste de columnas](03-columns.md#autosize-como-operación-puntual) | Al montar y en cada actualización. Se aplica al siguiente ajuste sin modificar los anchos actuales. |
 | `wheelRows`, `wheelAcceleration`, `touch` | `number`, `WheelAccelerationOptions`, `TouchOptions` | Al crear la instancia. |
 | `dataset` | `Dataset<T>` o `readonly T[]` | Al crear la instancia y al confirmar un cambio de referencia. |
 | `className`, `style` | `string`, `React.CSSProperties` | En el montaje y al actualizar la presentación de la raíz. |

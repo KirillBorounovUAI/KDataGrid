@@ -65,6 +65,18 @@ Valores que comparten todas las columnas que no los definen. Cada propiedad se r
 [Definir columnas](../guias/columnas.mdx#valores-compartidos-y-qué-valor-gana). Ver
 [`DefaultColumnOptions`](#defaultcolumnoptions).
 
+### `autoSizeSampleRows`
+
+<Signature of="GridOptions.autoSizeSampleRows" />
+
+En `displayedCells` y `displayedCellsExceptHeader`, suma las primeras filas de la vista a las
+visibles. Respeta el orden actual y mide cada fila una sola vez por columna. Vale `0` por defecto.
+Usá un entero seguro mayor o igual a cero. Un valor inválido produce `RangeError`.
+
+Por ejemplo, con `100`, si estás viendo las filas 501 a 520, el ajuste considera las primeras
+100 y esas 20. El doble clic usa la misma muestra. El scroll conserva el ancho.
+Ver [ajuste al contenido](../guias/ancho-orden-autosize.mdx#ajustar-el-ancho-al-contenido).
+
 ### `multiSelect`
 
 <Signature of="GridOptions.multiSelect" />

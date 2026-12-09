@@ -6,7 +6,7 @@ import type { ColumnRuntime } from './columns';
 import { columnsInDisplayOrder } from './columns';
 import { refreshVisibleColumns } from './columnGeometry';
 import { reorderColumn } from './columnReorder';
-import { autoSizeColumn } from './columnAutosize';
+import { autoSizeColumn, autoSizeColumns } from './columnAutosize';
 import { toDataset } from './dataset';
 import { IntervalSet, rangeArrayCount, rangesFromIndices } from './intervalSet';
 import type { IndexRange } from './intervalSet';
@@ -384,19 +384,15 @@ export function setColumnVisible<T>(g: GridState<T>, columnIndex: number, visibl
 }
 
 export function autoSizeColumnByIndex<T>(g: GridState<T>, columnIndex: number, mode: AutoSizeMode | undefined): boolean {
-  const column = requireColumn(g, columnIndex);
-  if (!column.visible) return false;
-  syncPresentation(g);
+  if (!requireColumn(g, columnIndex).visible) return false;
   return autoSizeColumn(g, columnIndex, mode);
 }
 
-export function autoSizeAllColumns<T>(g: GridState<T>, mode: AutoSizeMode | undefined): boolean {
-  syncPresentation(g);
-  let changed = false;
-  for (const column of g.columns) {
-    if (autoSizeColumn(g, column.columnIndex, mode)) changed = true;
-  }
-  return changed;
+export function autoSizeAllColumns<T>(g: GridState<T>, mode?: AutoSizeMode, indices?: readonly number[]): boolean {
+  if (indices === undefined) return autoSizeColumns(g, g.columns, mode);
+  if (!Array.isArray(indices)) throw new TypeError('KDataGrid: expected an array of column indices.');
+  const columns = Array.from(new Set(indices), i => requireColumn(g, i));
+  return columns.length > 0 && autoSizeColumns(g, columns, mode);
 }
 
 export function setFirstVisibleRowBySource<T>(g: GridState<T>, sourceIndex: number): boolean {

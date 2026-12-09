@@ -118,6 +118,86 @@ try {
     }
     return { samples, mounted: before };
   });
+  await page.evaluate(async () => {
+    const { createGrid } = await import('/core.js');
+    const host = document.querySelector('#grid');
+    const check = (ok, message) => { if (!ok) throw new Error(message); };
+    const dataset = { rowCount: 20000, getRow: i => i };
+    const measured = [];
+    const changes = [];
+    let warning;
+    const api = createGrid(host, {
+      dataset,
+      columns: [
+        { header: 'Aviso', valueAccessor: i => i, autoSizeMode: 'displayedCells', renderer: {
+          render() {}, getPreferredWidth: (_, { row: i }) => { measured.push(i); return i === warning ? 230 : 50; },
+        } },
+        { header: 'Una columna cuyo título largo ocupa varias líneas antes del ajuste',
+          width: 100, autoSizeMode: 'columnHeader', valueAccessor: () => '' },
+        { header: 'Manual', width: 170, valueAccessor: () => '' },
+      ],
+      on: { columnWidthChange: e => changes.push([e.columnIndex, e.current]) },
+    });
+    warning = 0;
+    while (api.viewport.isRowVisible(warning)) warning++;
+    check(warning > 0, 'El caso necesita alguna fila visible al inicio');
+    const c = api.columns;
+    check(!c.autoSizeAll(undefined, []), 'Conjunto vacío');
+    let invalid = false;
+    try { c.autoSizeAll(undefined, [0, 20]); } catch (e) { invalid = e instanceof RangeError; }
+    check(invalid && !measured.length, 'Validar todos los índices antes de medir');
+    api.batch(() => c.autoSizeAll(undefined, [0, 1, 0]));
+    check(api.viewport.isRowVisible(warning) && c.getWidth(0) === 230, 'Falta la fila revelada por el encabezado');
+    check(c.getWidth(2) === 170 && changes.length === 2 && changes.some(([i, w]) => i === 0 && w === 230),
+      'Respetar columnas excluidas y emitir sólo anchos finales');
+    check(measured.length === new Set(measured).size, 'Cada fila se mide una vez');
+    check(!c.autoSize(0), 'El ajuste individual cambió el resultado del grupo');
+    api.destroy();
+
+    for (const count of [-1, 0.5, Infinity, NaN]) {
+      let rejected = false;
+      try { createGrid(host, { dataset, columns: [], autoSizeSampleRows: count }); }
+      catch (e) { rejected = e instanceof RangeError; }
+      check(rejected && !host.querySelector('.kdg-root'), 'Muestra inválida');
+    }
+
+    const capped = [];
+    const sampled = window.grid = createGrid(host, {
+      dataset, autoSizeSampleRows: 100,
+      columns: [
+        { header: 'Aviso', autoSizeMode: 'displayedCellsExceptHeader', valueAccessor: i => i, renderer: {
+          render() {}, getPreferredWidth: (_, { row: i }) => {
+            measured.push(i);
+            return i === 99 ? 210 : i === 100 ? 260 : i === 19999 ? 320 : i === 500 ? 280 : 60;
+          },
+        } },
+        { header: 'Tope', maxAutoSizeWidth: 160, valueAccessor: i => i, renderer: {
+          render() {}, getPreferredWidth: (_, { row: i }) => { capped.push(i); return i === 2 ? 200 : 80; },
+        } },
+      ],
+    });
+    measured.length = 0;
+    sampled.columns.autoSizeAll('displayedCells');
+    check(sampled.columns.getWidth(0) === 210 && measured.length === 100 && measured[99] === 99, 'Límite de la muestra');
+    check(sampled.columns.getWidth(1) === 160 && capped.join() === '0,1,2', 'Cortar al alcanzar el máximo');
+    check(host.querySelectorAll('.kdg-row').length < 100, 'La muestra no debe montar filas');
+    sampled.viewport.setFirstVisibleRow(500);
+    check(measured.length === 100, 'El scroll no debe medir');
+    sampled.columns.autoSize(0);
+    check(sampled.columns.getWidth(0) === 280 && measured.includes(500), 'Incluir las visibles fuera de la muestra');
+    sampled.sorting.set([{ columnIndex: 0, direction: 'desc' }]);
+    sampled.viewport.setFirstVisibleRow(500);
+    measured.length = 0;
+    sampled.columns.autoSize(0);
+    check(measured[0] === 19999 && measured[99] === 19900 && measured.includes(500) &&
+      sampled.columns.getWidth(0) === 320, 'Muestrear en orden de vista');
+    sampled.columns.setWidth(0, 90);
+  });
+  await page.locator('[data-column-index="0"] .kdg-resize-handle').dblclick();
+  await page.evaluate(() => {
+    if (window.grid.columns.getWidth(0) !== 320) throw new Error('El doble clic debe incluir la muestra');
+    window.grid.destroy();
+  });
   if (errors.length) throw new Error(errors.join('\n'));
   console.log('Autosize verificado en Chromium', browser.version(), counts, reads);
 } finally {

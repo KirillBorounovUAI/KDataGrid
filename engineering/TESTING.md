@@ -32,6 +32,8 @@ Registrar fecha, revisión y cambios sin commit o huella del artefacto, navegado
 
 ## Ajuste del ancho
 
+El 9 de diciembre de 2026 pasó la regresión de 0.6.0 en Windows con Chromium 158.0.8127.108, viewport de 1200 × 600 y DPR 1 (SHA-256 abreviado del motor `4cbb6a29fc92`). Cubre filas que aparecen al reducirse la altura del encabezado, subconjuntos de columnas, avisos netos y muestreo en una vista de 20.000 filas. Comprueba orden, desplazamiento, doble clic, corte al alcanzar el máximo y ausencia de montajes adicionales para la muestra.
+
 Después de compilar el motor, ejecutá `node docs/scripts/check-autosize.mjs` con Playwright y Chromium. Para usar Chrome instalado, definí `CHROME_CHANNEL=chrome`. La [regresión](../docs/scripts/check-autosize.mjs) mide títulos con la grilla vacía, orden múltiple, casillas, cambios de densidad, tipografía por registro y doble clic. También comprueba los anchos de los renderers y cuenta lecturas de estilo al ajustar una columna de 10.000 filas.
 
 El 8 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108, viewport de 1200 × 600 y DPR 1. Con el motor 0.1.1 (SHA-256 del paquete abreviado `735896b277e6`), el ajuste global de esa columna consultó dos veces los estilos de celda y mantuvo siete filas montadas. El contador mide llamadas a `getComputedStyle` sobre la celda y su host de contenido.

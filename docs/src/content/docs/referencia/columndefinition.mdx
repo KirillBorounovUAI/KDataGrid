@@ -127,7 +127,7 @@ también por una oculta.
 
 Qué se mide al ajustar el ancho al contenido, con doble clic sobre el borde del encabezado o con
 [`columns.autoSize`](columns.mdx#autosize) sin segundo argumento. Vale `'allCellsExceptHeader'` si no
-se indica; con muchos datos conviene `'displayedCells'`, que mide sólo las filas a la vista. Con
+se indica. Con muchos datos conviene `'displayedCells'`, que por defecto mide sólo las filas a la vista. Con
 `'fill'`, la columna ocupa el ancho que sobra. Ver [`AutoSizeMode`](#autosizemode-1).
 
 ### `fillWeight`
@@ -216,7 +216,7 @@ Los valores de [`autoSizeMode`](#autosizemode) y del segundo argumento de `colum
 | `'none'`, `'notSet'` | Nada: la columna no se ajusta. |
 | `'columnHeader'` | Sólo el encabezado. |
 | `'allCellsExceptHeader'`, `'allCells'` | Todas las filas, sin el encabezado o con él. Tarda más cuanto más datos hay. |
-| `'displayedCellsExceptHeader'`, `'displayedCells'` | Las filas que están en el área visible en ese momento, sin el encabezado o con él. |
+| `'displayedCellsExceptHeader'`, `'displayedCells'` | Las filas visibles y la muestra opcional de [`autoSizeSampleRows`](creategrid.mdx#autosizesamplerows), sin el encabezado o con él. |
 | `'fill'` | Nada: la columna ocupa el ancho que sobra, repartido según `fillWeight`. |
 
 ## `SortComparator`

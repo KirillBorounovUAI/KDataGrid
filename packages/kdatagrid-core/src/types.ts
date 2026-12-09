@@ -195,6 +195,8 @@ export interface GridOptions<T> {
   dataset: Dataset<T> | readonly T[];
   columns: AnyColumnDefinition<T>[];
   defaultColumn?: DefaultColumnOptions;
+  /** Primeras filas de la vista que se suman a las visibles en los modos displayedCells. Por defecto, 0. */
+  autoSizeSampleRows?: number;
   multiSelect?: boolean;
   minRowHeight?: number;
   wheelRows?: number;
@@ -443,7 +445,8 @@ export interface GridColumnsApi<T> {
   getVisibleOrder(): number[];
 
   autoSize(columnIndex: number, mode?: AutoSizeMode): boolean;
-  autoSizeAll(mode?: AutoSizeMode): boolean;
+  /** Ajusta en conjunto todas las columnas elegibles o sólo los índices de definición indicados. */
+  autoSizeAll(mode?: AutoSizeMode, columnIndices?: readonly number[]): boolean;
 
   getHeaderRect(columnIndex: number): DOMRect | null;
 }

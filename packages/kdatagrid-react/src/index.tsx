@@ -120,6 +120,8 @@ export interface KDataGridProps<T> extends KDataGridEventProps<T> {
   rowStyle?: GridVisualStyle | ((row: T) => GridVisualStyle | undefined);
 
   defaultColumn?: DefaultColumnOptions;
+  /** Primeras filas que se suman a las visibles en el próximo ajuste. Por defecto, 0. */
+  autoSizeSampleRows?: number;
   multiSelect?: boolean;
   minRowHeight?: number;
   wheelRows?: number;
@@ -130,6 +132,7 @@ export interface KDataGridProps<T> extends KDataGridEventProps<T> {
 type RootProps = Pick<KDataGridProps<unknown>, 'className' | 'style' | 'currentCellIndicator' | 'currentRowIndicator'>;
 
 interface GridAdapterPort {
+  setAutoSizeSampleRows(count?: number): void;
   setRootPresentation(options: Omit<RootProps, 'style'> & { style?: Readonly<Record<string, string>> }): void;
   contentDeferred(): void;
   contentPresented(present: () => void): void;
@@ -196,6 +199,7 @@ function resolveColumns<T>(columns: readonly AnyColumnDefinition<T>[], registry:
 
 interface GridInstance<T> extends RootProps {
   api: GridApi<T>;
+  autoSizeSampleRows?: number;
   dataset: Dataset<T> | readonly T[];
   apiRef: Exclude<Ref<GridApi<T>>, null> | undefined;
   releaseApiRef: (() => void) | undefined;
@@ -262,6 +266,7 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
       dataset: initial.dataset,
       columns: resolveColumns(initial.columns, registry),
       defaultColumn: initial.defaultColumn,
+      autoSizeSampleRows: initial.autoSizeSampleRows,
       multiSelect: initial.multiSelect,
       minRowHeight: initial.minRowHeight,
       wheelRows: initial.wheelRows,
@@ -284,6 +289,7 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
           const instance: GridInstance<T> = {
             api: event.api,
             dataset: initial.dataset,
+            autoSizeSampleRows: initial.autoSizeSampleRows,
             className: initial.className,
             style: initial.style,
             currentCellIndicator: initial.currentCellIndicator,
@@ -318,6 +324,10 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
 
     syncSubscriptions(instance, committedRef);
 
+    if (instance.autoSizeSampleRows !== props.autoSizeSampleRows) {
+      adapterPort(instance.api).setAutoSizeSampleRows(props.autoSizeSampleRows);
+      instance.autoSizeSampleRows = props.autoSizeSampleRows;
+    }
     syncApiRef(instance, props.apiRef);
 
     const { className, style, currentCellIndicator, currentRowIndicator } = props;

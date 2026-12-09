@@ -54,13 +54,13 @@ encabezado.
 
 ```ts
 api.columns.autoSize(1);                         // con el autoSizeMode de la columna
-api.columns.autoSize(1, 'displayedCells');       // sólo las filas a la vista, con el encabezado
+api.columns.autoSize(1, 'displayedCells');       // filas visibles, muestra opcional y encabezado
 api.columns.autoSizeAll('allCellsExceptHeader'); // todas las columnas que lo admiten
 ```
 
 Elegí la modalidad según la cantidad de datos:
 
-- `displayedCells` y `displayedCellsExceptHeader` miden sólo las filas del área visible. Son la
+- `displayedCells` y `displayedCellsExceptHeader` miden por defecto las filas del área visible. Son la
   opción para datos grandes ([cuánto cambia](rendimiento.mdx#qué-lee-todas-las-filas)).
 - `allCells` y `allCellsExceptHeader` miden todas las filas, así que tardan más cuanto más datos hay.
   `allCellsExceptHeader` es el valor incorporado.
@@ -68,7 +68,27 @@ Elegí la modalidad según la cantidad de datos:
 - `fill` no mide: la columna se reparte el espacio que sobra con las demás columnas `fill`, según su
   `fillWeight`.
 
-El resultado no pasa del menor entre `maxWidth` y `maxAutoSizeWidth`. Las columnas ocultas, las `fill`
+Si una columna tiene pocas advertencias, puede que las primeras filas visibles estén vacías.
+Con [`autoSizeSampleRows`](../referencia/creategrid.mdx#autosizesamplerows) podés incluir, por
+ejemplo, las primeras 100 filas en el orden actual. La grilla mide sus valores sin montar esas
+filas adicionales. El doble clic usa la misma regla y desplazarte conserva los anchos.
+
+```ts
+const api = createGrid(contenedor, {
+  dataset, columns,
+  defaultColumn: { autoSizeMode: 'displayedCells' },
+  autoSizeSampleRows: 100,
+});
+api.columns.autoSizeAll();
+```
+
+En React usá `autoSizeSampleRows={100}` con los mismos modos. Para conservar los anchos que eligió
+el usuario, podés pasar a [`autoSizeAll`](../referencia/columns.mdx#autosizeall) sólo las columnas
+que querés ajustar. Si al ensanchar una columna baja la altura del encabezado, el ajuste conjunto
+también tiene en cuenta las filas que aparecen.
+
+Al alcanzar el menor entre `maxWidth` y `maxAutoSizeWidth`, la grilla deja de medir esa columna.
+Las columnas ocultas, las `fill`
 y las funcionales no se ajustan. Un renderer propio participa si implementa
 [`getPreferredWidth`](../referencia/renderers.mdx#getpreferredwidth); si no, sus celdas no cuentan.
 

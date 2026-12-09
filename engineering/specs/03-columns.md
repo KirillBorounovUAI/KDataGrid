@@ -68,7 +68,7 @@ El modo de la columna indica cómo calcular el ancho al solicitarlo. Un override
 |---|---|
 | `none` | Sin ajuste por contenido |
 | `columnHeader` | Sólo encabezado |
-| `displayedCellsExceptHeader` | Filas con intersección vertical positiva en el momento de medir |
+| `displayedCellsExceptHeader` | Filas con intersección vertical positiva en el momento de medir y muestra opcional |
 | `displayedCells` | Las mismas y el encabezado |
 | `allCellsExceptHeader` | Todas las filas de la vista |
 | `allCells` | Todas y el encabezado |
@@ -76,10 +76,14 @@ El modo de la columna indica cómo calcular el ancho al solicitarlo. Un override
 
 `notSet` forma parte del tipo admitido. El core actual no mide al recibirlo como modo efectivo. Para heredar, omitir el valor. Una columna oculta, de extensión o configurada como `fill` no participa en el autosize por contenido, incluso con override. El ajuste de todas las columnas debe saltarlas.
 
-1. Resolver los candidatos sobre la geometría efectiva. Una fila parcialmente visible participa, una retenida sin intersección queda fuera. La posición horizontal de la columna no elimina filas candidatas.
+1. Resolver los candidatos sobre la geometría efectiva. Una fila parcialmente visible participa. En los dos modos visibles, `autoSizeSampleRows` suma las primeras filas de la vista en el orden actual, hasta agotar la vista. Vale 0 por defecto y exige un entero seguro no negativo (`RangeError`). Una fila retenida sin intersección sólo participa si está en la muestra. La posición horizontal de la columna no elimina filas candidatas.
 2. Medir el encabezado cuando corresponda. En celdas usar `getPreferredWidth` del renderer con el mismo valor de presentación y contexto de estilo que corresponde al registro. Computar el ancho exterior según el contrato del renderer, sin duplicar padding ni borde.
 3. Ignorar contribuciones no disponibles. Si ninguna aporta medida utilizable, conservar el ancho conforme a los límites aplicables. Si sólo hay encabezado disponible, usarlo cuando el modo lo incluye.
-4. Aplicar el mayor ancho aportado, con límite superior adicional `min(maxWidth, maxAutoSizeWidth)` y respetando el mínimo. El tope de autosize no restringe el resize manual. Un cambio efectivo invalida la geometría necesaria y puede cambiar el número de filas que caben.
+4. Aplicar el mayor ancho aportado, con límite superior adicional `min(maxWidth, maxAutoSizeWidth)` y respetando el mínimo. Al alcanzar el límite efectivo se termina la medición de esa columna. El tope de autosize no restringe el resize manual.
+
+`autoSizeAll(mode?, columnIndices?)` acepta un subconjunto de índices de definición. Validarlos antes de medir, rechazar los inválidos con `RangeError` e ignorar repeticiones. Omitir la lista incluye todas las elegibles. Una lista vacía deja los anchos intactos. El retorno indica si cambió algún ancho final.
+
+En el ajuste conjunto, medir sobre la misma ventana y aplicar los anchos juntos. Si cambia la geometría, los modos visibles pueden ampliar el resultado con filas recién expuestas. Hacer hasta dos pasadas adicionales y terminar antes si no quedan filas nuevas, columnas que puedan crecer o cambios de ancho. Cada par de fila y columna se mide a lo sumo una vez por operación. Emitir sólo cambios netos. El ajuste individual y el doble clic usan una sola pasada con la misma regla de muestra.
 
 Medir la caja del encabezado de cada columna incluso sin filas. Contar la separación del indicador y reservar espacio para la flecha y una prioridad en columnas ordenables. Para texto con saltos explícitos usar la línea más ancha, con la misma sustitución de saltos que la presentación cuando `wrapMode` es `none`.
 

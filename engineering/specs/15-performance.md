@@ -18,7 +18,7 @@ Sea N la cantidad de filas, M las montadas, C las columnas visibles configuradas
 | Rango | Un intervalo natural puede ser compacto. Un tramo ordenado puede dispersarse por todo el origen. El coste puede crecer con su longitud y fragmentación R. |
 | Enumeración | El consumidor que pide todos los índices paga al menos por la salida. |
 | Estilos y selección visual | Actualizar lo montado afectado y agregados. Hover por CSS. Mover la actual normal sólo modifica indicadores afectados y el trabajo de revelado necesario. |
-| Autosize | Modos visibles usan las candidatas reales. Todos los valores puede recorrer N por columna. No montar el dataset para medirlo. |
+| Autosize | Los modos visibles miden la ventana y la muestra opcional, sin duplicados. Los globales pueden recorrer N por columna. Detener la medición al alcanzar el límite de ancho. Evitar montar filas adicionales para medir. |
 | Eventos | Sin observadores evitar materializar payloads, filas, capturas y diffs costosos sólo para despacho. Mantener lo necesario para suscripciones admitidas durante batch. |
 | React | Observar altas y bajas de celdas. Preservar instancias comunes y evitar renders causados por cambios ajenos a su contenido. |
 

@@ -13,7 +13,7 @@ import { isStyleResolver, mergeVisualStyles } from './styling';
 import { sourceIndexAt } from './sortEngine';
 import { isRowNodeVisible } from './geometryQueries';
 import { measureViewport } from './verticalGeometry';
-import { trackColumnWidth } from './transaction';
+import { syncPresentation, trackColumnWidth } from './transaction';
 import { requestPresentation } from './pending';
 
 function headerWidth<T>(g: GridState<T>, column: ColumnRuntime<T>): number | undefined {
@@ -89,68 +89,121 @@ function resolveAutosizeVisualStyle<T>(column: ColumnRuntime<T>, rowStyle: GridS
   return mergeVisualStyles(staticCellStyle, rowStyleValue, resolvedCellStyle);
 }
 
-export function computePreferredWidth<T>(g: GridState<T>, column: ColumnRuntime<T>, mode: AutoSizeMode): number | null {
-  if (column.kind === 'extension') return null;
-  if (mode === 'fill' || mode === 'none' || mode === 'notSet') return null;
-
-  const includeHeader = mode === 'columnHeader' || mode === 'allCells' || mode === 'displayedCells';
-  const includeCells = mode !== 'columnHeader';
-  const displayedOnly = mode === 'displayedCellsExceptHeader' || mode === 'displayedCells';
-
-  let preferred: number | null = null;
-  const consider = (candidate: number | undefined): void => {
-    if (typeof candidate !== 'number' || !Number.isFinite(candidate)) return;
-    preferred = preferred === null ? candidate : Math.max(preferred, candidate);
-  };
-
-  if (includeHeader) consider(headerWidth(g, column));
-
-  const getPreferredWidth = column.renderer.getPreferredWidth;
-  if (includeCells && getPreferredWidth) {
-    // Sólo los renderers que necesitan la caja de la columna piden esta lectura.
-    let metrics: CellMetrics | undefined;
-    const getMetrics = () => (metrics ??= sampleColumn(g, column));
-    const measureRow = (sourceIndex: number): void => {
-      const row = g.dataset.getRow(sourceIndex);
-      const displayValue = getDisplayValue(column, row);
-      const context: WidthContext<T> = {
-        row,
-        sourceIndex,
-        columnIndex: column.columnIndex,
-        wrapMode: column.wrapMode,
-        resolvedStyle: resolveAutosizeVisualStyle(column, g.rowStyle, row),
-        [CELL_METRICS]: getMetrics,
-      };
-      consider(getPreferredWidth(displayValue, context));
-    };
-
-    if (displayedOnly) {
-      const viewport = measureViewport(g);
-      for (const node of g.activeRows) {
-        if (node.boundSourceIndex !== null && isRowNodeVisible(g, node, viewport)) measureRow(node.boundSourceIndex);
-      }
-    } else {
-      for (let viewIndex = 0; viewIndex < g.viewCount; viewIndex++) measureRow(sourceIndexAt(g, viewIndex));
-    }
+export function resolveAutoSizeSampleRows(count = 0): number {
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new RangeError('KDataGrid: autoSizeSampleRows must be a non-negative safe integer.');
   }
-
-  return preferred === null ? column.width : preferred;
+  return count;
 }
 
-export function autoSizeColumn<T>(g: GridState<T>, columnIndex: number, modeOverride?: AutoSizeMode): boolean {
-  const column = g.columns[columnIndex];
-  if (!column || !column.visible) return false;
-  if (column.autoSizeMode === 'fill') return false;
+function prepareMeasurement<T>(g: GridState<T>, column: ColumnRuntime<T>, mode: AutoSizeMode, sampleSize: number) {
+  if (!column.visible || column.kind === 'extension' || column.autoSizeMode === 'fill') return null;
+  if (mode === 'fill' || mode === 'none' || mode === 'notSet') return null;
 
-  const preferred = computePreferredWidth(g, column, modeOverride ?? column.autoSizeMode);
-  if (preferred === null) return false;
+  const displayed = mode === 'displayedCellsExceptHeader' || mode === 'displayedCells';
+  const getPreferredWidth = mode === 'columnHeader' ? undefined : column.renderer.getPreferredWidth;
+  const limit = Math.max(column.minWidth, Math.min(column.maxWidth, column.maxAutoSizeWidth));
+  let preferred: number | undefined;
+  const consider = (candidate: number | undefined): void => {
+    if (candidate !== undefined && Number.isFinite(candidate)) {
+      preferred = Math.max(preferred ?? column.minWidth, candidate);
+    }
+  };
+  if (mode === 'columnHeader' || mode === 'allCells' || mode === 'displayedCells') consider(headerWidth(g, column));
 
-  const autoSizeMax = Math.min(column.maxWidth, column.maxAutoSizeWidth);
-  const next = Math.max(column.minWidth, Math.min(preferred, autoSizeMax));
-  if (next === column.width) return false;
+  // La tipografía y los márgenes de la columna se consultan a demanda una vez por ajuste.
+  let metrics: CellMetrics | undefined;
+  const getMetrics = () => (metrics ??= sampleColumn(g, column));
+  const atLimit = () => (preferred ?? column.minWidth) >= limit;
+  const measureRow = (sourceIndex: number): void => {
+    if (!getPreferredWidth) return;
+    const row = g.dataset.getRow(sourceIndex);
+    const displayValue = getDisplayValue(column, row);
+    const context: WidthContext<T> = {
+      row,
+      sourceIndex,
+      columnIndex: column.columnIndex,
+      wrapMode: column.wrapMode,
+      resolvedStyle: resolveAutosizeVisualStyle(column, g.rowStyle, row),
+      [CELL_METRICS]: getMetrics,
+    };
+    consider(getPreferredWidth(displayValue, context));
+  };
 
-  trackColumnWidth(g, column);
-  column.width = next;
-  requestPresentation(g, { geometry: true });
-  return true;
+  if (getPreferredWidth) {
+    const count = displayed ? sampleSize : g.viewCount;
+    for (let i = 0; i < count && !atLimit(); i++) measureRow(sourceIndexAt(g, i));
+  }
+
+  return {
+    column,
+    initialWidth: column.width,
+    needsVisible: () => displayed && !!getPreferredWidth && !atLimit(),
+    measureVisible(rows: readonly number[]): void {
+      for (const sourceIndex of rows) {
+        if (atLimit()) break;
+        measureRow(sourceIndex);
+      }
+    },
+    apply(first: boolean): boolean {
+      const width = Math.min(preferred ?? column.width, limit);
+      if (width === column.width || (!first && width < column.width)) return false;
+      trackColumnWidth(g, column);
+      column.width = width;
+      return true;
+    },
+  };
+}
+
+// El prefijo se recorre por índice, sin copiarlo ni construir la inversa del orden.
+// Sólo hace falta recordar las filas visibles que quedan fuera de la muestra.
+function additionalVisibleRows<T>(g: GridState<T>, prefix: number, seen: Set<number>): number[] {
+  const rows: number[] = [];
+  const viewport = measureViewport(g);
+  for (const node of g.activeRows) {
+    const { boundViewIndex, boundSourceIndex } = node;
+    if (boundViewIndex === null || boundViewIndex < prefix || boundSourceIndex === null || seen.has(boundSourceIndex)) continue;
+    if (!isRowNodeVisible(g, node, viewport)) continue;
+    seen.add(boundSourceIndex);
+    rows.push(boundSourceIndex);
+  }
+  return rows;
+}
+
+const MAX_GROUP_PASSES = 3;
+
+export function autoSizeColumns<T>(
+  g: GridState<T>, columns: readonly ColumnRuntime<T>[], mode?: AutoSizeMode, maxPasses = MAX_GROUP_PASSES,
+): boolean {
+  syncPresentation(g);
+  const prefix = Math.min(g.autoSizeSampleRows, g.viewCount);
+  const measurements = columns.map(c => prepareMeasurement(g, c, mode ?? c.autoSizeMode, prefix)).filter(m => m !== null);
+  const seen = new Set<number>();
+
+  for (let pass = 0; pass < maxPasses; pass++) {
+    const first = pass === 0;
+    const pending = prefix < g.viewCount ? measurements.filter(m => m.needsVisible()) : [];
+    if (!first && !pending.length) break;
+
+    // Todas las columnas ven la misma ventana. Al cambiar la altura del encabezado
+    // o de las filas pueden aparecer otras filas que todavía no aportaron su ancho.
+    if (pending.length) {
+      if (!first) syncPresentation(g);
+      const visible = additionalVisibleRows(g, prefix, seen);
+      if (!first && !visible.length) break;
+      for (const m of pending) m.measureVisible(visible);
+    }
+    let changed = false;
+    for (const m of measurements) {
+      if (m.apply(first)) changed = true;
+    }
+    if (!changed) break;
+    requestPresentation(g, { geometry: true });
+  }
+
+  return measurements.some(m => m.column.width !== m.initialWidth);
+}
+
+export function autoSizeColumn<T>(g: GridState<T>, columnIndex: number, mode?: AutoSizeMode): boolean {
+  return autoSizeColumns(g, [g.columns[columnIndex]], mode, 1);
 }

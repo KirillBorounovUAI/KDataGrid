@@ -1,6 +1,6 @@
 {
   "name": "kdatagrid-react",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Adaptador de React para kdatagrid-core.",
   "type": "module",
@@ -22,7 +22,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
   },
   "dependencies": {
-    "kdatagrid-core": "0.5.0"
+    "kdatagrid-core": "0.6.0"
   },
   "peerDependencies": {
     "react": ">=18",
