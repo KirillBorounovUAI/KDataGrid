@@ -296,13 +296,27 @@ const CSS = `
   top: 0;
   min-height: ${SCROLLBAR_MIN_THUMB_PX}px;
   border-radius: 5px;
-  background: var(--kdg-scrollbar-thumb-color, var(--_kdg-scrollbar-thumb-color));
   cursor: pointer;
   touch-action: none;
 }
 
-.kdg-vscrollbar-thumb:hover,
-.kdg-vscrollbar-thumb:active {
+/* Sólo cambia el dibujo. Toda la caja del pulgar sigue disponible para arrastrar. */
+.kdg-vscrollbar-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  min-width: 1px;
+  max-width: 100%;
+  width: var(--kdg-scrollbar-thumb-width, 100%);
+  border-radius: inherit;
+  background: var(--kdg-scrollbar-thumb-color, var(--_kdg-scrollbar-thumb-color));
+  pointer-events: none;
+}
+
+.kdg-vscrollbar-thumb:hover::before,
+.kdg-vscrollbar-thumb:active::before {
+  width: var(--kdg-scrollbar-thumb-hover-width, var(--kdg-scrollbar-thumb-width, 100%));
   background: var(--kdg-scrollbar-thumb-hover-color, var(--_kdg-scrollbar-thumb-hover-color));
 }
 

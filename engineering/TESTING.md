@@ -40,6 +40,8 @@ El 8 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108, viewport
 
 Desde la raíz, después de compilar, ejecutá `node docs/scripts/check-interactions.mjs` con Playwright y Chromium en el entorno de prueba. Para usar Chrome instalado definí `CHROME_CHANNEL=chrome`. El [script](../docs/scripts/check-interactions.mjs) sirve en memoria la entrada ESM del core y las vistas del manual compilado.
 
+También verifica el grosor visible de la barra vertical, el arrastre desde el margen transparente y la conservación del desplazamiento horizontal al recorrer la vista hasta ambos extremos. El 8 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108 y el motor 0.3.0 (SHA-256 abreviado del paquete `b94334bb54ea`).
+
 El 7 de diciembre de 2026, sobre `ff62c10` con las correcciones locales, pasaron en Windows y Chromium 158.0.8127.108 las comprobaciones de F3, selección con Ctrl o Meta y las extensiones de ficha, favoritos y subtotal en Vanilla y React. Se probó Meta mediante Playwright. Falta [contrastar Command en macOS](BACKLOG.md#otros-límites-y-cuestiones-abiertas).
 
 Se reconstruyó la distribución local `0.1.0` con Node 24.21.0 y npm 11.19.0. La huella SHA-256 abreviada del paquete core corregido es `b7fced1b20c3`. Las entradas ESM, CommonJS y declaraciones de ambos paquetes coincidieron con los archivos compilados. Esta regresión puntual no repite toda la matriz histórica.

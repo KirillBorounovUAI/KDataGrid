@@ -51,9 +51,10 @@ a la derecha. Cómo lograrlo en tu aplicación está en
 | `--kdg-row-hover-bg` | Fondo de la fila bajo el puntero |
 | `--kdg-row-selected-bg` | Fondo de las filas seleccionadas |
 | `--kdg-current-accent-color` | Borde de la celda actual, barra de la fila actual, contorno de foco, destino al reordenar una columna y resaltado del borde que se arrastra para cambiar un ancho |
-| `--kdg-scrollbar-track-color`, `--kdg-scrollbar-thumb-color`, `--kdg-scrollbar-thumb-hover-color` | Barra de desplazamiento vertical |
+| `--kdg-scrollbar-track-color`, `--kdg-scrollbar-thumb-color`, `--kdg-scrollbar-thumb-hover-color` | Colores de la barra de desplazamiento vertical |
+| `--kdg-scrollbar-thumb-width`, `--kdg-scrollbar-thumb-hover-width` | [Grosor visible del deslizador](encabezados-bordes-y-densidad.mdx#barra-de-desplazamiento-vertical) en reposo y bajo el puntero |
 
-La grilla no declara estas variables: las lee, y si una no está usa su color predeterminado. Por eso
+La grilla lee estas variables y usa sus valores predeterminados cuando faltan. Por eso
 valen declaradas en la clase del tema, en un contenedor o en `:root`, y un tema puede definir sólo
 algunas. Los nombres se mantienen entre versiones compatibles.
 

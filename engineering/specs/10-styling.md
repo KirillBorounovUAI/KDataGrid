@@ -18,7 +18,7 @@ Cuando la grilla presenta una de estas partes, el tema puede seleccionarla por l
 | `.kdg-vscrollbar-track` | Pista de la barra de desplazamiento vertical. |
 | `.kdg-selection-checkbox` | Casilla nativa de la columna de selección, en el encabezado o en una fila. Una vista propia de esa extensión define su presentación. |
 
-Estas clases identifican partes por su función. Un tema puede usarlas sin conocer su posición en el árbol DOM. Para cambiar el color del pulgar de la barra vertical se usan las dos variables del esquema. Su clase, la estructura interna de la barra y los pseudoelementos de dibujo son detalles de implementación.
+Estas clases identifican partes por su función. Un tema puede usarlas sin conocer su posición en el árbol DOM. El pulgar de la barra vertical se personaliza con las variables de color y grosor. Su clase, la estructura interna de la barra y los pseudoelementos de dibujo son detalles de implementación.
 
 ## Esquema y colores predeterminados
 
@@ -51,6 +51,12 @@ Los nombres son estables entre versiones compatibles. El paquete consume sus val
 Sin acento, conservar la paleta anterior de cada esquema. Con acento, mezclar un 16 % del color con el fondo de la grilla para la selección cuando el navegador admite `color-mix()`. Una declaración de `--kdg-row-selected-bg` o `--kdg-current-accent-color` prevalece en su ámbito. El acento puede heredarse y cambiar durante el uso. Las vistas propias de las casillas controlan su presentación.
 
 Un tema puede reemplazar sólo el fondo de selección o dar a una misma variable un par claro y oscuro con `light-dark()`. Si usa `var(--kdg-bg-color)` en una decoración propia y nadie declaró esa variable, debe aportar su propio valor de reserva. El default interno pinta la grilla, pero no asigna un valor a la variable pública. Las variables que use internamente el paquete para organizar su paleta son privadas.
+
+## Grosor visible de la barra vertical
+
+Las variables públicas `--kdg-scrollbar-thumb-width` y `--kdg-scrollbar-thumb-hover-width` admiten longitudes CSS y porcentajes del ancho disponible para arrastrar. Se heredan como las de color. La primera rige en reposo y por defecto ocupa todo ese ancho. La segunda rige bajo el puntero y durante el arrastre. Si falta, se usa la primera.
+
+Centrar el dibujo y limitarlo entre 1 px y el ancho disponible. El cambio conserva la zona de arrastre, la pista, el espacio reservado en el encabezado y la geometría del desplazamiento. La barra horizontal sigue siendo nativa.
 
 ## Contraste de la paleta predeterminada
 
@@ -105,6 +111,7 @@ Usar una grilla con filas normales, alternadas y seleccionadas, celda actual, co
 | F. Partes del tema | Dar un estilo reconocible a cada una de las cinco partes públicas usando sólo su clase pública. Ordenar una columna y activar la casilla de una fila. Sus funciones siguen disponibles. Personalizar el pulgar en reposo y bajo el puntero únicamente con sus variables. |
 | G. Señal durante el gesto | Sin tema, apuntar al separador, arrastrar fuera del encabezado y soltar allí. Observar reposo, resaltado, persistencia durante el arrastre y regreso a reposo. En la última columna visible comprobar que el mero resaltado conserva el ancho de contenido y el máximo scroll horizontal. |
 | H. Personalización local y manual | En las recetas del separador alternar un acento propio y `transparent`. Comprobar el foco exterior con teclado, la celda actual, el arrastre y el doble clic. En Material y Moderno comprobar la marca en reposo y la señal activa. La fuente pública de los ejemplos debe permitir reproducirlas sin depender de un pseudoelemento privado. |
+| I. Grosor del pulgar | Con ambas barras presentes, alternar los grosores heredados sin remontar. Iniciar el arrastre en el margen transparente, alejar el puntero y alcanzar ambos extremos sin desplazar el eje horizontal. Probar cada variable por separado y recuperar el dibujo original al quitar ambas. |
 
 ---
 

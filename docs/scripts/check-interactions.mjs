@@ -134,6 +134,52 @@ try {
     assert.deepEqual(await selected(), [2]);
   }
 
+  // Afinar el dibujo deja disponible el margen transparente para iniciar el arrastre.
+  await mount();
+  await page.evaluate(() => {
+    document.querySelector('div').style.width = '280px';
+    window.grid.data.setDataset(Array.from({ length: 100 }, (_, i) => String(i)));
+    window.grid.columns.setWidth(0, 560);
+  });
+  const thumb = page.locator('.kdg-vscrollbar-thumb');
+  const track = await page.locator('.kdg-vscrollbar-track').boundingBox();
+  const target = await thumb.boundingBox();
+  const width = () => thumb.evaluate(el => parseFloat(getComputedStyle(el, '::before').width));
+  const setTheme = (name, value) => page.evaluate(([name, value]) => {
+    document.body.style.setProperty(name, value);
+  }, [name, value]);
+  const normalWidth = '--kdg-scrollbar-thumb-width';
+  const hoverWidth = '--kdg-scrollbar-thumb-hover-width';
+  const viewport = page.locator('.kdg-body-viewport');
+  await viewport.evaluate(el => { el.scrollLeft = 75; });
+  assert.equal(await width(), target.width);
+  await setTheme(normalWidth, '4px');
+  assert.equal(await width(), 4);
+  await page.mouse.move(target.x + 1, target.y + target.height / 2);
+  assert.equal(await width(), 4);
+  await setTheme(hoverWidth, '6px');
+  assert.equal(await width(), 6);
+  assert.deepEqual(await thumb.boundingBox(), target);
+  await page.mouse.down();
+  await page.mouse.move(track.x - 50, track.y + track.height + 5);
+  assert.equal(await width(), 6);
+  assert.ok(await page.evaluate(() => window.grid.viewport.isRowVisible(99)));
+  await page.mouse.move(track.x - 50, track.y - 5);
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => window.grid.viewport.getFirstVisibleRow().sourceIndex), 0);
+  assert.equal(await viewport.evaluate(el => el.scrollLeft), 75);
+  assert.equal(await width(), 4);
+  await setTheme(normalWidth, '100px');
+  assert.equal(await width(), target.width);
+  await setTheme(normalWidth, '0px');
+  assert.equal(await width(), 1);
+  await setTheme(normalWidth, '');
+  assert.equal(await width(), target.width);
+  await thumb.hover();
+  assert.equal(await width(), 6);
+  await setTheme(hoverWidth, '');
+  assert.equal(await width(), target.width);
+
   for (const integration of ['vanilla', 'react']) {
     await page.goto('http://manual.test/sandbox/acciones-' + integration + '/');
     const grid = page.locator('.catalog-actions');
@@ -165,7 +211,7 @@ try {
     assert.equal(await product.getByRole('button', { name: 'Marcado' }).getAttribute('aria-pressed'), 'true');
   }
   assert.deepEqual(errors, []);
-  console.log('F3, selección y extensiones Vanilla/React sin errores en Chromium', browser.version());
+  console.log('F3, selección, barra vertical y extensiones Vanilla/React sin errores en Chromium', browser.version());
 } finally {
   await browser.close();
 }

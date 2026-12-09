@@ -31,9 +31,28 @@ disponible mientras mirás qué pasa con las descripciones largas.
 | `.kdg-selection-checkbox` | La casilla de la [columna de checkbox](../extensiones/columna-de-checkbox.mdx), en el encabezado y en cada fila. |
 
 Estos nombres se mantienen entre versiones compatibles, igual que las
-[variables de color](index.mdx#el-css-del-tema). El pulgar de la barra de
-desplazamiento vertical no tiene una clase para tu CSS: su color se cambia con
-`--kdg-scrollbar-thumb-color` y `--kdg-scrollbar-thumb-hover-color`.
+[variables del tema](index.mdx#el-css-del-tema).
+
+## Barra de desplazamiento vertical
+
+Podés afinar el deslizador sin achicar la zona donde lo agarrás con el mouse.
+Este ejemplo lo muestra con 4 px en reposo y 6 px al apuntarlo o arrastrarlo.
+
+```css
+.pedidos {
+  --kdg-scrollbar-thumb-width: 4px;
+  --kdg-scrollbar-thumb-hover-width: 6px;
+}
+```
+
+Si definís sólo el primer grosor, se conserva durante el gesto. Por defecto el
+dibujo ocupa todo el ancho disponible para arrastrar. Se centra y queda limitado
+entre 1 px y ese ancho. La pista y el espacio reservado en el encabezado se mantienen.
+
+Para combinarlo con tu aplicación, usá `--kdg-scrollbar-track-color` para la pista,
+`--kdg-scrollbar-thumb-color` para el deslizador y
+`--kdg-scrollbar-thumb-hover-color` para el gesto. La barra horizontal es nativa
+y sigue los estilos de desplazamiento de la página y del navegador.
 
 ## Encabezados y separación
 

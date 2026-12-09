@@ -82,6 +82,9 @@ try {
             for (const prop of properties) result[selector + ' ' + prop] = s[prop];
           }
           result.bar = getComputedStyle(root.querySelector('.kdg-row-current'), '::after').width;
+          const thumb = getComputedStyle(root.querySelector('.kdg-vscrollbar-thumb'), '::before');
+          result.thumbColor = thumb.backgroundColor;
+          result.thumbWidth = thumb.width;
           return result;
         }
         for (const grid of document.querySelectorAll('.tb-demo .kdg-root')) {
