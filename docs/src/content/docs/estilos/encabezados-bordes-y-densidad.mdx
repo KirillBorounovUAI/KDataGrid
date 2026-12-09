@@ -61,6 +61,21 @@ quitan las líneas verticales y marcan más la línea entre filas:
 
 <Source file="styles/density.css" region="surface" title="density.css · encabezados y bordes" />
 
+## Resaltar el encabezado bajo el puntero
+
+Al apuntar a un encabezado que permite ordenar datos o mover la columna, la grilla aplica un
+tinte suave sobre su fondo. Por defecto usa el color del texto al 7 %, así que se adapta al tema.
+Sobre el agarre se resalta sólo el borde que podés arrastrar.
+
+Para elegir el tinte, usá un color translúcido que deje ver los fondos de cada columna. Con
+`transparent` desactivás el efecto. El resaltado de las filas se configura por separado.
+
+```css
+.mi-grilla {
+  --kdg-header-hover-bg: rgb(60 130 230 / 12%);
+}
+```
+
 ## El borde que se arrastra para cambiar el ancho
 
 El ancho de una columna se cambia arrastrando el borde derecho de su encabezado. La zona que responde
@@ -79,8 +94,9 @@ franja un fondo centrado que dibuje una línea corta:
 
 <Source file="styles/density.css" region="resize" title="density.css · marca en reposo" />
 
-El fondo se centra solo, sin que tengas que conocer el ancho de la franja. Al apuntar o arrastrar, el
-resaltado de la grilla se dibuja encima.
+Si ya dibujás un divisor vertical, podés usarlo como única marca en reposo. La grilla alinea la
+marca y el resaltado con el límite de la columna. En la última columna visible, toda la zona de
+arrastre queda hacia adentro para que puedas alcanzarla incluso al final del desplazamiento.
 
 ### Cambiar u ocultar el resaltado
 

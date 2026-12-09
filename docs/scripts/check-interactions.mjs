@@ -14,7 +14,7 @@ try {
   page.setDefaultTimeout(7000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/*', route => {
+  const serve = route => {
     const url = new URL(route.request().url());
     if (url.host !== 'manual.test') return route.abort();
     if (url.pathname === '/test') return route.fulfill({ contentType: 'text/html', body: '<div style="height:320px"></div>' });
@@ -22,7 +22,15 @@ try {
     const file = path.resolve(dist, '.' + decodeURIComponent(url.pathname), url.pathname.endsWith('/') ? 'index.html' : '');
     if (!file.startsWith(dist) || !existsSync(file)) return route.abort();
     return route.fulfill({ path: file });
-  });
+  };
+  await page.route('**/*', serve);
+
+  // El contexto táctil no anuncia hover. Comprobar el puntero en otra página.
+  const mouse = await browser.newPage();
+  mouse.on('pageerror', error => errors.push(error.message));
+  await mouse.route('**/*', serve);
+  await checkHeaders(mouse);
+  await mouse.close();
 
   async function mount(multiSelect = true, indicators = {}) {
     await page.goto('http://manual.test/test');
@@ -285,7 +293,85 @@ try {
     assert.equal(await product.getByRole('button', { name: 'Marcado' }).getAttribute('aria-pressed'), 'true');
   }
   assert.deepEqual(errors, []);
-  console.log('Indicadores, F3, selección, barra vertical y extensiones Vanilla/React sin errores en Chromium', browser.version());
+  console.log('Encabezados, indicadores, F3, selección, barra vertical y extensiones Vanilla/React sin errores en Chromium', browser.version());
 } finally {
   await browser.close();
+}
+
+async function checkHeaders(page) {
+  page.setDefaultTimeout(7000);
+  await page.goto('http://manual.test/test');
+  await page.evaluate(async () => {
+    const { createGrid } = await import('/core.js');
+    const host = document.querySelector('div');
+    host.style.width = '278px';
+    const column = { width: 150, valueAccessor: row => row };
+    window.grid = createGrid(host, {
+      className: 'theme',
+      dataset: ['B', 'A'],
+      columns: [
+        { ...column, header: 'Ordenar', reorderable: false, headerStyle: { backgroundColor: '#123456' } },
+        { ...column, header: 'Mover', sortable: false },
+        { ...column, header: 'Fija', sortable: false, reorderable: false, resizable: false },
+      ],
+    });
+  });
+  // Un tema exportado puede cargarse después de montar la grilla.
+  await page.addStyleTag({ content: '.kdg-root.theme .kdg-resize-handle { background: linear-gradient(gray, gray) center / 1px 40% no-repeat }' });
+  const headers = page.locator('.kdg-header-cell');
+  const first = headers.nth(0);
+  const second = headers.nth(1);
+  const tint = cell => cell.evaluate(el => getComputedStyle(el).backgroundImage);
+  await first.hover();
+  assert.notEqual(await tint(first), 'none');
+  assert.equal(await first.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(18, 52, 86)');
+  await page.evaluate(() => document.body.style.setProperty('--kdg-header-hover-bg', 'transparent'));
+  assert.match(await tint(first), /rgba\(0, 0, 0, 0\)|transparent/);
+  await page.evaluate(() => document.body.style.removeProperty('--kdg-header-hover-bg'));
+  await second.hover();
+  assert.notEqual(await tint(second), 'none');
+  await headers.nth(2).hover();
+  assert.equal(await tint(headers.nth(2)), 'none');
+  assert.equal(await headers.nth(2).locator('.kdg-resize-handle').count(), 0);
+
+  await page.evaluate(() => {
+    window.grid.columns.setVisible(2, false);
+    window.grid.columns.setOrder([1, 0, 2]);
+    const body = document.querySelector('.kdg-body-viewport');
+    body.scrollLeft = body.scrollWidth;
+  });
+  await page.waitForFunction(() => document.querySelector('.kdg-header-viewport').scrollLeft > 0);
+  for (const width of [0, 1, 3]) {
+    await headers.evaluateAll((cells, width) => {
+      for (const cell of cells) cell.style.borderRightWidth = width + 'px';
+    }, width);
+    for (const [cell, last] of [[second, false], [first, true]]) {
+      const grip = cell.locator('.kdg-resize-handle');
+      const box = await cell.boundingBox();
+      const edge = box.x + box.width;
+      const hit = await grip.boundingBox();
+      assert.equal(hit.width, 7);
+      assert.equal(hit.x, edge - (last ? 7 : 4));
+      await page.mouse.move(hit.x, hit.y + 8);
+      assert.equal(await tint(cell), 'none');
+      const mark = await grip.evaluate(el => {
+        const active = getComputedStyle(el, '::after');
+        return [getComputedStyle(el).backgroundPositionX, active.width, active.marginRight];
+      });
+      assert.deepEqual(mark, [last ? '100%' : '50%', '3px', last ? '0px' : '2px']);
+      await page.mouse.move(hit.x + 6, hit.y + 8);
+      assert.ok(await grip.evaluate(el => {
+        const { x, y } = el.getBoundingClientRect();
+        return Array.from({ length: 7 }, (_, dx) => document.elementFromPoint(x + dx, y + 8)).every(target => target === el)
+          && getComputedStyle(el, '::after').width === '3px';
+      }));
+      assert.equal(await page.locator('.kdg-header-viewport').evaluate(el => el.scrollWidth), 300);
+    }
+  }
+  await page.mouse.down();
+  await page.mouse.move(330, 140);
+  assert.equal(await first.locator('.kdg-resize-handle').evaluate(el => getComputedStyle(el, '::after').width), '3px');
+  await page.mouse.up();
+  assert.ok(await page.evaluate(() => window.grid.columns.getWidth(0) > 150));
+  assert.deepEqual(await page.evaluate(() => window.grid.sorting.get()), []);
 }

@@ -116,6 +116,13 @@ const CSS = `
   overflow: hidden;
 }
 
+@media (any-hover: hover) {
+  .kdg-header-actionable:hover:not(:has(.kdg-resize-handle:hover, .kdg-resize-handle-active)) {
+    --_kdg-header-tint: var(--kdg-header-hover-bg, color-mix(in srgb, currentColor 7%, transparent));
+    background-image: linear-gradient(var(--_kdg-header-tint), var(--_kdg-header-tint));
+  }
+}
+
 .kdg-header-cell-dragging {
   opacity: 0.5;
 }
@@ -132,15 +139,34 @@ const CSS = `
   opacity: 0.8;
 }
 
-.kdg-resize-handle {
+/* right: 0 termina antes del borde. La caja transparente lo cubre y el
+   espaciador lleva el origen del agarre hasta su extremo, incluso sin borde. */
+.kdg-resize-edge {
   position: absolute;
   top: 0;
-  right: -3px;
+  right: 0;
   bottom: 0;
-  width: 7px;
+  width: 0;
+  display: flex;
+  border-right: inherit;
+  border-right-color: transparent;
+  transform: translateX(100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.kdg-resize-edge::before {
+  content: '';
+  border-right: inherit;
+}
+
+.kdg-resize-handle {
+  position: relative;
+  flex: 0 0 7px;
+  margin-left: -4px;
+  pointer-events: auto;
   cursor: col-resize;
   touch-action: none;
-  z-index: 1;
 }
 
 .kdg-resize-handle:hover::after,
@@ -156,8 +182,15 @@ const CSS = `
   background: var(--kdg-current-accent-color, var(--kdg-accent-color, var(--_kdg-current-accent-color)));
 }
 
-.kdg-resize-handle-last {
-  right: 0;
+/* La última franja queda entera dentro de la columna. Tanto la marca
+   del tema como el resaltado de arrastre terminan en el mismo borde. */
+.kdg-root .kdg-header-cell .kdg-resize-handle.kdg-resize-handle-last {
+  margin-left: -7px;
+  background-position-x: right;
+}
+
+.kdg-resize-handle.kdg-resize-handle-last::after {
+  margin-right: 0;
 }
 
 .kdg-body-row {

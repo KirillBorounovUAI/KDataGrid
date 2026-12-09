@@ -49,6 +49,7 @@ Sin soporte para `light-dark()`, los colores predeterminados de la grilla usan l
 | `--kdg-bg-color` | Fondo de la grilla y de la fila normal. |
 | `--kdg-fg-color` | Texto de las filas y de los encabezados. |
 | `--kdg-header-bg-color` | Fondo de los encabezados. |
+| `--kdg-header-hover-bg` | Tinte sobre el fondo de un encabezado que permite ordenar o reordenar. Admite `transparent` para desactivarlo. |
 | `--kdg-border-color` | Borde exterior, bordes de encabezado y borde de la pista vertical. |
 | `--kdg-border-color-soft` | Divisiones entre filas y entre celdas. |
 | `--kdg-row-alternate-bg` | Fondo de la fila alternada. |
@@ -98,6 +99,13 @@ Retirar clases, propiedades y estados obsoletos al reciclar, también en filas r
 El indicador exterior de foco puede personalizarse por CSS. Documentar el selector efectivo y una señal alternativa visible para teclado. Es independiente del indicador de celda. La alineación de la casilla de cabecera debe coincidir con las de fila bajo el estilo predeterminado, incluido el espacio del separador.
 
 ## Señal del borde de redimensionado
+
+Al apuntar al encabezado, superponer el tinte al color de fondo sin modificar sus medidas. Por
+defecto se deriva del color de texto. Al apuntar al agarre o arrastrarlo prevalece la señal del borde.
+
+La marca en reposo y el resaltado siguen el límite de la columna con o sin divisor. En la última
+columna visible, ubicar toda la zona interactiva hacia adentro sin separar la marca del extremo.
+Reconsiderar la posición al cambiar el orden o la visibilidad.
 
 En una columna redimensionable, el aspecto predeterminado deja en reposo el separador sin resaltar. La señal aparece al apuntar a la franja de redimensionado y se mantiene mientras dura el arrastre, aunque el puntero salga del encabezado. Al concluir el gesto vuelve a regir la posición del puntero. La señal toma el color de acento y se dibuja dentro del espacio del separador. Su aparición conserva el ancho del contenido del encabezado y el desplazamiento horizontal máximo, también en la última columna visible.
 

@@ -34,6 +34,7 @@ function ensureExtensionInstance<T>(g: GridState<T>, column: ColumnRuntime<T>): 
 function createHeaderCell<T>(g: GridState<T>, column: ColumnRuntime<T>, displayPosition: number | undefined): HTMLDivElement {
   const cell = g.doc.createElement('div');
   cell.className = column.headerClassName ? `kdg-header-cell ${column.headerClassName}` : 'kdg-header-cell';
+  if (column.sortable || column.reorderable) cell.classList.add('kdg-header-actionable');
   cell.dataset.columnIndex = String(column.columnIndex);
   if (displayPosition !== undefined) cell.style.gridColumn = String(displayPosition);
   applyVisualStyleVars(cell, 'header-cell', column.headerStyle);
@@ -50,9 +51,12 @@ function createHeaderCell<T>(g: GridState<T>, column: ColumnRuntime<T>, displayP
   }
 
   if (column.resizable && column.autoSizeMode !== 'fill') {
+    const edge = g.doc.createElement('div');
+    edge.className = 'kdg-resize-edge';
     const handle = g.doc.createElement('div');
     handle.className = 'kdg-resize-handle';
-    cell.appendChild(handle);
+    edge.appendChild(handle);
+    cell.appendChild(edge);
   }
 
   const instance = column.extensionRuntime?.instance;

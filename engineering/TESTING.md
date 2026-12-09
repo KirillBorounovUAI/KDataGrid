@@ -40,6 +40,8 @@ El 8 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108, viewport
 
 Desde la raíz, después de compilar, ejecutá `node docs/scripts/check-interactions.mjs` con Playwright y Chromium en el entorno de prueba. Para usar Chrome instalado definí `CHROME_CHANNEL=chrome`. El [script](../docs/scripts/check-interactions.mjs) sirve en memoria la entrada ESM del core y las vistas del manual compilado.
 
+Para los encabezados comprueba el tinte, la prioridad del agarre y sus siete píxeles interactivos después de ocultar y reordenar columnas. Verifica bordes de 0, 1 y 3 px y el arrastre en el extremo derecho. El 9 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108 y el motor 0.5.0 (SHA-256 abreviado `a88d3a9102e2`). Una prueba adicional comparó los anchos desplazables de encabezado y cuerpo con DPR 1, 1,25, 1,5 y 2, y zoom CSS de 100 %, 125 % y 150 %. Coincidieron en todos los casos.
+
 Para los indicadores comprueba entrada con Tab y Shift+Tab, navegación cancelada y en el límite, clic sobre la misma celda, toque simulado, pérdida de foco, reordenamiento y visibilidad de la casilla. También recorre los ejemplos de foco de Vanilla y React. El 9 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108 y el motor 0.4.0 (SHA-256 abreviado del paquete `dc6777a71d06`).
 
 También verifica el grosor visible de la barra vertical, el arrastre desde el margen transparente y la conservación del desplazamiento horizontal al recorrer la vista hasta ambos extremos. El 8 de diciembre de 2026 pasó en Windows con Chromium 158.0.8127.108 y el motor 0.3.0 (SHA-256 abreviado del paquete `b94334bb54ea`).
