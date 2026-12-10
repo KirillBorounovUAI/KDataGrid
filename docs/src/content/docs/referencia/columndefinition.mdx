@@ -106,12 +106,19 @@ indica: el texto se parte entre palabras y la fila crece hasta mostrarlo entero.
 Si el usuario puede cambiar el ancho arrastrando el borde derecho del encabezado, o ajustarlo con
 doble clic. Vale `true` si no se indica. Limita sólo al usuario: `columns.setWidth` funciona igual.
 
+### `frozen`
+
+<Signature of="ColumnDefinition.frozen" />
+
+Con `true`, la columna permanece a la izquierda al desplazarse horizontalmente. Se define por
+columna y vale `false` si se omite. Ver [orden y espacio disponible](../guias/ancho-orden-autosize.mdx#congelar-columnas).
+
 ### `reorderable`
 
 <Signature of="ColumnDefinition.reorderable" />
 
 Si el usuario puede arrastrar el encabezado para mover la columna. Vale `true` si no se indica.
-Limita sólo al usuario: `columns.move` y `columns.setOrder` funcionan igual.
+En una columna congelada, `false` también reserva su posición dentro del grupo al usar la API.
 
 ### `sortable`
 

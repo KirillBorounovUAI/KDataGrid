@@ -25,6 +25,7 @@ disponible mientras mirás qué pasa con las descripciones largas.
 | `.kdg-sort-glyph` | El indicador de orden de un encabezado. |
 | `.kdg-header-spacer` | El hueco del encabezado que queda sobre la barra de desplazamiento vertical. |
 | `.kdg-row` | Cada fila. |
+| `.kdg-empty-column` | Separador de columna debajo de los datos con `emptyArea: 'rows'`. |
 | `.kdg-cell` | Cada celda. |
 | `.kdg-row-selected`, `.kdg-row-current`, `.kdg-cell-current` | Fila seleccionada, fila de la celda actual y celda actual. |
 | `.kdg-vscrollbar-track` | La pista de la barra de desplazamiento vertical. |
@@ -32,6 +33,28 @@ disponible mientras mirás qué pasa con las descripciones largas.
 
 Estos nombres se mantienen entre versiones compatibles, igual que las
 [variables del tema](index.mdx#el-css-del-tema).
+
+## Relleno del área vacía
+
+Con `emptyArea: 'rows'`, cada fila extiende su fondo y su borde inferior hasta la derecha.
+Debajo de los datos se repite una franja de altura `minRowHeight` que continúa la alternancia.
+Con cero registros empieza por el fondo de la primera fila. La última franja se recorta al espacio
+disponible. Las líneas de las columnas congeladas siguen en su lugar al desplazarte.
+
+El relleno es decorativo. Un clic o doble clic en esa zona corresponde al fondo de la grilla.
+No agrega registros, controles ni filas al conteo visible. Usá `'plain'` (predeterminado) para
+dejar el espacio libre sin dibujo.
+
+La franja usa los colores de la grilla. Si personalizás los bordes, aplicá también el estilo
+al relleno. Estas reglas dejan sólo la alternancia de fondo.
+
+```css
+.pedidos { --kdg-empty-row-border-width: 0px; }
+.pedidos .kdg-row { border-bottom: 0; }
+.pedidos .kdg-cell, .pedidos .kdg-empty-column { border-right: 0; }
+```
+
+En el [ejemplo de selección](../extensiones/columna-de-checkbox.mdx) elegí dos filas o ninguna para ver el resultado.
 
 ## Barra de desplazamiento vertical
 

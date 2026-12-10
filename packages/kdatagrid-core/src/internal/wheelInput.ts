@@ -33,7 +33,7 @@ export function attachWheelBehavior<T>(g: GridState<T>): () => void {
   const onWheel = (event: WheelEvent): void => {
     if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
       event.preventDefault();
-      g.bodyViewportEl.scrollLeft += event.deltaX;
+      g.scrollViewportEl.scrollLeft += event.deltaX;
       return;
     }
 

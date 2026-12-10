@@ -19,7 +19,8 @@ export interface GridState<T> extends GridDom {
   columns: ColumnRuntime<T>[];
   columnDefaults: ColumnDefaults;
   visibleOrderedColumns: ColumnRuntime<T>[];
-  resolvedColumnWidths: number[];
+  columnSpans: Map<number, { left: number; right: number; frozen: boolean }>;
+  frozenWidth: number;
   mountedColumns: ColumnRuntime<T>[];
 
   viewCount: number;

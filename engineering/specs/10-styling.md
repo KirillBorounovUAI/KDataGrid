@@ -6,6 +6,10 @@
 
 Mantener el prefijo `kdg-` y las clases públicas entre versiones compatibles. Raíz `.kdg-root`, fila de encabezados `.kdg-header-row`, encabezado `.kdg-header-cell`, fila `.kdg-row` y celda `.kdg-cell`. La grilla marca alternancia, selección y celda actual (`.kdg-row-alternate`, `.kdg-row-selected`, `.kdg-cell-current`). El hover se resuelve con `:hover`. Ver [alcance de selectores de dibujo](../BACKLOG.md).
 
+## Espacio libre
+
+`emptyArea` admite `plain` (predeterminado, fondo libre) y `rows`. En `rows` extender a la derecha el fondo de fila, incluida alternancia, hover y selección, y el borde inferior. Debajo de los datos continuar los separadores de columna, incluido el tramo fijo, y la alternancia por índice de vista en franjas de `minRowHeight`. Recortar la última. Sin registros empezar en la paridad de la fila cero. El relleno es decorativo, sin filas, celdas navegables, renderers, callbacks de datos ni efecto en el desplazamiento vertical. Para personalizar las líneas usar `.kdg-empty-column` y `--kdg-empty-row-border-width` (1 px).
+
 ## Indicadores de posición
 
 `currentCellIndicator` controla el contorno y `currentRowIndicator` la barra izquierda. Ambos

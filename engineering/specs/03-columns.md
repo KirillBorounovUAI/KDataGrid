@@ -19,11 +19,15 @@ El encabezado y los accessors pertenecen a la columna. Estilos de celdas y encab
 
 ## Orden e identidad
 
+La opción de esquema `frozen` vale `false` por defecto y se aplica por columna de datos o extensión, incluida la de selección. Las congeladas preceden a las demás en el orden inicial y en `setOrder`. Conservar el orden relativo solicitado en cada grupo, reservando a cada congelada no reordenable su posición de declaración dentro del grupo. Validar la permutación completa antes de normalizarla. Informar sólo el cambio efectivo. El arrastre y `move` no cruzan la frontera ni desplazan esas posiciones reservadas.
+
+Resolver anchos y fill sobre el área completa. Cuando hay desbordamiento, mantener fijo el mayor prefijo de congeladas visibles que deja al menos 40 px para desplazarse. Si ninguna cabe, todas se desplazan. Recalcular al cambiar la geometría sin alterar el modelo, el orden o la visibilidad. `ColumnModel.frozen` informa la configuración. Una columna oculta no ocupa espacio.
+
 El índice de declaración es estable y no depende del orden visual. El orden completo es una permutación de **todas** las columnas. `move` usa un destino dentro de ese orden. `setOrder` exige una permutación válida sin duplicados, omisiones ni índices extraños. Validar antes de mutar. La proyección visible conserva el orden relativo.
 
 Ocultar B en A, B, C deja A, C. Si se establece C, B, A antes de mostrar B, ésta reaparece entre C y A. El índice de B sigue siendo 1. Mover una columna conserva ancho, configuración, sorting, selección, identidad de la celda actual y estado de los componentes comunes. No remontar contenido para cambiar su posición. La alineación de filas y encabezado procede de una misma distribución de anchos, aunque el orden de nodos difiera del visual.
 
-Los permisos de interacción restringen gestos del usuario. Se permite ordenar por API una columna de datos no ordenable por clic, cambiar un ancho aunque no haya separador y mover columnas no arrastrables. Las restricciones estructurales de la extensión y los límites dimensionales sí se aplican a la API.
+Los permisos de interacción restringen gestos del usuario. Se permite ordenar por API una columna de datos no ordenable por clic, cambiar un ancho aunque no haya separador y mover columnas no arrastrables dentro de las restricciones del congelado. Las restricciones estructurales de la extensión y los límites dimensionales sí se aplican a la API.
 
 ## Visibilidad
 

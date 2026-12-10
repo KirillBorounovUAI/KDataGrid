@@ -134,6 +134,14 @@ prop `className` se puede cambiar en cualquier render.
 Estilo en línea de la raíz de la grilla. Acepta cualquier propiedad CSS escrita en camelCase, como
 `{ fontSize: '12px' }`. Con Vanilla se lee al crear la grilla; con React, el prop se puede cambiar.
 
+### `emptyArea`
+
+<Signature of="GridOptions.emptyArea" />
+
+Con `'plain'` (predeterminado), el espacio libre conserva el fondo de la grilla. Con
+`'rows'`, los fondos y bordes continúan a la derecha y debajo de los datos, incluso cuando
+la vista está vacía. Ver [relleno del área vacía](../estilos/encabezados-bordes-y-densidad.mdx#relleno-del-área-vacía).
+
 ### `currentCellIndicator`
 
 <Signature of="GridOptions.currentCellIndicator" />

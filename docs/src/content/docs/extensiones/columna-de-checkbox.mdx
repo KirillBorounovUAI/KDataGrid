@@ -17,7 +17,8 @@ una columna funcional como la del [tutorial](crear-una-extension.mdx), ya hecha.
 
 ## Agregarla
 
-Va en el arreglo `columns`, en la posición que quieras:
+Incluí la casilla en `columns`. Con `createSelectionCheckboxColumn({ frozen: true })` permanece
+a la izquierda mientras recorrés las demás columnas. Podés [congelar también columnas de datos](../guias/ancho-orden-autosize.mdx#congelar-columnas).
 
 <Source file="demos/selection/selection-vanilla.ts" region="create" title="selection-vanilla.ts · crear la grilla" />
 

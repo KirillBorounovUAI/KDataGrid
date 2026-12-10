@@ -96,6 +96,7 @@ function toColumnModel<T>(column: ColumnRuntime<T>): ColumnModel<T> {
     wrapMode: column.wrapMode,
     sortable: column.sortable,
     reorderable: column.reorderable,
+    frozen: column.frozen,
     resizable: column.resizable,
     definition: column.definition,
   });
@@ -113,7 +114,8 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
     columns: [],
     columnDefaults: resolveColumnDefaults(options.defaultColumn),
     visibleOrderedColumns: [],
-    resolvedColumnWidths: [],
+    columnSpans: new Map(),
+    frozenWidth: 0,
     mountedColumns: [],
     viewCount: 0,
     firstVisibleRowIndex: 0,
@@ -398,7 +400,6 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
       g.pendingNavigation = null;
       g.resizeObserver?.disconnect();
       rowGeometryScheduler.disconnect();
-      g.bodyViewportEl.removeEventListener('scroll', onBodyScroll);
       detachScrollbarBehavior();
       detachPointerBehavior();
       detachKeyboardBehavior();
@@ -444,12 +445,6 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
     }
   }
 
-  const onBodyScroll = (): void => {
-    if (g.bodyViewportEl.scrollTop !== 0) g.bodyViewportEl.scrollTop = 0;
-    g.headerViewportEl.scrollLeft = g.bodyViewportEl.scrollLeft;
-  };
-  g.bodyViewportEl.addEventListener('scroll', onBodyScroll);
-
   const detachScrollbarBehavior = attachScrollbarBehavior(g);
   const detachPointerBehavior = attachPointerBehavior(g);
   const focusBehavior = attachFocusBehavior(g);
@@ -462,8 +457,23 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
   requestPresentation(g, { columns: true, epoch: true, reconcile: 2 });
   flushPresentation(g);
 
-  const resizeObserver = new ResizeObserver(() => {
+  let viewportWidth: number | undefined;
+  let bodyHeight: number | undefined;
+  const resizeObserver = new ResizeObserver(entries => {
     if (g.destroyed) return;
+    let changed = false;
+    for (const entry of entries) {
+      if (entry.target === g.headerViewportEl) {
+        g.rootEl.style.setProperty('--_kdg-header-height', entry.borderBoxSize[0].blockSize + 'px');
+      } else if (entry.target === g.scrollViewportEl && viewportWidth !== entry.contentRect.width) {
+        viewportWidth = entry.contentRect.width;
+        changed = true;
+      } else if (entry.target === g.bodyViewportEl && bodyHeight !== entry.contentRect.height) {
+        bodyHeight = entry.contentRect.height;
+        changed = true;
+      }
+    }
+    if (!changed) return;
     runTransaction(g, 'layout', () => {
       beginNewGeometryEpoch(g);
       updateColumnGeometry(g);
@@ -471,6 +481,8 @@ export function createGrid<T>(container: HTMLElement, options: GridOptions<T>): 
       updateScrollbarGeometry(g);
     });
   });
+  resizeObserver.observe(g.headerViewportEl, { box: 'border-box' });
+  resizeObserver.observe(g.scrollViewportEl);
   resizeObserver.observe(g.bodyViewportEl);
   g.resizeObserver = resizeObserver;
 

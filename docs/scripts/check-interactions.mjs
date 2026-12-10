@@ -220,7 +220,7 @@ try {
   }, [name, value]);
   const normalWidth = '--kdg-scrollbar-thumb-width';
   const hoverWidth = '--kdg-scrollbar-thumb-hover-width';
-  const viewport = page.locator('.kdg-body-viewport');
+  const viewport = page.locator('.kdg-scroll-viewport');
   await viewport.evaluate(el => { el.scrollLeft = 75; });
   assert.equal(await width(), target.width);
   await setTheme(normalWidth, '4px');
@@ -337,10 +337,10 @@ async function checkHeaders(page) {
   await page.evaluate(() => {
     window.grid.columns.setVisible(2, false);
     window.grid.columns.setOrder([1, 0, 2]);
-    const body = document.querySelector('.kdg-body-viewport');
+    const body = document.querySelector('.kdg-scroll-viewport');
     body.scrollLeft = body.scrollWidth;
   });
-  await page.waitForFunction(() => document.querySelector('.kdg-header-viewport').scrollLeft > 0);
+  assert.ok(await page.locator('.kdg-scroll-viewport').evaluate(el => el.scrollLeft > 0));
   for (const width of [0, 1, 3]) {
     await headers.evaluateAll((cells, width) => {
       for (const cell of cells) cell.style.borderRightWidth = width + 'px';

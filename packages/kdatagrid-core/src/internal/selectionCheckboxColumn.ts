@@ -194,6 +194,7 @@ export function createSelectionCheckboxColumn<T>(options: SelectionCheckboxColum
     maxWidth: options.maxWidth,
     resizable: options.resizable ?? true,
     reorderable: options.reorderable ?? false,
+    frozen: options.frozen ?? false,
     cellClassName: options.cellClassName,
     cellStyle: options.cellStyle,
     headerClassName: options.headerClassName,

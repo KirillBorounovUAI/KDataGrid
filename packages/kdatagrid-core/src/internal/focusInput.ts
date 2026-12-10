@@ -297,7 +297,7 @@ export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
   };
 
   g.rowsHostEl.addEventListener('focusin', onFocusIn);
-  g.bodyViewportEl.addEventListener('focus', focusRoot);
+  g.scrollViewportEl.addEventListener('focus', focusRoot);
   g.focusExitEl.addEventListener('focus', onExitFocus);
   g.rootEl.addEventListener('focus', onRootFocus);
   g.rootEl.addEventListener('focusout', onFocusOut);
@@ -312,7 +312,7 @@ export function attachFocusBehavior<T>(g: GridState<T>): FocusBehavior {
       if (leaveTimer !== null) clearTimeout(leaveTimer);
       endGesture();
       g.rowsHostEl.removeEventListener('focusin', onFocusIn);
-      g.bodyViewportEl.removeEventListener('focus', focusRoot);
+      g.scrollViewportEl.removeEventListener('focus', focusRoot);
       g.focusExitEl.removeEventListener('focus', onExitFocus);
       g.rootEl.removeEventListener('focus', onRootFocus);
       g.rootEl.removeEventListener('focusout', onFocusOut);

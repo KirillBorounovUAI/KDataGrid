@@ -2,26 +2,28 @@
 
 import type { GridState } from './state';
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
+export function canMoveColumn<T>(g: GridState<T>, columnIndex: number, target: number): boolean {
+  const column = g.columns[columnIndex];
+  if (!column || column.displayIndex === target) return false;
+  const destination = g.columns.find(c => c.displayIndex === target);
+  if (!destination || destination.frozen !== column.frozen) return false;
+  if (!column.frozen) return true;
+  const start = Math.min(column.displayIndex, target);
+  const end = Math.max(column.displayIndex, target);
+  return !g.columns.some(c => !c.reorderable && c.displayIndex >= start && c.displayIndex <= end);
 }
 
-export function reorderColumn<T>(g: GridState<T>, columnIndex: number, targetDisplayIndex: number): boolean {
+export function reorderColumn<T>(g: GridState<T>, columnIndex: number, target: number): void {
   const column = g.columns[columnIndex];
-  if (!column) return false;
-
-  const clampedTarget = clamp(targetDisplayIndex, 0, g.columns.length - 1);
   const oldDisplayIndex = column.displayIndex;
-  if (clampedTarget === oldDisplayIndex) return false;
 
   for (const c of g.columns) {
     if (c === column) continue;
-    if (oldDisplayIndex < clampedTarget) {
-      if (c.displayIndex > oldDisplayIndex && c.displayIndex <= clampedTarget) c.displayIndex -= 1;
-    } else if (c.displayIndex >= clampedTarget && c.displayIndex < oldDisplayIndex) {
+    if (oldDisplayIndex < target) {
+      if (c.displayIndex > oldDisplayIndex && c.displayIndex <= target) c.displayIndex -= 1;
+    } else if (c.displayIndex >= target && c.displayIndex < oldDisplayIndex) {
       c.displayIndex += 1;
     }
   }
-  column.displayIndex = clampedTarget;
-  return true;
+  column.displayIndex = target;
 }

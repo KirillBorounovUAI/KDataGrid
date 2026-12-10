@@ -119,6 +119,8 @@ export interface ColumnExtensionDefinition<T> {
 }
 
 export interface ExtensionColumnDefinition<T> {
+  /** Mantener la columna a la izquierda mientras haya espacio para desplazarse. */
+  frozen?: boolean;
   header: string;
   width?: number;
   minWidth?: number;
@@ -137,6 +139,8 @@ export type AnyColumnDefinition<T> = ColumnDefinition<T> | ExtensionColumnDefini
 
 /** El índice de definición identifica la columna aunque se oculte o cambie de posición. */
 export interface ColumnDefinition<T> {
+  /** Mantener la columna a la izquierda mientras haya espacio para desplazarse. */
+  frozen?: boolean;
   header: string;
   width?: number;
   minWidth?: number;
@@ -205,6 +209,8 @@ export interface GridOptions<T> {
 
   className?: string;
   style?: Partial<CSSStyleDeclaration>;
+  /** Relleno visual del espacio libre. Por defecto, 'plain'. */
+  emptyArea?: 'plain' | 'rows';
   /** Cuándo dibujar el contorno de la celda actual. Por defecto, siempre. */
   currentCellIndicator?: 'always' | 'keyboard' | 'never';
   /** En auto, oculta la barra si el contorno ocupa la primera columna visible. Por defecto, siempre. */
@@ -248,6 +254,8 @@ export interface ColumnModel<T> {
   readonly wrapMode: WrapMode;
   readonly sortable: boolean;
   readonly reorderable: boolean;
+  /** Configuración de la columna, incluso si temporalmente no cabe. */
+  readonly frozen: boolean;
   readonly resizable: boolean;
   readonly definition: AnyColumnDefinition<T>;
 }
@@ -515,6 +523,8 @@ export interface SelectionCheckboxViewOptions {
 }
 
 export interface SelectionCheckboxColumnOptions<T> {
+  /** Mantener la columna a la izquierda mientras haya espacio para desplazarse. */
+  frozen?: boolean;
   header?: string;
   width?: number;
   minWidth?: number;

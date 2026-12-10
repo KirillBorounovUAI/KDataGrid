@@ -2,16 +2,16 @@
 
 Grilla de datos con filas virtualizadas de altura variable, orden múltiple y navegación por teclado. Podés mostrar componentes React en las celdas y acceder a la API de la grilla mediante `apiRef`.
 
-![La misma grilla de proyectos con el tema Moderno claro y oscuro](https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/engineering/assets/kdatagrid.png)
+![La misma grilla de proyectos con el tema Moderno claro y oscuro](https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.7.0/engineering/assets/kdatagrid.png)
 
-[Manual y ejemplos](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.6.1#abrir-la-documentación) · [Ejemplo completo](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.6.1/docs/src/examples/first-grid/react/src) · [Motor para JavaScript y TypeScript](https://www.npmjs.com/package/kdatagrid-core)
+[Manual y ejemplos](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.7.0#abrir-la-documentación) · [Ejemplo completo](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.7.0/docs/src/examples/first-grid/react/src) · [Motor para JavaScript y TypeScript](https://www.npmjs.com/package/kdatagrid-core)
 
 ## Instalar
 
 En una aplicación con React y React DOM 18 o posteriores, ejecutá
 
 ```sh
-npm install --save-exact kdatagrid-react@0.6.1
+npm install --save-exact kdatagrid-react@0.7.0
 ```
 
 npm instala la versión correspondiente de `kdatagrid-core`. Durante la serie `0.x`, revisá los cambios de API antes de actualizar.

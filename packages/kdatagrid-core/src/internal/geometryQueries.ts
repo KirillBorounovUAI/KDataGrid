@@ -16,19 +16,12 @@ export function isRowNodeVisible<T>(g: GridState<T>, node: RowNode, viewport: Ve
   return intersectsViewport(measureRow(node), viewport);
 }
 
-function columnSpan<T>(g: GridState<T>, columnIndex: number): { left: number; right: number } | null {
-  const pos = g.visibleOrderedColumns.findIndex((c) => c.columnIndex === columnIndex);
-  if (pos < 0) return null;
-  let left = 0;
-  for (let i = 0; i < pos; i++) left += g.resolvedColumnWidths[i] ?? 0;
-  return { left, right: left + (g.resolvedColumnWidths[pos] ?? 0) };
-}
-
 export function isColumnInViewport<T>(g: GridState<T>, columnIndex: number): boolean {
-  const span = columnSpan(g, columnIndex);
+  const span = g.columnSpans.get(columnIndex);
   if (!span || span.right <= span.left) return false;
-  const scrollLeft = g.bodyViewportEl.scrollLeft;
-  return span.right > scrollLeft && span.left < scrollLeft + g.bodyViewportEl.clientWidth;
+  const { scrollLeft, clientWidth } = g.scrollViewportEl;
+  return clientWidth > 0 && (span.frozen ||
+    (span.right > scrollLeft + g.frozenWidth && span.left < scrollLeft + clientWidth));
 }
 
 export function isRowVisible<T>(g: GridState<T>, sourceIndex: number): boolean {

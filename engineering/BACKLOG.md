@@ -48,10 +48,6 @@ Propuesta para retomar más adelante en el área A11Y. El alcance y la API sigue
 - Verificar foco visible, contraste, colores forzados, zoom, árbol de accesibilidad, navegación con NVDA y coste con datasets grandes. Documentar las responsabilidades del consumidor.
 - Evaluar para una etapa posterior el redimensionamiento y reordenamiento accesibles, la interacción con varios controles por celda, los anuncios avanzados, el tacto y una revisión integral de WCAG. Esta propuesta no acredita conformidad.
 
-### Columnas congeladas
-
-Evaluar cómo mantener columnas visibles durante el desplazamiento horizontal. El primer caso es conservar a la izquierda la columna de selección. La extensión de checkbox podría usar una capacidad general de la grilla. Quedan abiertos el alcance, la API y la interacción con reordenamiento, visibilidad y navegación.
-
 ### Virtualización de columnas
 
 Evaluar montar sólo las columnas necesarias en vistas muy anchas. Medir el coste actual antes de elegir una estrategia. Considerar cómo conservar la altura de cada fila cuando la celda más alta queda fuera de la ventana horizontal, además del foco, los renderers y las columnas congeladas.

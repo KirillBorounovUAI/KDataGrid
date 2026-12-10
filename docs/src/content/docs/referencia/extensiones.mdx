@@ -17,7 +17,7 @@ Tutorial: [Crear una columna «#»](../extensiones/crear-una-extension.mdx).
 <Signature of="ExtensionColumnDefinition" />
 
 La definición de una columna funcional. `header`, `width`, `minWidth`, `maxWidth`, `visible`,
-`resizable` y los estilos significan lo mismo que en una
+`resizable`, `frozen` y los estilos significan lo mismo que en una
 [columna de datos](columndefinition.mdx). Lo propio es `extension`, que dice cómo se comporta
 ([`ColumnExtensionDefinition`](#columnextensiondefinition)).
 
@@ -196,6 +196,7 @@ Las opciones de [`createSelectionCheckboxColumn`](#createselectioncheckboxcolumn
 | `header` | Texto del encabezado, junto a la casilla | Sin texto |
 | `width`, `minWidth`, `maxWidth` | Ancho de la columna | 40 px de ancho |
 | `resizable` | Si el usuario puede cambiar el ancho | `true` |
+| `frozen` | Si la casilla se mantiene a la izquierda al desplazarse | `false` |
 | `reorderable` | Si el usuario puede mover la columna | `false` |
 | `cellClassName`, `cellStyle`, `headerClassName`, `headerStyle` | Estilos, como en una columna de datos | Ninguno |
 | `checkboxView` | Otro aspecto para las casillas | Casillas del navegador |

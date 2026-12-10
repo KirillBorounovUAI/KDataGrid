@@ -1,5 +1,6 @@
 // Contrato en ../../../../engineering/specs/04-virtualization.md
 
+import { bindFrozenPosition } from './columnGeometry';
 import type { Dataset } from '../types';
 import type { ColumnRuntime } from './columns';
 import { getDisplayValue, wrapModeClassName } from './columns';
@@ -26,6 +27,7 @@ export interface RowNode {
 function createCellSlot<T>(doc: Document, column: ColumnRuntime<T>, displayPosition: number | undefined): CellRuntimeSlot {
   const cellNode = doc.createElement('div');
   cellNode.className = 'kdg-cell';
+  bindFrozenPosition(cellNode, column);
   if (displayPosition !== undefined) cellNode.style.gridColumn = String(displayPosition);
 
   const contentHost = doc.createElement('div');

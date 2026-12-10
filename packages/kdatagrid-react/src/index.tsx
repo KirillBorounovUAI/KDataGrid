@@ -114,6 +114,7 @@ export interface KDataGridProps<T> extends KDataGridEventProps<T> {
 
   className?: string;
   style?: CSSProperties;
+  emptyArea?: GridOptions<T>['emptyArea'];
   currentCellIndicator?: GridOptions<T>['currentCellIndicator'];
   currentRowIndicator?: GridOptions<T>['currentRowIndicator'];
   rowClassName?: string | ((row: T) => string | undefined);
@@ -129,7 +130,7 @@ export interface KDataGridProps<T> extends KDataGridEventProps<T> {
   touch?: TouchOptions;
 }
 
-type RootProps = Pick<KDataGridProps<unknown>, 'className' | 'style' | 'currentCellIndicator' | 'currentRowIndicator'>;
+type RootProps = Pick<KDataGridProps<unknown>, 'className' | 'style' | 'emptyArea' | 'currentCellIndicator' | 'currentRowIndicator'>;
 
 interface GridAdapterPort {
   setAutoSizeSampleRows(count?: number): void;
@@ -274,6 +275,7 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
       touch: initial.touch,
       className: initial.className,
       currentCellIndicator: initial.currentCellIndicator,
+      emptyArea: initial.emptyArea,
       currentRowIndicator: initial.currentRowIndicator,
       style: toRootStyle(initial.style) as Partial<CSSStyleDeclaration> | undefined,
       rowClassName: (row) => {
@@ -293,6 +295,7 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
             className: initial.className,
             style: initial.style,
             currentCellIndicator: initial.currentCellIndicator,
+            emptyArea: initial.emptyArea,
             currentRowIndicator: initial.currentRowIndicator,
             apiRef: undefined,
             releaseApiRef: undefined,
@@ -330,14 +333,15 @@ export function KDataGrid<T>(props: KDataGridProps<T>): JSX.Element {
     }
     syncApiRef(instance, props.apiRef);
 
-    const { className, style, currentCellIndicator, currentRowIndicator } = props;
+    const { className, style, emptyArea, currentCellIndicator, currentRowIndicator } = props;
     if (instance.className !== className || instance.style !== style ||
-        instance.currentCellIndicator !== currentCellIndicator || instance.currentRowIndicator !== currentRowIndicator) {
+        instance.emptyArea !== emptyArea || instance.currentCellIndicator !== currentCellIndicator || instance.currentRowIndicator !== currentRowIndicator) {
       instance.className = className;
       instance.style = style;
       instance.currentCellIndicator = currentCellIndicator;
+      instance.emptyArea = emptyArea;
       instance.currentRowIndicator = currentRowIndicator;
-      adapterPort(instance.api).setRootPresentation({ className, style: toRootStyle(style), currentCellIndicator, currentRowIndicator });
+      adapterPort(instance.api).setRootPresentation({ className, style: toRootStyle(style), emptyArea, currentCellIndicator, currentRowIndicator });
     }
 
     if (instance.dataset !== props.dataset) {

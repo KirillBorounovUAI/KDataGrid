@@ -16,13 +16,13 @@ Reservá `1.0.0` para la decisión explícita de estabilizar el contrato públic
 
 ## 2. Preparar los archivos
 
-Desde la raíz del repositorio, con los [requisitos de mantenimiento](../docs/README.md#requisitos-y-herramientas), revisá el árbol y las etiquetas disponibles. Sustituí `0.6.1` por la nueva versión en todos los pasos.
+Desde la raíz del repositorio, con los [requisitos de mantenimiento](../docs/README.md#requisitos-y-herramientas), revisá el árbol y las etiquetas disponibles. Sustituí `0.7.0` por la nueva versión en todos los pasos.
 
 ```sh
 git status --short
 git tag --list "v*"
 npm ci
-npm run dist -- 0.6.1
+npm run dist -- 0.7.0
 ```
 
 Para reconstruir la versión de trabajo antes de publicarla, usá `npm run dist`.
@@ -48,8 +48,8 @@ Si falla una comprobación, corregí la causa y repetí el comando. El script in
 - Simulá ambas publicaciones. Comprobá nombres, versión, registro y contenido, incluidos README, licencia, código compilado, mapas y tipos.
 
 ```sh
-npm publish ./dist/kdatagrid-core-0.6.1.tgz --dry-run --access public
-npm publish ./dist/kdatagrid-react-0.6.1.tgz --dry-run --access public
+npm publish ./dist/kdatagrid-core-0.7.0.tgz --dry-run --access public
+npm publish ./dist/kdatagrid-react-0.7.0.tgz --dry-run --access public
 ```
 
 ## 4. Compartir en GitHub
@@ -59,7 +59,7 @@ Incluí las fuentes y documentación de la entrega junto con sus artefactos. El 
 ```sh
 git add -- package.json package-lock.json packages/kdatagrid-core packages/kdatagrid-react README.md LICENSE dist
 git diff --cached --stat
-git commit -m "KDataGrid 0.6.1"
+git commit -m "KDataGrid 0.7.0"
 ```
 
 Integrá ese commit siguiendo el flujo habitual del equipo. Si usás una PR, esperá a que se integre y ubicá el checkout en el commit final de la rama de distribución. Así la etiqueta también identifica el resultado de un posible squash.
@@ -68,8 +68,8 @@ Verificá con `git remote -v` que el destino sea el repositorio del [generador d
 
 ```sh
 git log -1 --oneline
-git tag -a v0.6.1 -m "KDataGrid 0.6.1"
-git push --atomic origin HEAD refs/tags/v0.6.1
+git tag -a v0.7.0 -m "KDataGrid 0.7.0"
+git push --atomic origin HEAD refs/tags/v0.7.0
 ```
 
 Si la rama ya está publicada, alcanza con subir la etiqueta. Las versiones anteriores quedan accesibles seleccionando su etiqueta y abriendo `dist/`.
@@ -81,9 +81,9 @@ Ejecutá `npm login` si hace falta. Confirmá cada publicación cuando npm lo so
 
 ```sh
 npm whoami
-npm publish ./dist/kdatagrid-core-0.6.1.tgz --access public
-npm view kdatagrid-core@0.6.1 version
-npm publish ./dist/kdatagrid-react-0.6.1.tgz --access public
+npm publish ./dist/kdatagrid-core-0.7.0.tgz --access public
+npm view kdatagrid-core@0.7.0 version
+npm publish ./dist/kdatagrid-react-0.7.0.tgz --access public
 ```
 
 Esperá a que el motor figure en el registro antes de publicar React. Si una publicación se interrumpe,

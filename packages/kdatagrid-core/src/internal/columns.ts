@@ -37,6 +37,7 @@ export interface ColumnRuntime<T> {
   wrapMode: WrapMode;
   resizable: boolean;
   reorderable: boolean;
+  frozen: boolean;
   sortable: boolean;
   autoSizeMode: AutoSizeMode;
   fillWeight: number;
@@ -107,6 +108,7 @@ function normalizeExtensionColumn<T>(def: ExtensionColumnDefinition<T>, columnIn
     displayIndex: columnIndex,
     definition: def,
     header: def.header,
+    frozen: def.frozen ?? false,
     visible: def.visible ?? defaults.visible,
     ...resolveDimensions(def, defaults),
     wrapMode: 'none',
@@ -130,7 +132,7 @@ function normalizeExtensionColumn<T>(def: ExtensionColumnDefinition<T>, columnIn
 }
 
 export function normalizeColumns<T>(defs: readonly AnyColumnDefinition<T>[], defaults: ColumnDefaults): ColumnRuntime<T>[] {
-  return defs.map((def, index) => {
+  const columns = defs.map((def, index): ColumnRuntime<T> => {
     if (isExtensionColumnDefinition(def)) {
       return normalizeExtensionColumn(def, index, defaults);
     }
@@ -140,6 +142,7 @@ export function normalizeColumns<T>(defs: readonly AnyColumnDefinition<T>[], def
       displayIndex: index,
       definition: def,
       header: def.header,
+      frozen: def.frozen ?? false,
       visible: def.visible ?? defaults.visible,
       ...resolveDimensions(def, defaults),
       wrapMode: def.wrapMode ?? defaults.wrapMode,
@@ -161,6 +164,18 @@ export function normalizeColumns<T>(defs: readonly AnyColumnDefinition<T>[], def
       extensionRuntime: null,
     };
   });
+  normalizedOrder(columns, columns).forEach((column, i) => { column.displayIndex = i; });
+  return columns;
+}
+
+// Las congeladas no reordenables conservan su lugar de declaración dentro
+// del bloque, incluso al restaurar un orden anterior al congelado.
+export function normalizedOrder<T>(columns: ColumnRuntime<T>[], requested: ColumnRuntime<T>[]): ColumnRuntime<T>[] {
+  const frozen = columns.filter(c => c.frozen);
+  if (!frozen.length) return requested;
+  const movable = requested.filter(c => c.frozen && c.reorderable);
+  let next = 0;
+  return frozen.map(c => c.reorderable ? movable[next++] : c).concat(requested.filter(c => !c.frozen));
 }
 
 export function destroyExtensionInstances<T>(columns: ColumnRuntime<T>[]): void {

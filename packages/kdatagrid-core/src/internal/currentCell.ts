@@ -8,20 +8,19 @@ export function ensureRowVisible<T>(g: GridState<T>, targetViewIndex: number): v
 }
 
 export function ensureColumnVisible<T>(g: GridState<T>, columnIndex: number): void {
-  const columns = g.visibleOrderedColumns;
-  const pos = columns.findIndex((c) => c.columnIndex === columnIndex);
-  if (pos < 0) return;
+  const span = g.columnSpans.get(columnIndex);
+  if (!span || span.frozen) return;
 
-  let left = 0;
-  for (let i = 0; i < pos; i++) left += g.resolvedColumnWidths[i] ?? 0;
-  const right = left + (g.resolvedColumnWidths[pos] ?? 0);
-  const viewportWidth = g.bodyViewportEl.clientWidth;
-  const scrollLeft = g.bodyViewportEl.scrollLeft;
-
-  if (left < scrollLeft) {
-    g.bodyViewportEl.scrollLeft = left;
-  } else if (right > scrollLeft + viewportWidth) {
-    g.bodyViewportEl.scrollLeft = right - viewportWidth;
+  const viewport = g.scrollViewportEl;
+  const left = viewport.scrollLeft + g.frozenWidth;
+  const right = viewport.scrollLeft + viewport.clientWidth;
+  if (span.right - span.left > right - left) {
+    // Una columna más ancha que el espacio útil puede estar en plena lectura.
+    if (span.right <= left || span.left >= right) viewport.scrollLeft = span.left - g.frozenWidth;
+  } else if (span.left < left) {
+    viewport.scrollLeft = span.left - g.frozenWidth;
+  } else if (span.right > right) {
+    viewport.scrollLeft = span.right - viewport.clientWidth;
   }
 }
 

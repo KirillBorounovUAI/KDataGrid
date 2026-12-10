@@ -1,14 +1,14 @@
 // Contrato en ../../../../engineering/specs/09-interactions.md
 
 import type { GridState } from './state';
-import { refreshVisibleColumns, resolvedWidthOf } from './columnGeometry';
+import { resolvedWidthOf } from './columnGeometry';
 import { autoSizeColumn } from './columnAutosize';
-import { reorderColumn } from './columnReorder';
+import { canMoveColumn } from './columnReorder';
 import { EXTENSION_INTERACTIVE_ATTR } from './constants';
-import { cycleColumnSort } from './operations';
+import { cycleColumnSort, moveColumn } from './operations';
 import { requestPresentation } from './pending';
 import { drainEvents, enqueueNotice, hasListeners } from './events';
-import { runTransaction, trackColumnOrder, trackColumnWidth } from './transaction';
+import { runTransaction, trackColumnWidth } from './transaction';
 
 const DRAG_THRESHOLD_PX = 4;
 
@@ -294,7 +294,10 @@ export function attachHeaderInteractionBehavior<T>(g: GridState<T>): HeaderInter
       clearDropTargetHighlight();
       const overEl = g.doc.elementFromPoint(event.clientX, event.clientY);
       const overCell = overEl?.closest<HTMLElement>('.kdg-header-cell');
-      if (overCell && overCell !== gesture.capturedEl) overCell.classList.add('kdg-header-cell-drop-target');
+      const target = overCell && g.headerContentEl.contains(overCell) && g.columns[Number(overCell.dataset.columnIndex)];
+      if (target && canMoveColumn(g, gesture.columnIndex, target.displayIndex)) {
+        overCell.classList.add('kdg-header-cell-drop-target');
+      }
     }
   };
 
@@ -320,18 +323,12 @@ export function attachHeaderInteractionBehavior<T>(g: GridState<T>): HeaderInter
     finished.capturedEl.classList.remove('kdg-header-cell-dragging');
     clearDropTargetHighlight();
     const overEl = g.doc.elementFromPoint(event.clientX, event.clientY);
+    if (event.type === 'pointercancel' || !g.headerContentEl.contains(overEl)) return;
     const targetColumnIndex = findColumnIndexFromHeaderCell(overEl);
     if (targetColumnIndex === null) return;
     const targetColumn = g.columns[targetColumnIndex];
     if (!targetColumn) return;
-    runTransaction(g, 'pointer', () => {
-      const dragged = g.columns[finished.columnIndex];
-      if (!dragged || dragged.displayIndex === targetColumn.displayIndex) return;
-      trackColumnOrder(g);
-      reorderColumn(g, finished.columnIndex, targetColumn.displayIndex);
-      refreshVisibleColumns(g);
-      requestPresentation(g, { reorder: true });
-    });
+    runTransaction(g, 'pointer', () => moveColumn(g, finished.columnIndex, targetColumn.displayIndex));
   };
 
   g.headerContentEl.addEventListener('pointerdown', onPointerDown);

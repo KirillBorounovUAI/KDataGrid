@@ -17,8 +17,7 @@ api.columns.getWidth(1);      // 300, también si la columna está oculta
 ```
 
 El usuario cambia el ancho arrastrando el borde derecho del encabezado, salvo que la columna tenga
-`resizable: false`. La API lo cambia siempre: `resizable`, `reorderable` y `sortable` limitan lo que
-hace el usuario, no lo que hace tu código. Cada cambio emite `columnWidthChange`.
+`resizable: false`. La API permite cambiar el ancho aunque el usuario no pueda arrastrar el borde. Cada cambio emite `columnWidthChange`.
 
 Para guardar el ancho que eligió el usuario sin reaccionar a cada movimiento del puntero, escuchá
 [`columnResizeEnd`](../referencia/eventos.mdx#columnresizeend): llega una vez, al soltar, con el ancho
@@ -45,6 +44,33 @@ Mientras el usuario arrastra un borde o un encabezado, ese arrastre es el único
 Lo que otro puntero haga ahí al mismo tiempo, como un toque para ordenar, otro arrastre o un doble
 clic para ajustar un ancho, no tiene efecto hasta que el arrastre termina. Tu código puede seguir
 usando la API.
+
+## Congelar columnas
+
+Usá `frozen: true` en las columnas que querés mantener a la izquierda. Por ejemplo, para
+seleccionar filas mientras consultás los últimos campos de una tabla ancha, podés fijar la
+casilla y el nombre.
+
+```ts
+const columnas = [
+  createSelectionCheckboxColumn<Producto>({ frozen: true }),
+  { header: 'Nombre', frozen: true, valueAccessor: (p: Producto) => p.nombre },
+  { header: 'Categoría', valueAccessor: (p: Producto) => p.categoria },
+];
+```
+
+La grilla agrupa las congeladas al principio. Cada columna conserva su índice de definición.
+Ocultar una libera su espacio y volver a mostrarla recupera su configuración.
+
+- El arrastre y `move` permiten mover columnas dentro de su grupo. Una congelada con
+  `reorderable: false` conserva su lugar dentro del grupo incluso si movés otra.
+- Al restaurar una disposición, `setOrder` acomoda el orden a esas restricciones.
+  `getOrder()` y `columnOrderChange` dan el orden resultante.
+- Si falta espacio, la grilla libera temporalmente columnas desde la derecha hasta dejar
+  al menos 40 px para desplazarse, o hasta liberar todas. Al ensancharla vuelve a fijarlas.
+
+Probalo en el [ejemplo de selección](../extensiones/columna-de-checkbox.mdx). Incluso con cero
+filas podés desplazar los encabezados si las columnas exceden el ancho disponible.
 
 ## Ajustar el ancho al contenido
 

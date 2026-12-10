@@ -95,6 +95,7 @@ export function generate(p: Project, base: Project, name = slug(p.name)) {
     {
       'color-scheme': p.scheme !== 'inherit' && p.scheme,
       ...palette,
+      '--kdg-empty-row-border-width': size('rows'),
       'font-family': changed('font') && v.font,
       'font-size': size('size'),
       'letter-spacing': size('spacing'),
@@ -142,6 +143,7 @@ export function generate(p: Project, base: Project, name = slug(p.name)) {
     rule([' .kdg-cell:has(.kdg-selection-checkbox)', ' .kdg-header-cell:has(.kdg-selection-checkbox)'], {
       'padding-inline': '0',
     });
+  rule([' .kdg-empty-column'], { 'border-right-width': size('cols'), 'border-right-style': changed('lines') && v.lines });
   rule([' .kdg-row'], { 'border-bottom-width': size('rows'), 'border-bottom-style': changed('lines') && v.lines });
   rule([' .kdg-vscrollbar-track', ' .kdg-header-spacer'], { 'border-left-width': size('rail') });
   rule(

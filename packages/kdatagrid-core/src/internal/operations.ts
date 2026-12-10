@@ -3,9 +3,9 @@
 import type { AutoSizeMode, CellRef, Dataset, ScrollPageDirection, SelectionSnapshot, SortDescriptor } from '../types';
 import type { GridState } from './state';
 import type { ColumnRuntime } from './columns';
-import { columnsInDisplayOrder } from './columns';
+import { columnsInDisplayOrder, normalizedOrder } from './columns';
 import { refreshVisibleColumns } from './columnGeometry';
-import { reorderColumn } from './columnReorder';
+import { canMoveColumn, reorderColumn } from './columnReorder';
 import { autoSizeColumn, autoSizeColumns } from './columnAutosize';
 import { toDataset } from './dataset';
 import { IntervalSet, rangeArrayCount, rangesFromIndices } from './intervalSet';
@@ -317,11 +317,11 @@ function columnOrderChanged<T>(g: GridState<T>): void {
 }
 
 export function moveColumn<T>(g: GridState<T>, columnIndex: number, displayIndex: number): boolean {
-  const column = requireColumn(g, columnIndex);
+  requireColumn(g, columnIndex);
   if (!Number.isInteger(displayIndex) || displayIndex < 0 || displayIndex >= g.columns.length) {
     throw new RangeError(`KDataGrid: displayIndex out of range: ${String(displayIndex)} (column count = ${g.columns.length}).`);
   }
-  if (column.displayIndex === displayIndex) return false;
+  if (!canMoveColumn(g, columnIndex, displayIndex)) return false;
   trackColumnOrder(g);
   reorderColumn(g, columnIndex, displayIndex);
   columnOrderChanged(g);
@@ -339,17 +339,11 @@ export function setColumnOrder<T>(g: GridState<T>, order: readonly number[]): bo
     seen.add(columnIndex);
   }
 
-  let changed = false;
-  for (let displayIndex = 0; displayIndex < order.length; displayIndex++) {
-    if (g.columns[order[displayIndex]].displayIndex !== displayIndex) {
-      changed = true;
-      break;
-    }
-  }
-  if (!changed) return false;
+  const next = normalizedOrder(g.columns, order.map(i => g.columns[i]));
+  if (next.every((c, i) => c.displayIndex === i)) return false;
 
   trackColumnOrder(g);
-  for (let displayIndex = 0; displayIndex < order.length; displayIndex++) g.columns[order[displayIndex]].displayIndex = displayIndex;
+  next.forEach((c, i) => { c.displayIndex = i; });
   columnOrderChanged(g);
   return true;
 }

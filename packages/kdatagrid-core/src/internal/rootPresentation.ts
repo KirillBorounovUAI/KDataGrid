@@ -2,17 +2,18 @@
 
 import type { GridOptions } from '../types';
 import type { GridState } from './state';
+import { syncEmptyColumns } from './columnGeometry';
 import { refreshCurrentIndicators } from './visualState';
 
 const STRUCTURAL_ROOT_CLASS = 'kdg-root';
 
 const MANAGED_ROOT_STYLE_PROPERTIES: ReadonlySet<string> = new Set(['--kdg-min-row-height', '--kdg-col-template']);
 
-export interface RootPresentationOptions extends Pick<GridOptions<unknown>, 'className' | 'currentCellIndicator' | 'currentRowIndicator'> {
+export interface RootPresentationOptions extends Pick<GridOptions<unknown>, 'className' | 'emptyArea' | 'currentCellIndicator' | 'currentRowIndicator'> {
   style?: object;
 }
 
-export interface RootPresentationState extends Pick<RootPresentationOptions, 'currentCellIndicator' | 'currentRowIndicator'> {
+export interface RootPresentationState extends Pick<RootPresentationOptions, 'emptyArea' | 'currentCellIndicator' | 'currentRowIndicator'> {
   classTokens: readonly string[];
   style: ReadonlyMap<string, string>;
 }
@@ -62,7 +63,7 @@ function sameStyle(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string
 }
 
 export function applyRootPresentation<T>(g: GridState<T>, options: RootPresentationOptions): void {
-  const { className, style, currentCellIndicator, currentRowIndicator } = options;
+  const { className, style, emptyArea, currentCellIndicator, currentRowIndicator } = options;
   const el = g.rootEl;
   const previous = g.rootPresentation;
 
@@ -76,6 +77,10 @@ export function applyRootPresentation<T>(g: GridState<T>, options: RootPresentat
     for (const [name, value] of nextStyle) writeStyleProperty(el, name, value);
   }
 
-  g.rootPresentation = { classTokens, style: nextStyle, currentCellIndicator, currentRowIndicator };
+  g.rootPresentation = { classTokens, style: nextStyle, emptyArea, currentCellIndicator, currentRowIndicator };
+  if (previous.emptyArea !== emptyArea) {
+    el.toggleAttribute('data-kdg-empty-rows', emptyArea === 'rows');
+    syncEmptyColumns(g);
+  }
   refreshCurrentIndicators(g);
 }

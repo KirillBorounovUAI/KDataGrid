@@ -1,6 +1,6 @@
 {
   "name": "kdatagrid-react",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Grilla de datos para React y TypeScript con componentes en las celdas, filas virtualizadas de altura variable y orden múltiple.",
   "author": "Kirill Borounov",
   "license": "MIT",
@@ -44,7 +44,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
   },
   "dependencies": {
-    "kdatagrid-core": "0.6.1"
+    "kdatagrid-core": "0.7.0"
   },
   "peerDependencies": {
     "react": ">=18",

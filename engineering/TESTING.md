@@ -30,6 +30,16 @@ Registrar fecha, revisión y cambios sin commit o huella del artefacto, navegado
 - Instrumentar `getRow` y los resolutores. Comparar sin suscripciones, con observadores vacíos y con consumidores que enumeran. En conjuntos grandes usar datos por índice. Separar montaje, asignación, ordenamiento, selección masiva y navegación.
 - Empaquetar desde el checkout, instalar archivos locales en un consumidor limpio, compilar los ejemplos del README y comprobar montaje, interacción y liberación. Para Vanilla verificar también una aplicación sin React. Para cambios de tipos comparar exports y miembros del paquete construido con la referencia.
 
+## Desplazamiento y columnas congeladas
+
+Después de compilar el motor, ejecutá `node docs/scripts/check-scroll.mjs` con Playwright y Chromium. Para usar Chrome instalado definí `CHROME_CHANNEL=chrome`. La [prueba](../docs/scripts/check-scroll.mjs) comprueba el desplazamiento sin registros, la selección desde el extremo derecho, los límites del reordenamiento, el ajuste de anchos y la recuperación del congelado al ensanchar el contenedor. También verifica los colores y el doble clic en el relleno, el conteo de filas de altura fraccionaria, el avance de página y el extremo de la barra vertical.
+
+Para comparar con una versión anterior, repetí los mismos tamaños de ventana y alturas de fila con y sin desbordamiento horizontal. Contrastá la primera fila, el conteo de filas completas, los límites y la posición de la barra. Medí aparte el trabajo del desplazamiento horizontal con dos columnas congeladas y sin ellas.
+
+El 10 de diciembre de 2026 se comparó el cambio sobre `60fe8e4` (ESM del motor `ec146547ae73`, SHA-256 abreviado) con 0.6.1 en Windows, Chrome 158.0.8127.108 y Firefox 162.0. Una prueba adicional recorrió 99 estados por navegador y por modo (`plain` y `rows`), incluidas alturas fraccionarias y filas más altas que el área visible. Coincidieron las medidas verticales y la posición de la barra en las 396 comparaciones. En Chrome se repitieron otros 198 casos con escala de 75 % y 125 % y DPR 1,5, también sin diferencias. Con gestos táctiles simulados se comprobó el desplazamiento con y sin registros.
+
+En Chrome, con 50.000 filas y 40 columnas, se midieron 48 eventos de desplazamiento horizontal por configuración (cero o dos congeladas). No se observaron lecturas adicionales de registros, recálculos de anchos ni desfase entre el encabezado y la celda medidos.
+
 ## Ajuste del ancho
 
 El 9 de diciembre de 2026 pasó la regresión de 0.6.0 en Windows con Chromium 158.0.8127.108, viewport de 1200 × 600 y DPR 1 (SHA-256 abreviado del motor `4cbb6a29fc92`). Cubre filas que aparecen al reducirse la altura del encabezado, subconjuntos de columnas, avisos netos y muestreo en una vista de 20.000 filas. Comprueba orden, desplazamiento, doble clic, corte al alcanzar el máximo y ausencia de montajes adicionales para la muestra.

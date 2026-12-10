@@ -1005,6 +1005,13 @@ function updateDerivedState<T>(g: GridState<T>, need: number | undefined): void 
     if (fitsInViewport(last, viewport)) completelyVisible++;
     if (capture) settled.needHeights.push(last.bottom - last.top);
   }
+  // Usar la misma medición fraccionaria que la ventana, incluso con escala.
+  // El relleno queda fuera del host de filas y de las búsquedas de posición.
+  const height = viewport.bottom - viewport.top;
+  const top = last && height > 0 ? Math.min(1, (last.bottom - viewport.top) / height) : 1;
+  const offset = top * 100 + '%';
+  if (g.emptyAreaEl.style.top !== offset) g.emptyAreaEl.style.top = offset;
+  g.emptyAreaEl.toggleAttribute('data-kdg-odd', (g.viewCount & 1) === 1);
   g.completelyVisibleRowCount = completelyVisible;
   g.atFinalLimit = last !== null && rows[rows.length - 1].boundViewIndex === g.viewCount - 1 && fitsInViewport(last, viewport);
 
@@ -1037,6 +1044,8 @@ export function reconcileViewport<T>(g: GridState<T>, overscrollFloor = 0, trim 
       while (g.activeRows.length > 0) {
         detachNode(g, g.activeRows.pop()!);
       }
+      g.emptyAreaEl.style.top = '0px';
+      g.emptyAreaEl.removeAttribute('data-kdg-odd');
       g.completelyVisibleRowCount = 0;
       g.atFinalLimit = false;
       g.viewFits = false;

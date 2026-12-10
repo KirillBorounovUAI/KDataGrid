@@ -15,7 +15,7 @@ Grilla de datos para aplicaciones web. Funciona con TypeScript y el DOM directam
 ## Qué ofrece
 
 - **Filas virtualizadas con altura variable.** La primera fila queda alineada arriba y las demás se ajustan al contenido, incluso cuando cambia después del montaje.
-- **Columnas configurables.** Ordenamiento por varios criterios, cambio de orden, visibilidad, ajuste manual y automático de anchos.
+- **Columnas configurables.** Ordenamiento por varios criterios, cambio de orden, visibilidad y ajuste de anchos. Podés [congelar columnas a la izquierda](docs/src/content/docs/guias/ancho-orden-autosize.mdx#congelar-columnas), incluida la de selección.
 - **Selección y navegación.** Selección simple o múltiple, rangos, casillas y navegación por teclado.
 - **Contenido y apariencia.** Texto, imágenes, enlaces, componentes React, reglas por fila o celda y temas claros y oscuros mediante CSS.
 - **Integración con la aplicación.** API tipada, eventos, operaciones agrupadas y extensiones de columna.
@@ -54,13 +54,13 @@ Desde la raíz de tu aplicación, instalá la versión de esta guía desde el re
 **Vanilla** usa sólo el motor.
 
 ```sh
-npm install --save-exact kdatagrid-core@0.6.1
+npm install --save-exact kdatagrid-core@0.7.0
 ```
 
 **React** requiere React y React DOM 18 o posteriores. npm instala el motor junto con el adaptador.
 
 ```sh
-npm install --save-exact kdatagrid-react@0.6.1
+npm install --save-exact kdatagrid-react@0.7.0
 ```
 
 ### Actualizar o pasar de GitHub a npm
@@ -70,7 +70,7 @@ Si tu aplicación React ya declara los dos paquetes o importa directamente desde
 actualizá ambos juntos para usar una sola copia del motor.
 
 ```sh
-npm install --save-exact kdatagrid-core@0.6.1 kdatagrid-react@0.6.1
+npm install --save-exact kdatagrid-core@0.7.0 kdatagrid-react@0.7.0
 ```
 
 Guardá `package.json` y `package-lock.json` en el control de versiones. En otro equipo, `npm ci` reproduce la instalación.
@@ -82,13 +82,13 @@ Cada etiqueta contiene los mismos paquetes compilados. Para actualizar, repetí 
 **Vanilla**
 
 ```sh
-npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/dist/kdatagrid-core-0.6.1.tgz
+npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.7.0/dist/kdatagrid-core-0.7.0.tgz
 ```
 
 **React** requiere las dos URL para obtener ambos paquetes desde GitHub.
 
 ```sh
-npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/dist/kdatagrid-core-0.6.1.tgz https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/dist/kdatagrid-react-0.6.1.tgz
+npm install https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.7.0/dist/kdatagrid-core-0.7.0.tgz https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.7.0/dist/kdatagrid-react-0.7.0.tgz
 ```
 
 ### Alternativa por descarga manual
@@ -97,21 +97,21 @@ Si preferís instalar desde archivos locales o la etiqueta todavía no está pub
 
 | Descarga | Cuándo instalarla |
 |---|---|
-| [kdatagrid-core-0.6.1.tgz](dist/kdatagrid-core-0.6.1.tgz?raw=1) | Siempre |
-| [kdatagrid-react-0.6.1.tgz](dist/kdatagrid-react-0.6.1.tgz?raw=1) | Si usás React, junto con el motor de la misma versión |
+| [kdatagrid-core-0.7.0.tgz](dist/kdatagrid-core-0.7.0.tgz?raw=1) | Siempre |
+| [kdatagrid-react-0.7.0.tgz](dist/kdatagrid-react-0.7.0.tgz?raw=1) | Si usás React, junto con el motor de la misma versión |
 
 Guardá los archivos sin descomprimir junto al `package.json` de tu aplicación. Si usás otra carpeta, ajustá las rutas. Conservá los archivos en el proyecto para que `npm ci` pueda resolver las referencias locales.
 
 Para Vanilla ejecutá
 
 ```sh
-npm install ./kdatagrid-core-0.6.1.tgz
+npm install ./kdatagrid-core-0.7.0.tgz
 ```
 
 Para React ejecutá
 
 ```sh
-npm install ./kdatagrid-core-0.6.1.tgz ./kdatagrid-react-0.6.1.tgz
+npm install ./kdatagrid-core-0.7.0.tgz ./kdatagrid-react-0.7.0.tgz
 ```
 
 ## Primeros ejemplos

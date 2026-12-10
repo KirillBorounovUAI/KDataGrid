@@ -10,7 +10,7 @@ import {
   visibleColumnsInColumnIndexOrder,
   wrapModeClassName,
 } from './columns';
-import { applyColumnReorderGeometry, updateColumnGeometry, updateResizeHandleLastClass } from './columnGeometry';
+import { applyColumnReorderGeometry, bindFrozenPosition, syncEmptyColumns, updateColumnGeometry, updateResizeHandleLastClass } from './columnGeometry';
 import { addCellSlot, bindCellSlot, removeCellSlot, unbindRowNode } from './rowPool';
 import { applyCellStyling, applyRowAndCellStyling } from './rowStyling';
 import { applyVisualStyleVars } from './styling';
@@ -36,6 +36,7 @@ function createHeaderCell<T>(g: GridState<T>, column: ColumnRuntime<T>, displayP
   cell.className = column.headerClassName ? `kdg-header-cell ${column.headerClassName}` : 'kdg-header-cell';
   if (column.sortable || column.reorderable) cell.classList.add('kdg-header-actionable');
   cell.dataset.columnIndex = String(column.columnIndex);
+  bindFrozenPosition(cell, column);
   if (displayPosition !== undefined) cell.style.gridColumn = String(displayPosition);
   applyVisualStyleVars(cell, 'header-cell', column.headerStyle);
 
@@ -117,6 +118,7 @@ export function syncColumnPresentation<T>(g: GridState<T>, bindAdded: boolean): 
   if (desired.length === 0 || g.mountedColumns.length === 0) {
     teardownColumnPresentation(g);
     updateColumnGeometry(g);
+    syncEmptyColumns(g);
     const positions = columnDisplayPositions(g.visibleOrderedColumns);
     for (const column of desired) {
       ensureExtensionInstance(g, column);
@@ -205,6 +207,12 @@ function flushOnce<T>(g: GridState<T>): void {
 
   if (p.epoch || p.geometry || p.columns) beginNewGeometryEpoch(g);
   if (p.sortGlyphs) updateHeaderSortGlyphs(g);
+  // Alinear la pista externa antes de devolver el control. ResizeObserver
+  // cubre después cambios de altura de fuentes, temas o extensiones.
+  if (p.columns || p.geometry || p.reorder || p.sortGlyphs) {
+    const height = g.doc.defaultView?.getComputedStyle(g.headerViewportEl).height;
+    if (height && height !== 'auto') g.rootEl.style.setProperty('--_kdg-header-height', height);
+  }
 
   if (reconcile === 2) reconcileViewport(g);
   else if (reconcile === 1) ensureViewportFilled(g);

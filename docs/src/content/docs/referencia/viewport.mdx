@@ -60,6 +60,8 @@ producto».
 
 Hace lo mismo que `ensureRowVisible` y además desplaza hacia los costados para que se vea la columna.
 Recibe un [`CellRef`](data.mdx#cellref). Devuelve `false` si la columna está oculta.
+Una columna fija conserva el desplazamiento horizontal. Si la columna supera el ancho libre y
+ya se ve una parte, la grilla conserva la posición de lectura.
 
 ### `scrollRows`
 
@@ -98,7 +100,8 @@ otra fila creció, no lo es
 <Signature of="GridViewportApi.isCellVisible" />
 
 Devuelve si alguna parte de la celda está dentro del área visible, contando también el
-desplazamiento hacia los costados. Es `false` si la columna está oculta.
+desplazamiento hacia los costados. Es `false` si la columna está oculta o tapada por completo
+por las congeladas. Si se ve una parte, `getCellRect` devuelve el rectángulo completo.
 
 ### `getRowRect`
 

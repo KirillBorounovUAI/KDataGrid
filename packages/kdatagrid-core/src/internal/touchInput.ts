@@ -69,7 +69,7 @@ export function attachTouchBehavior<T>(g: GridState<T>): () => void {
           runTransaction(g, 'touch', () => navigateByRows(g, -sign * steps * g.touchOptions.rowsPerStep));
         }
       } else if (axis === 'horizontal') {
-        g.bodyViewportEl.scrollLeft -= deltaXIncremental;
+        g.scrollViewportEl.scrollLeft -= deltaXIncremental;
       }
     }
 

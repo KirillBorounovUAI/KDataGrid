@@ -85,6 +85,8 @@
   border-right: 0; /* sólo divisores horizontales */
 }
 
+.tema-material .kdg-empty-column { border-right: 0; }
+
 .tema-material .kdg-vscrollbar-track,
 .tema-material .kdg-header-spacer {
   border-left: 0;

@@ -2,14 +2,14 @@
 
 Grilla de datos para el navegador, independiente del framework. Virtualiza filas de altura variable y permite ordenar por varias columnas, seleccionar filas con el teclado y personalizar las celdas.
 
-![La misma grilla de proyectos con el tema Moderno claro y oscuro](https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.6.1/engineering/assets/kdatagrid.png)
+![La misma grilla de proyectos con el tema Moderno claro y oscuro](https://raw.githubusercontent.com/KirillBorounovUAI/KDataGrid/v0.7.0/engineering/assets/kdatagrid.png)
 
-[Manual y ejemplos](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.6.1#abrir-la-documentación) · [Ejemplo completo](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.6.1/docs/src/examples/first-grid/vanilla/src) · [Paquete para React](https://www.npmjs.com/package/kdatagrid-react)
+[Manual y ejemplos](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.7.0#abrir-la-documentación) · [Ejemplo completo](https://github.com/KirillBorounovUAI/KDataGrid/tree/v0.7.0/docs/src/examples/first-grid/vanilla/src) · [Paquete para React](https://www.npmjs.com/package/kdatagrid-react)
 
 ## Instalar
 
 ```sh
-npm install --save-exact kdatagrid-core@0.6.1
+npm install --save-exact kdatagrid-core@0.7.0
 ```
 
 Durante la serie `0.x`, revisá los cambios de API antes de actualizar.

@@ -1,6 +1,6 @@
 {
   "name": "kdatagrid-core",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Grilla de datos para JavaScript y TypeScript con filas virtualizadas de altura variable, orden múltiple y navegación por teclado.",
   "author": "Kirill Borounov",
   "license": "MIT",
